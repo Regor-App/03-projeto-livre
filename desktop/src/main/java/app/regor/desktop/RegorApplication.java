@@ -1,15 +1,25 @@
 package app.regor.desktop;
 
+import java.util.concurrent.CompletionException;
+
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class RegorApplication extends Application {
+    private GoogleSignIn.Session googleSession;
+
     @Override
     public void start(Stage stage) {
         var api = ApiClient.fromEnvironment();
@@ -25,11 +35,36 @@ public class RegorApplication extends Application {
             status.setText("Conectando ao servidor...");
             api.checkHealth().whenComplete((online, error) -> Platform.runLater(() -> {
                 status.setText(error == null && Boolean.TRUE.equals(online)
-                    ? "Servidor disponível." : "Servidor indisponível. Verifique a configuração e tente novamente.");
+                        ? "Servidor disponível." : "Servidor indisponível. Verifique a configuração e tente novamente.");
                 check.setDisable(false);
             }));
         });
-        var root = new VBox(18, name, subtitle, check, status);
+        var register = new Button("Criar conta");
+        register.setOnAction(event -> openRegistration(stage, api));
+
+        var google = new Button("Entrar com Google");
+        var googleStatus = new Label();
+        googleStatus.setWrapText(true);
+        googleStatus.setManaged(false);
+        google.setOnAction(event -> {
+            google.setDisable(true);
+            googleStatus.setManaged(true);
+            googleStatus.setText("Conclua o login no navegador.");
+            new GoogleSignIn().signIn().whenComplete((session, error) -> Platform.runLater(() -> {
+                if (error == null) {
+                    googleSession = session;
+                    googleStatus.setText("Conectado como " + googleSession.email());
+                    return;
+                }
+
+                Throwable cause = error instanceof CompletionException ? error.getCause() : error;
+                googleStatus.setText(cause instanceof IllegalStateException
+                    ? cause.getMessage() : "Não foi possível entrar com Google.");
+                google.setDisable(false);
+            }));
+        });
+
+        var root = new VBox(18, name, subtitle, register, google, googleStatus, check, status);
         root.setAlignment(Pos.CENTER);
         var scene = new Scene(root, 800, 500);
         scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
@@ -38,5 +73,69 @@ public class RegorApplication extends Application {
         stage.setMinHeight(320);
         stage.setScene(scene);
         stage.show();
+    }
+
+    private void openRegistration(Stage owner, ApiClient api) {
+        var dialog = new Dialog<Void>();
+        dialog.initOwner(owner);
+        dialog.setTitle("Criar conta");
+
+        var name = new TextField();
+        name.setPromptText("Nome");
+        var email = new TextField();
+        email.setPromptText("E-mail");
+        var password = new PasswordField();
+        password.setPromptText("Senha (mínimo de 8 caracteres)");
+
+        var message = new Label();
+        message.setWrapText(true);
+        var fields = new VBox(12, name, email, password);
+        var content = new VBox(12, fields, message);
+        content.setPrefWidth(320);
+        dialog.getDialogPane().setContent(content);
+
+        var submitType = new ButtonType("Cadastrar", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(submitType, ButtonType.CANCEL);
+        var submit = dialog.getDialogPane().lookupButton(submitType);
+
+        submit.addEventFilter(ActionEvent.ACTION, event -> {
+            event.consume();
+
+            String displayName = name.getText().strip();
+            String emailAddress = email.getText().strip();
+            if (displayName.isEmpty() || emailAddress.isEmpty() || password.getLength() < 8) {
+                message.setText("Informe seu nome, e-mail e uma senha de pelo menos 8 caracteres.");
+                return;
+            }
+
+            submit.setDisable(true);
+            fields.setDisable(true);
+            message.setText("Enviando cadastro…");
+            api.register(displayName, emailAddress, password.getText())
+                    .whenComplete((status, error) -> Platform.runLater(() -> {
+                        password.clear();
+
+                        if (error != null) {
+                            message.setText("Não foi possível conectar ao servidor.");
+                        } else {
+                            message.setText(switch (status) {
+                                case 202 -> "Solicitação recebida. Confira seu e-mail.";
+                                case 400 -> "Confira o nome, o e-mail e a senha.";
+                                case 422 -> "O cadastro não foi aceito. Confira os dados.";
+                                case 429 -> "Aguarde antes de tentar novamente.";
+                                case 503 -> "O cadastro ainda não foi configurado no servidor.";
+                                default -> "Cadastro indisponível no momento.";
+                            });
+                            if (status == 202) {
+                                return;
+                            }
+                        }
+
+                        fields.setDisable(false);
+                        submit.setDisable(false);
+                    }));
+        });
+
+        dialog.show();
     }
 }
