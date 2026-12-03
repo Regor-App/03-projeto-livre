@@ -1,0 +1,10 @@
+.root {
+    -fx-background-color: #f5f6fb;
+    -fx-font-family: "System";
+    -fx-padding: 32;
+}
+.label { -fx-text-fill: #344054; -fx-font-size: 14px; -fx-alignment: center; -fx-text-alignment: center; }
+.brand { -fx-font-size: 48px; -fx-font-weight: bold; -fx-text-fill: #383080; }
+.subtitle { -fx-font-size: 18px; }
+.button { -fx-background-color: #5146a6; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 12 24; -fx-cursor: hand; -fx-font-weight: bold; }
+.button:hover { -fx-background-color: #42398a; }
