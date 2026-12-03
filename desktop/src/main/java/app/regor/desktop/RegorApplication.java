@@ -1,6 +1,7 @@
 package app.regor.desktop;
 
 import java.util.concurrent.CompletionException;
+import java.util.function.Consumer;
 
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -18,7 +19,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class RegorApplication extends Application {
-    private GoogleSignIn.Session googleSession;
+    private SupabaseAuth.Session session;
 
     @Override
     public void start(Stage stage) {
@@ -42,29 +43,38 @@ public class RegorApplication extends Application {
         var register = new Button("Criar conta");
         register.setOnAction(event -> openRegistration(stage, api));
 
+        var emailLogin = new Button("Entrar com e-mail");
         var google = new Button("Entrar com Google");
-        var googleStatus = new Label();
-        googleStatus.setWrapText(true);
-        googleStatus.setManaged(false);
+        var loginStatus = new Label();
+        loginStatus.setWrapText(true);
+        loginStatus.setManaged(false);
+        Consumer<SupabaseAuth.Session> onLogin = authenticated -> {
+            session = authenticated;
+            loginStatus.setManaged(true);
+            loginStatus.setText("Conectado como " + session.email());
+            register.setDisable(true);
+            emailLogin.setDisable(true);
+            google.setDisable(true);
+        };
+        emailLogin.setOnAction(event -> openEmailLogin(stage, onLogin));
         google.setOnAction(event -> {
             google.setDisable(true);
-            googleStatus.setManaged(true);
-            googleStatus.setText("Conclua o login no navegador.");
-            new GoogleSignIn().signIn().whenComplete((session, error) -> Platform.runLater(() -> {
+            emailLogin.setDisable(true);
+            loginStatus.setManaged(true);
+            loginStatus.setText("Conclua o login no navegador.");
+            new GoogleSignIn().signIn().whenComplete((authenticated, error) -> Platform.runLater(() -> {
                 if (error == null) {
-                    googleSession = session;
-                    googleStatus.setText("Conectado como " + googleSession.email());
+                    onLogin.accept(authenticated);
                     return;
                 }
 
-                Throwable cause = error instanceof CompletionException ? error.getCause() : error;
-                googleStatus.setText(cause instanceof IllegalStateException
-                    ? cause.getMessage() : "Não foi possível entrar com Google.");
+                loginStatus.setText(loginError(error));
                 google.setDisable(false);
+                emailLogin.setDisable(false);
             }));
         });
 
-        var root = new VBox(18, name, subtitle, register, google, googleStatus, check, status);
+        var root = new VBox(18, name, subtitle, register, emailLogin, google, loginStatus, check, status);
         root.setAlignment(Pos.CENTER);
         var scene = new Scene(root, 800, 500);
         scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
@@ -73,6 +83,64 @@ public class RegorApplication extends Application {
         stage.setMinHeight(320);
         stage.setScene(scene);
         stage.show();
+    }
+
+    private void openEmailLogin(Stage owner, Consumer<SupabaseAuth.Session> onLogin) {
+        var dialog = new Dialog<Void>();
+        dialog.initOwner(owner);
+        dialog.setTitle("Entrar com e-mail");
+
+        var email = new TextField();
+        var emailLabel = new Label("E-mail");
+        emailLabel.setLabelFor(email);
+        var password = new PasswordField();
+        var passwordLabel = new Label("Senha");
+        passwordLabel.setLabelFor(password);
+        var message = new Label();
+        message.setWrapText(true);
+        var fields = new VBox(8, emailLabel, email, passwordLabel, password);
+        var content = new VBox(12, fields, message);
+        content.setPrefWidth(320);
+        dialog.getDialogPane().setContent(content);
+
+        var submitType = new ButtonType("Entrar", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(submitType, ButtonType.CANCEL);
+        var submit = dialog.getDialogPane().lookupButton(submitType);
+        submit.addEventFilter(ActionEvent.ACTION, event -> {
+            event.consume();
+            String address = email.getText().strip();
+            if (address.isEmpty() || password.getText().isEmpty()) {
+                message.setText("Informe seu e-mail e sua senha.");
+                return;
+            }
+
+            submit.setDisable(true);
+            fields.setDisable(true);
+            message.setText("Entrando…");
+            var login = SupabaseAuth.signInWithPassword(address, password.getText());
+            password.clear();
+            login.whenComplete((authenticated, error) -> Platform.runLater(() -> {
+                if (!dialog.isShowing()) {
+                    return;
+                }
+                if (error == null) {
+                    onLogin.accept(authenticated);
+                    dialog.close();
+                    return;
+                }
+                message.setText(loginError(error));
+                submit.setDisable(false);
+                fields.setDisable(false);
+                password.requestFocus();
+            }));
+        });
+        dialog.show();
+    }
+
+    private static String loginError(Throwable error) {
+        Throwable cause = error instanceof CompletionException ? error.getCause() : error;
+        return cause instanceof IllegalStateException
+            ? cause.getMessage() : "Não foi possível entrar no Regor.";
     }
 
     private void openRegistration(Stage owner, ApiClient api) {
