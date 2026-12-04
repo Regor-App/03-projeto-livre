@@ -17,112 +17,402 @@ import java.util.Base64;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public final class GoogleSignIn {
+
+    public static final int TIMEOUT_SECONDS = 60;
+
     private static final String CALLBACK_PATH = "/auth/callback";
     private static final int CALLBACK_PORT = 53682;
-    private static final String CALLBACK_URL = "http://127.0.0.1:" + CALLBACK_PORT + CALLBACK_PATH;
+
+    private static final String CALLBACK_URL =
+            "http://127.0.0.1:" + CALLBACK_PORT + CALLBACK_PATH;
+
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public CompletableFuture<SupabaseAuth.Session> signIn() {
-        return CompletableFuture.supplyAsync(() ->
-            authenticate(SupabaseAuth.fromEnvironment(), Desktop.getDesktop()::browse));
-    }
+    private final CompletableFuture<String> callback =
+            new CompletableFuture<>();
 
-    SupabaseAuth.Session authenticate(SupabaseAuth auth, Browser browser) {
-        byte[] random = new byte[32];
-        RANDOM.nextBytes(random);
-        String verifier = base64Url(random);
-        var callback = new CompletableFuture<String>();
+    private final CompletableFuture<SupabaseAuth.Session> result =
+            new CompletableFuture<>();
 
-        HttpServer server;
-        try {
-            server = HttpServer.create(new InetSocketAddress("127.0.0.1", CALLBACK_PORT), 0);
-        } catch (IOException error) {
-            throw new IllegalStateException("Feche outra janela do Regor e tente novamente.");
+    private volatile IllegalStateException abortReason;
+
+    private HttpServer server;
+    private boolean started;
+
+    public synchronized CompletableFuture<SupabaseAuth.Session> signIn() {
+
+        if (started || result.isDone()) {
+            return result;
         }
 
-        try {
-            server.createContext(CALLBACK_PATH, exchange -> handleCallback(exchange, callback));
-            server.start();
-            URI authorize = auth.project().resolve("/auth/v1/authorize?provider=google"
-                + "&redirect_to=" + URLEncoder.encode(CALLBACK_URL, StandardCharsets.UTF_8)
-                + "&code_challenge=" + challenge(verifier) + "&code_challenge_method=s256");
-            browser.open(authorize);
-            String code = callback.orTimeout(3, TimeUnit.MINUTES).join();
-            return auth.exchangeGoogleCode(code, verifier);
-        } catch (IOException error) {
-            throw new IllegalStateException("Não foi possível concluir o login com Google.");
-        } catch (CompletionException error) {
-            if (error.getCause() instanceof java.util.concurrent.TimeoutException) {
-                throw new IllegalStateException("Tempo de login esgotado. Tente novamente.");
+        started = true;
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                var session = authenticate(
+                        SupabaseAuth.fromEnvironment(),
+                        GoogleSignIn::openBrowser
+                );
+
+                finish(session, null);
+
+            } catch (RuntimeException error) {
+                finish(null, error);
             }
-            throw error;
-        } finally {
-            server.stop(0);
+        });
+
+        return result;
+    }
+
+    public void cancel() {
+        abort("Login cancelado. Você pode tentar novamente.");
+    }
+
+    public void expire() {
+        abort("Tempo de login esgotado. Tente novamente.");
+    }
+
+    private synchronized void abort(String message) {
+
+        if (result.isDone()) {
+            return;
+        }
+
+        abortReason = new IllegalStateException(message);
+
+        callback.completeExceptionally(abortReason);
+
+        closeServer();
+
+        result.completeExceptionally(abortReason);
+    }
+
+    private synchronized void finish(
+            SupabaseAuth.Session session,
+            RuntimeException error
+    ) {
+
+        closeServer();
+
+        if (abortReason != null) {
+
+            result.completeExceptionally(abortReason);
+
+        } else if (error != null) {
+
+            Throwable cause = error;
+
+            while (cause instanceof CompletionException
+                    && cause.getCause() != null) {
+
+                cause = cause.getCause();
+            }
+
+            result.completeExceptionally(cause);
+
+        } else {
+
+            result.complete(session);
         }
     }
 
-    private static void handleCallback(HttpExchange exchange, CompletableFuture<String> callback)
-            throws IOException {
+    SupabaseAuth.Session authenticate(
+            SupabaseAuth auth,
+            Browser browser
+    ) {
+
+        byte[] random = new byte[32];
+
+        RANDOM.nextBytes(random);
+
+        String verifier = base64Url(random);
+        String code;
+
+        try {
+
+            openServer();
+
+            callback.orTimeout(
+                    TIMEOUT_SECONDS,
+                    TimeUnit.SECONDS
+            );
+
+            ensureActive();
+
+            URI authorize = auth.project().resolve(
+                    "/auth/v1/authorize?provider=google"
+                            + "&redirect_to="
+                            + URLEncoder.encode(
+                            CALLBACK_URL,
+                            StandardCharsets.UTF_8
+                    )
+                            + "&code_challenge="
+                            + challenge(verifier)
+                            + "&code_challenge_method=s256"
+            );
+
+            browser.open(authorize);
+
+            code = callback.join();
+
+        } catch (IOException error) {
+
+            throw new IllegalStateException(
+                    "Não foi possível abrir o navegador para entrar com Google."
+            );
+
+        } catch (CompletionException error) {
+
+            if (error.getCause() instanceof TimeoutException) {
+
+                throw new IllegalStateException(
+                        "Tempo de login esgotado. Tente novamente."
+                );
+            }
+
+            if (error.getCause() instanceof IllegalStateException cause) {
+                throw cause;
+            }
+
+            throw error;
+
+        } finally {
+
+            closeServer();
+        }
+
+        ensureActive();
+
+        var session = auth.exchangeGoogleCode(code, verifier);
+
+        ensureActive();
+
+        return session;
+    }
+
+    private synchronized void openServer() {
+
+        ensureActive();
+
+        try {
+
+            server = HttpServer.create(
+                    new InetSocketAddress(
+                            "127.0.0.1",
+                            CALLBACK_PORT
+                    ),
+                    0
+            );
+
+        } catch (IOException error) {
+
+            throw new IllegalStateException(
+                    "A porta de login 53682 está indisponível. "
+                            + "Feche outra instância do Regor e tente novamente."
+            );
+        }
+
+        server.createContext(
+                CALLBACK_PATH,
+                this::handleCallback
+        );
+
+        server.start();
+    }
+
+    private synchronized void closeServer() {
+
+        if (server != null) {
+
+            server.stop(0);
+            server = null;
+        }
+    }
+
+    private void ensureActive() {
+
+        if (abortReason != null) {
+            throw abortReason;
+        }
+    }
+
+    private static void openBrowser(URI uri) throws IOException {
+
+        if (!Desktop.isDesktopSupported()
+                || !Desktop.getDesktop()
+                .isSupported(Desktop.Action.BROWSE)) {
+
+            throw new IllegalStateException(
+                    "O navegador padrão não está disponível. "
+                            + "Verifique a configuração do sistema."
+            );
+        }
+
+        Desktop.getDesktop().browse(uri);
+    }
+
+    private void handleCallback(
+            HttpExchange exchange
+    ) throws IOException {
+
         try (exchange) {
+
             if (!"GET".equals(exchange.getRequestMethod())
-                    || !CALLBACK_PATH.equals(exchange.getRequestURI().getPath())) {
+                    || !CALLBACK_PATH.equals(
+                    exchange.getRequestURI().getPath()
+            )) {
+
                 exchange.sendResponseHeaders(404, -1);
                 return;
             }
 
-            String query = exchange.getRequestURI().getRawQuery();
+            if (callback.isDone()) {
+
+                exchange.sendResponseHeaders(410, -1);
+                return;
+            }
+
+            String query =
+                    exchange.getRequestURI().getRawQuery();
+
             String code = parameter(query, "code");
             String error = parameter(query, "error");
-            if (code.isBlank() && error.isBlank()) {
+            String errorCode = parameter(query, "error_code");
+
+            boolean failed =
+                    !error.isBlank() || !errorCode.isBlank();
+
+            if (code.isBlank() && !failed) {
+
                 exchange.sendResponseHeaders(400, -1);
                 return;
             }
 
-            byte[] response = "Volte ao Regor para ver o resultado do login.".getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
-            exchange.getResponseHeaders().set("Cache-Control", "no-store");
-            exchange.getResponseHeaders().set("Referrer-Policy", "no-referrer");
-            exchange.sendResponseHeaders(200, response.length);
-            try (var body = exchange.getResponseBody()) {
-                body.write(response);
-            }
-            if (error.isBlank()) {
-                callback.complete(code);
-            } else {
-                callback.completeExceptionally(new IllegalStateException("O Google não autorizou o login."));
+            String message = failed
+                    ? "Login não autorizado. Volte ao Regor para tentar novamente."
+                    : "Retorno recebido. Volte ao Regor para concluir o login.";
+
+            byte[] response =
+                    message.getBytes(StandardCharsets.UTF_8);
+
+            exchange.getResponseHeaders().set(
+                    "Content-Type",
+                    "text/plain; charset=UTF-8"
+            );
+
+            exchange.getResponseHeaders().set(
+                    "Cache-Control",
+                    "no-store"
+            );
+
+            exchange.getResponseHeaders().set(
+                    "Referrer-Policy",
+                    "no-referrer"
+            );
+
+            try {
+
+                exchange.sendResponseHeaders(
+                        200,
+                        response.length
+                );
+
+                try (var body = exchange.getResponseBody()) {
+
+                    body.write(response);
+                }
+
+            } finally {
+
+                if (failed) {
+
+                    String reason = !errorCode.isBlank()
+                            ? errorCode
+                            : error;
+
+                    String suffix =
+                            reason.matches("[a-zA-Z0-9_-]{1,80}")
+                                    ? " (" + reason + ")"
+                                    : "";
+
+                    callback.completeExceptionally(
+                            new IllegalStateException(
+                                    "Login com Google não autorizado"
+                                            + suffix + "."
+                            )
+                    );
+
+                } else {
+
+                    callback.complete(code);
+                }
             }
         }
     }
 
-    private static String parameter(String query, String name) {
+    private static String parameter(
+            String query,
+            String name
+    ) {
+
         if (query != null) {
+
             for (String part : query.split("&")) {
+
                 if (part.startsWith(name + "=")) {
-                    return URLDecoder.decode(part.substring(name.length() + 1), StandardCharsets.UTF_8);
+
+                    try {
+
+                        return URLDecoder.decode(
+                                part.substring(name.length() + 1),
+                                StandardCharsets.UTF_8
+                        );
+
+                    } catch (IllegalArgumentException ignored) {
+
+                        return "";
+                    }
                 }
             }
         }
+
         return "";
     }
 
     private static String challenge(String verifier) {
+
         try {
-            return base64Url(MessageDigest.getInstance("SHA-256")
-                .digest(verifier.getBytes(StandardCharsets.US_ASCII)));
+
+            return base64Url(
+                    MessageDigest.getInstance("SHA-256")
+                            .digest(
+                                    verifier.getBytes(
+                                            StandardCharsets.US_ASCII
+                                    )
+                            )
+            );
+
         } catch (NoSuchAlgorithmException error) {
-            throw new IllegalStateException("SHA-256 indisponível no Java.");
+
+            throw new IllegalStateException(
+                    "SHA-256 indisponível no Java."
+            );
         }
     }
 
     private static String base64Url(byte[] value) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(value);
+
+        return Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(value);
     }
 
     @FunctionalInterface
     interface Browser {
+
         void open(URI uri) throws IOException;
     }
-
 }
