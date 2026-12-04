@@ -106,3 +106,7 @@ O Dockerfile pode ser usado em um serviço web Docker no Render. Configure as va
 - [ ] Publicar a API e validar o JAR final.
 
 A proteção de dados pessoais, a moderação, a segurança das contas e a separação adequada de permissões devem acompanhar o desenvolvimento das funcionalidades sociais.
+
+## Distribuição automatizada
+
+Veja [o guia de releases](docs/releases.md) para gerar e publicar o launcher e os pacotes multiplataforma.

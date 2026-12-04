@@ -20,7 +20,11 @@ public class DownloadLauncher {
     private static final Color WHITE = new Color(245, 245, 250);
     private static final Color MUTED = new Color(165, 169, 188);
 
-    private static final Properties CONFIG = new Properties();
+    private static final String RELEASES = "https://github.com/Regor-App/03-projeto-livre/releases";
+    private Properties release;
+    private final HttpClient client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .connectTimeout(Duration.ofSeconds(15)).build();
 
     private record Target(String name, String id) {}
 
@@ -41,17 +45,7 @@ public class DownloadLauncher {
 
         SwingUtilities.invokeLater(() -> {
 
-            try (var input = DownloadLauncher.class
-                    .getResourceAsStream("/release.properties")) {
-
-                if (input == null) {
-                    throw new IOException(
-                            "Configuracao de download ausente."
-                    );
-                }
-
-                CONFIG.load(input);
-
+            try {
                 new DownloadLauncher().show();
 
             } catch (Exception error) {
@@ -70,7 +64,7 @@ public class DownloadLauncher {
 
         frame = new JFrame("Regor Launcher");
 
-        frame.setSize(480, 440);
+        frame.setSize(520, 460);
         frame.setResizable(false);
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -82,7 +76,7 @@ public class DownloadLauncher {
         root.setBorder(new EmptyBorder(28, 28, 28, 28));
 
         JLabel logo = label("Regor", 36, WHITE);
-        JLabel subtitle = label("Application Launcher", 15, MUTED);
+        JLabel subtitle = label("Instalador e atualizador", 15, MUTED);
 
         JLabel title = label("Instale o Regor", 24, WHITE);
 
@@ -161,6 +155,7 @@ public class DownloadLauncher {
         );
 
         install.addActionListener(event -> download());
+        selector.addActionListener(event -> { if (!downloading && !checking) updateButton(); });
 
         progress = new JProgressBar();
         progress.setIndeterminate(false);
@@ -189,12 +184,87 @@ public class DownloadLauncher {
         root.add(progress);
         root.add(Box.createVerticalStrut(10));
         root.add(status);
+        JButton refresh = new JButton("Verificar atualizações");
+        refresh.setAlignmentX(Component.LEFT_ALIGNMENT);
+        refresh.addActionListener(event -> checkRelease());
+        root.add(Box.createVerticalStrut(8));
+        root.add(refresh);
 
         frame.setContentPane(root);
         frame.setVisible(true);
+        checkRelease();
+    }
+
+    private boolean checking;
+    private boolean downloading;
+
+    private void checkRelease() {
+        if (checking || downloading) return;
+        checking = true;
+        install.setEnabled(false);
+        selector.setEnabled(false);
+        status.setText("Consultando versão estável...");
+        new SwingWorker<Properties, Void>() {
+            @Override protected Properties doInBackground() throws Exception {
+                var request = HttpRequest.newBuilder(URI.create(RELEASES + "/latest/download/release.properties"))
+                        .timeout(Duration.ofSeconds(30)).GET().build();
+                var response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+                if (response.statusCode() != 200 || response.body().length > 16384)
+                    throw new IOException("Manifesto indisponível (HTTP " + response.statusCode() + ").");
+                var manifest = new Properties();
+                manifest.load(new ByteArrayInputStream(response.body()));
+                String version = manifest.getProperty("version", "");
+                if (!version.matches("v[0-9]+\\.[0-9]+\\.[0-9]+"))
+                    throw new IOException("Versão inválida.");
+                for (Target target : TARGETS) {
+                    if (!manifest.getProperty("sha." + target.id(), "").matches("[a-fA-F0-9]{64}"))
+                        throw new IOException("Manifesto incompleto.");
+                }
+                return manifest;
+            }
+            @Override protected void done() {
+                checking = false;
+                selector.setEnabled(true);
+                try {
+                    release = get();
+                    updateButton();
+                    install.setEnabled(true);
+                } catch (Exception error) {
+                    release = null;
+                    status.setText("Sem versão disponível. Tente verificar novamente.");
+                }
+            }
+        }.execute();
+    }
+
+    private Path packagePath(Target target) {
+        return Path.of(System.getProperty("user.home"), ".regor", "downloads",
+                release.getProperty("version"), "Regor-" + target.id() + ".jar");
+    }
+
+    private void updateButton() {
+        if (release == null) return;
+        Target target = (Target) selector.getSelectedItem();
+        String version = release.getProperty("version");
+        status.setText("Versão disponível: " + version);
+        if (target == null) {
+            install.setText("Selecione seu sistema");
+        } else if (Files.isRegularFile(packagePath(target))) {
+            install.setText("Executar / verificar Regor");
+        } else {
+            Path parent = packagePath(target).getParent().getParent();
+            boolean previous = false;
+            if (Files.isDirectory(parent)) {
+                try (var entries = Files.list(parent)) {
+                    previous = entries.anyMatch(p -> Files.isRegularFile(p.resolve("Regor-" + target.id() + ".jar")));
+                } catch (IOException ignored) {}
+            }
+            install.setText(previous ? "Atualizar Regor" : "Instalar Regor");
+        }
     }
 
     private void download() {
+        if (release == null || checking || downloading) return;
 
         Target target = (Target) selector.getSelectedItem();
 
@@ -203,6 +273,7 @@ public class DownloadLauncher {
             return;
         }
 
+        downloading = true;
         install.setEnabled(false);
         selector.setEnabled(false);
 
@@ -221,6 +292,7 @@ public class DownloadLauncher {
             @Override
             protected void done() {
 
+                downloading = false;
                 progress.setIndeterminate(false);
                 progress.setVisible(false);
 
@@ -272,11 +344,11 @@ public class DownloadLauncher {
 
     private Path downloadPackage(Target target) throws Exception {
 
-        String version = CONFIG.getProperty("version");
+        String version = release.getProperty("version");
 
         String fileName = "Regor-" + target.id() + ".jar";
 
-        String expectedHash = CONFIG.getProperty(
+        String expectedHash = release.getProperty(
                 "sha." + target.id()
         );
 
@@ -306,8 +378,7 @@ public class DownloadLauncher {
             return destination;
         }
 
-        String url = CONFIG.getProperty("baseUrl")
-                + "/" + fileName;
+        String url = RELEASES + "/download/" + version + "/" + fileName;
 
         Path temporary = Files.createTempFile(
                 directory,
@@ -358,11 +429,11 @@ public class DownloadLauncher {
                 );
             }
 
-            Files.move(
-                    temporary,
-                    destination,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
+            try {
+                Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+            }
 
             return destination;
 
