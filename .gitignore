@@ -18,3 +18,9 @@ application-secret.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Distribution output
+/dist/
+/build-launcher/
+/build-universal/
+/Regor.jar
