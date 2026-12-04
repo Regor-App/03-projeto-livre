@@ -1,0 +1,200 @@
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import javax.swing.JOptionPane;
+
+public class UniversalLauncher {
+
+    private static Process backend;
+    private static Process desktop;
+
+    public static void main(String[] args) {
+
+        Runtime.getRuntime().addShutdownHook(
+                new Thread(UniversalLauncher::shutdown)
+        );
+
+        try {
+            Path temp = Files.createTempDirectory("regor-");
+
+            String platform = detectPlatform();
+
+            Path backendJar = extract(
+                    "/payload/backend.jar", temp
+            );
+
+            Path desktopJar = extract(
+                    "/payload/" + platform + ".jar", temp
+            );
+
+            Path ready = temp.resolve("ready.txt");
+
+            Properties config = new Properties();
+
+            try (var input = UniversalLauncher.class
+                    .getResourceAsStream("/regor.properties")) {
+                config.load(input);
+            }
+
+            String java = Path.of(
+                    System.getProperty("java.home"),
+                    "bin",
+                    platform.equals("win") ? "java.exe" : "java"
+            ).toString();
+
+            ProcessBuilder server = new ProcessBuilder(
+                    java,
+                    "-jar", backendJar.toString(),
+                    "--spring.profiles.active=standalone",
+                    "--server.address=127.0.0.1",
+                    "--server.port=0"
+            );
+
+            configure(server, config);
+
+            server.environment().put(
+                    "REGOR_READY_FILE", ready.toString()
+            );
+
+            server.redirectErrorStream(true);
+            server.redirectOutput(
+                    temp.resolve("backend.log").toFile()
+            );
+
+            backend = server.start();
+
+            long deadline = System.nanoTime()
+                    + TimeUnit.SECONDS.toNanos(60);
+
+            String port = "";
+
+            while (System.nanoTime() < deadline) {
+
+                if (!backend.isAlive()) {
+                    throw new IllegalStateException(
+                            "Backend encerrado. Consulte " + temp
+                    );
+                }
+
+                if (Files.exists(ready)) {
+                    port = Files.readString(ready).trim();
+
+                    if (port.matches("\\d+")) {
+                        break;
+                    }
+                }
+
+                Thread.sleep(200);
+            }
+
+            if (!port.matches("\\d+")) {
+                throw new IllegalStateException(
+                        "Backend indisponivel. Consulte " + temp
+                );
+            }
+
+            ProcessBuilder app = new ProcessBuilder(
+                    java,
+                    "-Dregor.api.url=http://127.0.0.1:" + port,
+                    "-jar", desktopJar.toString()
+            );
+
+            configure(app, config);
+
+            app.redirectErrorStream(true);
+            app.redirectOutput(
+                    temp.resolve("desktop.log").toFile()
+            );
+
+            desktop = app.start();
+
+            if (desktop.waitFor() != 0) {
+                throw new IllegalStateException(
+                        "Erro na interface. Consulte " + temp
+                );
+            }
+
+        } catch (Exception error) {
+
+            JOptionPane.showMessageDialog(
+                    null,
+                    error.getMessage(),
+                    "Regor - Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+        } finally {
+            shutdown();
+        }
+    }
+
+    private static void configure(
+            ProcessBuilder process, Properties config) {
+
+        for (String key : List.of(
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY")) {
+
+            process.environment().putIfAbsent(
+                    key, config.getProperty(key)
+            );
+        }
+    }
+
+    private static String detectPlatform() {
+
+        String os = System.getProperty("os.name")
+                .toLowerCase(Locale.ROOT);
+
+        String arch = System.getProperty("os.arch")
+                .toLowerCase(Locale.ROOT);
+
+        boolean arm = arch.equals("aarch64")
+                || arch.equals("arm64");
+
+        boolean x64 = arch.equals("amd64")
+                || arch.equals("x86_64");
+
+        if (os.contains("mac") && (arm || x64))
+            return arm ? "mac-aarch64" : "mac";
+
+        if (os.contains("win") && x64)
+            return "win";
+
+        if (os.contains("linux") && (arm || x64))
+            return arm ? "linux-aarch64" : "linux";
+
+        throw new IllegalStateException(
+                "Sistema ou arquitetura nao suportada."
+        );
+    }
+
+    private static Path extract(
+            String resource, Path directory) throws Exception {
+
+        Path target = directory.resolve(
+                Path.of(resource).getFileName()
+        );
+
+        try (var input = UniversalLauncher.class
+                .getResourceAsStream(resource)) {
+
+            if (input == null)
+                throw new IllegalStateException(
+                        "Arquivo ausente: " + resource
+                );
+
+            Files.copy(input, target);
+        }
+
+        return target;
+    }
+
+    private static void shutdown() {
+        if (desktop != null)
+            desktop.destroy();
+
+        if (backend != null)
+            backend.destroy();
+    }
+}
