@@ -1,0 +1,97 @@
+package app.regor.desktop;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+
+public final class DashboardView {
+
+    private final VBox content = new VBox(16);
+
+    public void show(Stage stage, String email, Runnable onLogout) {
+
+        Label logo = new Label("Regor");
+        logo.getStyleClass().add("dashboard-logo");
+
+        VBox sidebar = new VBox(8);
+        sidebar.getStyleClass().add("sidebar");
+        sidebar.setPrefWidth(230);
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        sidebar.getChildren().addAll(
+                logo,
+                navigation("Inicio"),
+                navigation("Descobrir"),
+                navigation("Amigos"),
+                navigation("Mensagens"),
+                navigation("Comunidades"),
+                navigation("Perfil"),
+                navigation("Configuracoes"),
+                spacer,
+                createButton("Sair da conta", onLogout)
+        );
+
+        Label account = new Label(email);
+
+        HBox header = new HBox(account);
+        header.setAlignment(Pos.CENTER_RIGHT);
+        header.getStyleClass().add("dashboard-header");
+
+        content.getStyleClass().add("dashboard-content");
+
+        BorderPane layout = new BorderPane();
+        layout.getStyleClass().add("dashboard");
+        layout.setLeft(sidebar);
+        layout.setTop(header);
+        layout.setCenter(content);
+
+        navigate("Inicio");
+
+        Scene scene = new Scene(layout, 1100, 700);
+
+        scene.getStylesheets().add(
+                getClass().getResource("dashboard.css").toExternalForm()
+        );
+
+        stage.setTitle("Regor");
+        stage.setMinWidth(800);
+        stage.setMinHeight(550);
+        stage.setScene(scene);
+        stage.centerOnScreen();
+    }
+
+    private Button navigation(String name) {
+        return createButton(name, () -> navigate(name));
+    }
+
+    private Button createButton(String text, Runnable action) {
+
+        Button button = new Button(text);
+        button.getStyleClass().add("navigation-button");
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.setAlignment(Pos.CENTER_LEFT);
+        button.setOnAction(event -> action.run());
+
+        return button;
+    }
+
+    private void navigate(String page) {
+
+        Label title = new Label(page);
+        title.getStyleClass().add("page-title");
+
+        Label description = new Label(
+                page.equals("Inicio")
+                        ? "Bem-vindo ao Regor!"
+                        : "Funcionalidade em desenvolvimento."
+        );
+
+        content.getChildren().setAll(title, description);
+    }
+}

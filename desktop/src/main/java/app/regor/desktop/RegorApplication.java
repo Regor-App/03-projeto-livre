@@ -50,11 +50,15 @@ public class RegorApplication extends Application {
         loginStatus.setManaged(false);
         Consumer<SupabaseAuth.Session> onLogin = authenticated -> {
             session = authenticated;
-            loginStatus.setManaged(true);
-            loginStatus.setText("Conectado como " + session.email());
-            register.setDisable(true);
-            emailLogin.setDisable(true);
-            google.setDisable(true);
+
+            new DashboardView().show(
+                    stage,
+                    session.email(),
+                    () -> {
+                        session = null;
+                        start(stage);
+                    }
+            );
         };
         emailLogin.setOnAction(event -> openEmailLogin(stage, onLogin));
         google.setOnAction(event -> {
