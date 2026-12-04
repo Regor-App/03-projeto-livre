@@ -43,7 +43,21 @@ public final class GoogleSignIn {
     private boolean started;
 
     public synchronized CompletableFuture<SupabaseAuth.Session> signIn() {
+        return start(() -> authenticate(SupabaseAuth.fromEnvironment(), GoogleSignIn::openBrowser));
+    }
 
+    synchronized CompletableFuture<SupabaseAuth.Session> recover(String email, Runnable onEmailSent) {
+        return start(() -> {
+            var auth = SupabaseAuth.fromEnvironment();
+            return authenticate(auth, 600, (redirect, codeChallenge) -> {
+                auth.requestRecovery(email, redirect, codeChallenge);
+                onEmailSent.run();
+            });
+        });
+    }
+
+    private CompletableFuture<SupabaseAuth.Session> start(
+            java.util.function.Supplier<SupabaseAuth.Session> operation) {
         if (started || result.isDone()) {
             return result;
         }
@@ -52,12 +66,7 @@ public final class GoogleSignIn {
 
         CompletableFuture.runAsync(() -> {
             try {
-                var session = authenticate(
-                        SupabaseAuth.fromEnvironment(),
-                        GoogleSignIn::openBrowser
-                );
-
-                finish(session, null);
+                finish(operation.get(), null);
 
             } catch (RuntimeException error) {
                 finish(null, error);
@@ -123,7 +132,15 @@ public final class GoogleSignIn {
             SupabaseAuth auth,
             Browser browser
     ) {
+        return authenticate(auth, TIMEOUT_SECONDS, (redirect, codeChallenge) -> {
+            URI authorize = auth.project().resolve("/auth/v1/authorize?provider=google"
+                    + "&redirect_to=" + URLEncoder.encode(redirect, StandardCharsets.UTF_8)
+                    + "&code_challenge=" + codeChallenge + "&code_challenge_method=s256");
+            browser.open(authorize);
+        });
+    }
 
+    private SupabaseAuth.Session authenticate(SupabaseAuth auth, int seconds, FlowStart startFlow) {
         byte[] random = new byte[32];
 
         RANDOM.nextBytes(random);
@@ -136,32 +153,20 @@ public final class GoogleSignIn {
             openServer();
 
             callback.orTimeout(
-                    TIMEOUT_SECONDS,
+                    seconds,
                     TimeUnit.SECONDS
             );
 
             ensureActive();
 
-            URI authorize = auth.project().resolve(
-                    "/auth/v1/authorize?provider=google"
-                            + "&redirect_to="
-                            + URLEncoder.encode(
-                            CALLBACK_URL,
-                            StandardCharsets.UTF_8
-                    )
-                            + "&code_challenge="
-                            + challenge(verifier)
-                            + "&code_challenge_method=s256"
-            );
-
-            browser.open(authorize);
+            startFlow.begin(CALLBACK_URL, challenge(verifier));
 
             code = callback.join();
 
         } catch (IOException error) {
 
             throw new IllegalStateException(
-                    "Não foi possível abrir o navegador para entrar com Google."
+                    "Não foi possível iniciar a autenticação."
             );
 
         } catch (CompletionException error) {
@@ -169,7 +174,7 @@ public final class GoogleSignIn {
             if (error.getCause() instanceof TimeoutException) {
 
                 throw new IllegalStateException(
-                        "Tempo de login esgotado. Tente novamente."
+                        "Tempo de autenticação esgotado. Tente novamente."
                 );
             }
 
@@ -186,7 +191,7 @@ public final class GoogleSignIn {
 
         ensureActive();
 
-        var session = auth.exchangeGoogleCode(code, verifier);
+        var session = auth.exchangeCode(code, verifier);
 
         ensureActive();
 
@@ -292,8 +297,8 @@ public final class GoogleSignIn {
             }
 
             String message = failed
-                    ? "Login não autorizado. Volte ao Regor para tentar novamente."
-                    : "Retorno recebido. Volte ao Regor para concluir o login.";
+                    ? "Autenticação não autorizada. Volte ao Regor para tentar novamente."
+                    : "Retorno recebido. Volte ao Regor para continuar.";
 
             byte[] response =
                     message.getBytes(StandardCharsets.UTF_8);
@@ -340,7 +345,7 @@ public final class GoogleSignIn {
 
                     callback.completeExceptionally(
                             new IllegalStateException(
-                                    "Login com Google não autorizado"
+                                    "Autenticação não autorizada"
                                             + suffix + "."
                             )
                     );
@@ -414,5 +419,10 @@ public final class GoogleSignIn {
     interface Browser {
 
         void open(URI uri) throws IOException;
+    }
+
+    @FunctionalInterface
+    private interface FlowStart {
+        void begin(String redirect, String codeChallenge) throws IOException;
     }
 }

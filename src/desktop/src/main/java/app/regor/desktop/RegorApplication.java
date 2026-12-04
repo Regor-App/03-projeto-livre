@@ -2,6 +2,7 @@ package app.regor.desktop;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public final class RegorApplication extends Application {
@@ -9,6 +10,7 @@ public final class RegorApplication extends Application {
 
     @Override
     public void start(Stage stage) {
+        stage.getIcons().add(new Image(getClass().getResourceAsStream("/images/regor-logo.jpeg")));
         showAuth(stage);
         stage.show();
     }

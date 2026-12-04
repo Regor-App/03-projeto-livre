@@ -3,13 +3,17 @@ package app.regor.desktop;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.prefs.Preferences;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Group;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
@@ -17,6 +21,9 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
+import javafx.scene.effect.BlendMode;
+import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -25,8 +32,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Circle;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.SVGPath;
 import javafx.util.Duration;
 
 final class AuthView extends BorderPane {
@@ -40,17 +48,24 @@ final class AuthView extends BorderPane {
     private final TextField name = new TextField();
     private final TextField email = new TextField();
     private final PasswordField password = new PasswordField();
+    private final TextField visiblePassword = new TextField();
+    private final ToggleButton reveal = new ToggleButton();
+    private final CheckBox remember = new CheckBox("Lembrar de mim");
+    private final Hyperlink forgot = new Hyperlink("Esqueceu a senha?");
+    private final HBox loginOptions = new HBox(12, remember, new Region(), forgot);
     private final ToggleButton loginTab = new ToggleButton("Entrar");
     private final ToggleButton registerTab = new ToggleButton("Criar conta");
     private final Button submit = new Button();
     private final Button google = new Button("Entrar com Google");
-    private final VBox nameField = field("Nome de exibição", name);
-    private final VBox fields = new VBox(15, nameField, field("E-mail", email), field("Senha", password), passwordHint);
+    private final VBox nameField = field("Nome de exibição", name, "M3 15 Q3 9 9 9 Q15 9 15 15 Z M12 4 A3 3 0 1 1 6 4 A3 3 0 1 1 12 4");
+    private final VBox fields = new VBox(12);
+    private final Preferences preferences = Preferences.userNodeForPackage(AuthView.class);
 
     private boolean registering;
     private boolean disposed;
     private GoogleSignIn googleAttempt;
     private Timeline countdown;
+    private PasswordRecoveryDialog recovery;
 
     AuthView(ApiClient api, Consumer<SupabaseAuth.Session> onLogin) {
         this.api = api;
@@ -62,25 +77,52 @@ final class AuthView extends BorderPane {
         registerTab.setToggleGroup(tabs);
         var navigation = new HBox(4, loginTab, registerTab);
         navigation.getStyleClass().add("auth-tabs");
+        navigation.setMaxWidth(378);
         for (var tab : new ToggleButton[] { loginTab, registerTab }) {
+            tab.setPrefWidth(185);
+            tab.setMinWidth(0);
             tab.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(tab, Priority.ALWAYS);
         }
         loginTab.setOnAction(event -> selectMode(false));
         registerTab.setOnAction(event -> selectMode(true));
 
-        name.setPromptText("Seu nome");
+        name.setPromptText("Como podemos chamar você?");
         email.setPromptText("nome@exemplo.com");
-        password.setPromptText("Sua senha");
+        fields.getChildren().addAll(nameField,
+            field("E-mail", email, "M1 3 H17 V15 H1 Z M1 4 L9 10 L17 4"),
+            passwordField(), passwordHint);
+        String savedEmail = preferences.get("remembered-email", "");
+        email.setText(savedEmail);
+        remember.setSelected(!savedEmail.isEmpty());
+        remember.setTooltip(new Tooltip("Guarda apenas o e-mail neste computador."));
+        remember.setOnAction(event -> {
+            if (!remember.isSelected()) {
+                preferences.remove("remembered-email");
+            }
+        });
+        loginOptions.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(loginOptions.getChildren().get(1), Priority.ALWAYS);
+        forgot.setOnAction(event -> openRecovery());
+        loginOptions.managedProperty().bind(loginOptions.visibleProperty());
+
         submit.getStyleClass().add("auth-primary");
+        submit.setGraphic(icon("M1 8 H16 M10 2 L16 8 L10 14", "auth-arrow"));
+        submit.setContentDisplay(javafx.scene.control.ContentDisplay.RIGHT);
         submit.setMaxWidth(Double.MAX_VALUE);
         submit.setDefaultButton(true);
         submit.setOnAction(event -> submitForm());
         google.getStyleClass().add("auth-google");
+        var googleMark = new ImageView(new Image(getClass().getResourceAsStream("/icons/google-g.png")));
+        googleMark.setFitHeight(22);
+        googleMark.setFitWidth(22);
+        googleMark.setPreserveRatio(true);
+        google.setGraphic(googleMark);
         google.setMaxWidth(Double.MAX_VALUE);
         google.setOnAction(event -> googleLogin());
 
-        var divider = new HBox(12, new Separator(), label("ou", "auth-hint"), new Separator());
+        var divider = new HBox(14, new Separator(), label("ou continue com", "auth-hint"), new Separator());
+        divider.getStyleClass().add("auth-divider");
         divider.setAlignment(Pos.CENTER);
         HBox.setHgrow(divider.getChildren().getFirst(), Priority.ALWAYS);
         HBox.setHgrow(divider.getChildren().getLast(), Priority.ALWAYS);
@@ -92,12 +134,21 @@ final class AuthView extends BorderPane {
         compactIdentity.managedProperty().bind(compactIdentity.visibleProperty());
 
         var heading = new VBox(5, title, lead);
-        var signIn = new VBox(16, compactIdentity, navigation, heading, fields, submit, divider, google, status,
-            connectionStatus());
+        heading.setMaxWidth(Double.MAX_VALUE);
+        var availability = connectionStatus();
+        availability.visibleProperty().bind(loginOptions.visibleProperty());
+        availability.managedProperty().bind(availability.visibleProperty());
+        var confirmation = label("Você receberá um link para confirmar seu e-mail.", "auth-hint");
+        confirmation.visibleProperty().bind(loginOptions.visibleProperty().not());
+        confirmation.managedProperty().bind(confirmation.visibleProperty());
+        var signIn = new VBox(16, compactIdentity, navigation, heading, fields, loginOptions, submit, divider, google, status,
+            availability, confirmation);
+        signIn.setAlignment(Pos.TOP_CENTER);
         signIn.getStyleClass().add("auth-form");
-        signIn.setMaxWidth(440);
+        signIn.setMaxWidth(508);
         signIn.setMaxHeight(Region.USE_PREF_SIZE);
         lead.setWrapText(true);
+        title.setWrapText(true);
         lead.managedProperty().bind(lead.visibleProperty());
         status.setWrapText(true);
         status.setMaxWidth(Double.MAX_VALUE);
@@ -123,29 +174,24 @@ final class AuthView extends BorderPane {
     }
 
     private StackPane brandPanel() {
-        var frame = new StackPane(logoView(160));
-        frame.getStyleClass().add("auth-logo-frame");
-        frame.setMaxSize(174, 166);
-        frame.setPrefSize(174, 166);
-        var tagline = label("Conexões, amizades\ne comunidades.", "auth-tagline");
-        var identity = new VBox(20, frame, new VBox(8, label("Regor", "auth-brand-name"), tagline));
-        identity.setAlignment(Pos.CENTER_LEFT);
+        var mark = logoView(228);
+        var white = new Rectangle(mark.getLayoutBounds().getWidth(), mark.getLayoutBounds().getHeight());
+        white.setFill(Color.WHITE);
+        mark.setEffect(new ColorAdjust(0, -1, 0.04, 0.78));
+        mark.setBlendMode(BlendMode.DIFFERENCE);
+        var inverted = new StackPane(white, mark);
+        inverted.setMaxSize(228, 228);
+        inverted.setClip(new Rectangle(3, 3, 222, 222));
+        // The original artwork stays intact. The brand panel displays its light variant.
+        var stencil = new Group(inverted);
+        stencil.setBlendMode(BlendMode.SCREEN);
+        var identity = new VBox(1, stencil, label("Regor", "auth-brand-name"));
+        identity.setAlignment(Pos.CENTER);
         identity.getStyleClass().add("auth-identity");
 
-        var outer = new Circle(250);
-        var inner = new Circle(190);
-        for (var ring : new Circle[] { outer, inner }) {
-            ring.getStyleClass().add("auth-ring");
-            ring.setManaged(false);
-            ring.setMouseTransparent(true);
-        }
-        var panel = new StackPane(outer, inner, identity);
-        panel.setPrefWidth(398);
+        var panel = new StackPane(identity);
+        panel.prefWidthProperty().bind(widthProperty().multiply(0.451));
         panel.getStyleClass().add("auth-brand");
-        for (var ring : new Circle[] { outer, inner }) {
-            ring.centerXProperty().bind(panel.widthProperty().multiply(0.99));
-            ring.centerYProperty().bind(panel.heightProperty().multiply(0.82));
-        }
         var clip = new Rectangle();
         clip.widthProperty().bind(panel.widthProperty());
         clip.heightProperty().bind(panel.heightProperty());
@@ -156,8 +202,8 @@ final class AuthView extends BorderPane {
     private ImageView logoView(double size) {
         var view = new ImageView(logo);
         view.setViewport(new Rectangle2D(
-            logo.getWidth() * 0.18, logo.getHeight() * 0.12,
-            logo.getWidth() * 0.64, logo.getHeight() * 0.76));
+            logo.getWidth() * 0.18, logo.getHeight() * 0.165,
+            logo.getWidth() * 0.61, logo.getHeight() * 0.665));
         view.setFitWidth(size);
         view.setFitHeight(size);
         view.setPreserveRatio(true);
@@ -166,21 +212,24 @@ final class AuthView extends BorderPane {
     }
 
     private HBox connectionStatus() {
+        var signal = new javafx.scene.shape.Circle(4, Color.web("#9c796f"));
         var check = new Button("Verificar conexão");
+        check.setGraphic(signal);
         check.getStyleClass().add("auth-check");
-        var result = label("", "auth-hint");
-        result.setWrapText(true);
-        check.setOnAction(event -> {
+        Runnable verify = () -> {
             check.setDisable(true);
-            result.setText("Verificando…");
-            api.checkHealth().whenComplete((online, error) -> Platform.runLater(() -> {
+            check.setText("Verificando conexão…");
+            api.checkHealth().orTimeout(6, TimeUnit.SECONDS).whenComplete((online, error) -> Platform.runLater(() -> {
                 check.setDisable(false);
-                result.setText(error == null && Boolean.TRUE.equals(online)
-                    ? "Servidor disponível." : "Servidor indisponível.");
+                boolean available = error == null && Boolean.TRUE.equals(online);
+                signal.setFill(Color.web(available ? "#2f9a48" : "#aa292a"));
+                check.setText(available ? "Servidor disponível" : "Servidor indisponível · tentar novamente");
             }));
-        });
-        var footer = new HBox(12, check, result);
-        footer.setAlignment(Pos.CENTER_LEFT);
+        };
+        check.setOnAction(event -> verify.run());
+        verify.run();
+        var footer = new HBox(12, check);
+        footer.setAlignment(Pos.CENTER);
         footer.getStyleClass().add("auth-footer");
         return footer;
     }
@@ -188,12 +237,17 @@ final class AuthView extends BorderPane {
     private void selectMode(boolean registration) {
         registering = registration;
         (registration ? registerTab : loginTab).setSelected(true);
-        title.setText(registration ? "Crie sua conta" : "Entrar no Regor");
-        lead.setText("Cadastre-se com seu e-mail ou use sua conta Google.");
-        lead.setVisible(registration);
+        title.setText(registration ? "Comece algo bom." : "Bom ter você de volta.");
+        lead.setText(registration ? "Crie sua conta e encontre a sua comunidade." : "Entre e continue suas conexões.");
         nameField.setVisible(registration);
         passwordHint.setVisible(registration);
-        submit.setText(registration ? "Criar minha conta" : "Entrar com e-mail");
+        loginOptions.setVisible(!registration);
+        submit.setText(registration ? "Criar minha conta" : "Entrar");
+        google.setText(registration ? "Continuar com Google" : "Entrar com Google");
+        String prompt = registration ? "Crie uma senha segura" : "Sua senha";
+        password.setPromptText(prompt);
+        visiblePassword.setPromptText(prompt);
+        reveal.setSelected(false);
         password.clear();
         status.setText("");
     }
@@ -212,6 +266,7 @@ final class AuthView extends BorderPane {
         }
         setBusy(true, false);
         password.clear();
+        reveal.setSelected(false);
         if (registering) {
             submitRegistration(displayName, address, secret);
         } else {
@@ -219,6 +274,12 @@ final class AuthView extends BorderPane {
             SupabaseAuth.signInWithPassword(address, secret)
                 .whenComplete((session, error) -> Platform.runLater(() -> finishLogin(session, error)));
         }
+    }
+
+    private void openRecovery() {
+        recovery = new PasswordRecoveryDialog(getScene().getWindow(), email.getText().strip(), () ->
+            status.setText("Senha atualizada. Entre novamente com seu e-mail."));
+        recovery.show();
     }
 
     private void submitRegistration(String displayName, String address, String secret) {
@@ -271,7 +332,7 @@ final class AuthView extends BorderPane {
             }
             googleAttempt = null;
             countdown.stop();
-            google.setText("Entrar com Google");
+            google.setText(registering ? "Continuar com Google" : "Entrar com Google");
             finishLogin(session, error);
         }));
     }
@@ -281,6 +342,9 @@ final class AuthView extends BorderPane {
             return;
         }
         if (error == null) {
+            if (remember.isSelected()) {
+                preferences.put("remembered-email", session.email());
+            }
             onLogin.accept(session);
             return;
         }
@@ -298,6 +362,8 @@ final class AuthView extends BorderPane {
         registerTab.setDisable(busy);
         fields.setDisable(busy);
         submit.setDisable(busy);
+        forgot.setDisable(busy);
+        remember.setDisable(busy);
         google.setDisable(busy && !canCancelGoogle);
     }
 
@@ -311,13 +377,50 @@ final class AuthView extends BorderPane {
             googleAttempt = null;
             attempt.cancel();
         }
+        if (recovery != null) {
+            recovery.close();
+        }
         password.clear();
     }
 
-    private static VBox field(String text, TextField input) {
+    private VBox passwordField() {
+        var icon = icon("M4 7 H14 V16 H4 Z M6 7 V4 A3 3 0 0 1 12 4 V7 M9 10 V13", "auth-field-icon");
+        password.textProperty().bindBidirectional(visiblePassword.textProperty());
+        password.visibleProperty().bind(reveal.selectedProperty().not());
+        password.managedProperty().bind(password.visibleProperty());
+        visiblePassword.visibleProperty().bind(reveal.selectedProperty());
+        visiblePassword.managedProperty().bind(visiblePassword.visibleProperty());
+        reveal.setGraphic(icon("M1 8 Q9 -2 17 8 Q9 18 1 8 Z M12 8 A3 3 0 1 1 6 8 A3 3 0 1 1 12 8", "auth-field-icon"));
+        reveal.setAccessibleText("Mostrar senha");
+        reveal.selectedProperty().addListener((observable, previous, showing) ->
+            reveal.setAccessibleText(showing ? "Ocultar senha" : "Mostrar senha"));
+        reveal.getStyleClass().add("auth-reveal");
+        StackPane.setAlignment(reveal, Pos.CENTER_RIGHT);
+        StackPane.setAlignment(icon, Pos.CENTER_LEFT);
+        var input = new StackPane(password, visiblePassword, icon, reveal);
+        input.getStyleClass().add("auth-password");
+        var label = label("Senha", "auth-field-label");
+        label.setLabelFor(password);
+        return new VBox(5, label, input);
+    }
+
+    private static VBox field(String text, TextField input, String path) {
         var label = label(text, "auth-field-label");
         label.setLabelFor(input);
-        return new VBox(6, label, input);
+        var icon = icon(path, "auth-field-icon");
+        StackPane.setAlignment(icon, Pos.CENTER_LEFT);
+        return new VBox(5, label, new StackPane(input, icon));
+    }
+
+    private static SVGPath icon(String path, String styleClass) {
+        var icon = new SVGPath();
+        icon.setContent(path);
+        icon.getStyleClass().add(styleClass);
+        icon.setMouseTransparent(true);
+        if (styleClass.equals("auth-field-icon")) {
+            StackPane.setMargin(icon, new javafx.geometry.Insets(0, 0, 0, 15));
+        }
+        return icon;
     }
 
     private static Label label(String text, String styleClass) {

@@ -6,9 +6,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
@@ -62,8 +64,42 @@ final class SupabaseAuth {
         return exchange("password", Map.of("email", email, "password", password));
     }
 
-    Session exchangeGoogleCode(String code, String verifier) {
+    Session exchangeCode(String code, String verifier) {
         return exchange("pkce", Map.of("auth_code", code, "code_verifier", verifier));
+    }
+
+    void requestRecovery(String email, String redirect, String challenge) {
+        sendAccountChange("/auth/v1/recover?redirect_to=" + URLEncoder.encode(redirect, StandardCharsets.UTF_8),
+            "POST", Map.of("email", email, "code_challenge", challenge, "code_challenge_method", "s256"), null);
+    }
+
+    static CompletableFuture<Void> updatePassword(Session session, String password) {
+        return CompletableFuture.runAsync(() -> fromEnvironment().sendAccountChange(
+            "/auth/v1/user", "PUT", Map.of("password", password), session));
+    }
+
+    private void sendAccountChange(String path, String method, Map<String, String> payload, Session session) {
+        try {
+            var request = request(path).header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)));
+            if (session != null) {
+                request.header("Authorization", "Bearer " + session.accessToken());
+            }
+            var response = HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                if (response.statusCode() == 429) {
+                    throw new IllegalStateException("Aguarde alguns minutos antes de tentar novamente.");
+                }
+                throw new IllegalStateException(session == null
+                    ? "Não foi possível enviar o link de recuperação."
+                    : "Não foi possível salvar a senha. Escolha outra ou solicite um novo link.");
+            }
+        } catch (IOException error) {
+            throw new IllegalStateException("Não foi possível conectar ao Supabase.");
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("A recuperação foi interrompida.");
+        }
     }
 
     private Session exchange(String grantType, Map<String, String> payload) {
