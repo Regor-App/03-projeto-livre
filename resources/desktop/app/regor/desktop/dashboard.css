@@ -1,0 +1,72 @@
+.dashboard {
+    -fx-background-color: #f5f6fa;
+    -fx-font-family: "System";
+}
+
+.sidebar {
+    -fx-background-color: #ffffff;
+    -fx-padding: 24px 16px;
+    -fx-border-color: transparent #e5e7eb transparent transparent;
+}
+
+.dashboard-logo {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6366f1;
+    -fx-padding: 0 12px 24px 12px;
+}
+
+.navigation-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475569;
+    -fx-font-size: 14px;
+    -fx-padding: 13px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.navigation-button:hover {
+    -fx-background-color: #eef2ff;
+    -fx-text-fill: #6366f1;
+}
+
+.navigation-button:focused {
+    -fx-background-color: #e0e7ff;
+    -fx-text-fill: #4f46e5;
+}
+
+.dashboard-header {
+    -fx-background-color: white;
+    -fx-padding: 20px 28px;
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+}
+
+.dashboard-content {
+    -fx-padding: 32px;
+}
+
+.page-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.profile-form {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 8px;
+    -fx-padding: 24px;
+}
+
+.profile-save {
+    -fx-background-color: #4f46e5;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 16px;
+}
+
+.profile-save:focused {
+    -fx-border-color: #1e1b4b;
+    -fx-border-radius: 3px;
+}

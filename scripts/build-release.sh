@@ -9,23 +9,23 @@ version="${1:?Informe a tag vX.Y.Z}"
 mkdir -p dist
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-mvn -B -ntp -pl backend clean verify
+mvn -B -ntp -pl src/backend clean verify
 printf 'version=%s\n' "$version" > "$stage/release.properties"
 for platform in win mac mac-aarch64 linux; do
-  mvn -B -ntp -pl desktop "-Djavafx.platform=$platform" clean verify
+  mvn -B -ntp -pl src/desktop "-Djavafx.platform=$platform" clean verify
   package="$stage/$platform"
   mkdir -p "$package/payload"
-  cp backend/target/regor-backend.jar "$package/payload/backend.jar"
-  cp desktop/target/Regor.jar "$package/payload/$platform.jar"
+  cp src/backend/target/regor-backend.jar "$package/payload/backend.jar"
+  cp src/desktop/target/Regor.jar "$package/payload/$platform.jar"
   printf 'SUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > "$package/regor.properties"
-  javac -encoding UTF-8 --release 21 -d "$package" launcher/UniversalLauncher.java
+  javac -encoding UTF-8 --release 21 -d "$package" src/launcher/UniversalLauncher.java
   output="dist/Regor-$platform.jar"
   jar --create --file "$output" --main-class UniversalLauncher -C "$package" .
   hash=$(sha256sum "$output" | cut -d ' ' -f 1)
   printf 'sha.%s=%s\n' "$platform" "$hash" >> "$stage/release.properties"
 done
 mkdir -p "$stage/bootstrap"
-javac -encoding UTF-8 --release 21 -d "$stage/bootstrap" launcher/DownloadLauncher.java
+javac -encoding UTF-8 --release 21 -d "$stage/bootstrap" src/launcher/DownloadLauncher.java
 jar --create --file dist/RegorLauncher.jar --main-class DownloadLauncher -C "$stage/bootstrap" .
 cp "$stage/release.properties" dist/release.properties
 (cd dist && sha256sum Regor*.jar > SHA256SUMS && sha256sum -c SHA256SUMS)

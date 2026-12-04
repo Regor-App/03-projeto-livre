@@ -24,9 +24,9 @@ if (Test-Path $stage) {
 New-Item -ItemType Directory -Force `
     "$stage\payload" | Out-Null
 
-Build-Maven -pl backend clean package
+Build-Maven -pl src/backend clean package
 
-Copy-Item backend\target\regor-backend.jar `
+Copy-Item src\backend\target\regor-backend.jar `
     "$stage\payload\backend.jar"
 
 $platforms = @(
@@ -40,10 +40,10 @@ foreach ($platform in $platforms) {
 
     Write-Host "Compilando para $platform..."
 
-    Build-Maven -pl desktop `
+    Build-Maven -pl src/desktop `
         "-Djavafx.platform=$platform" clean package
 
-    Copy-Item desktop\target\Regor.jar `
+    Copy-Item src\desktop\target\Regor.jar `
         "$stage\payload\$platform.jar"
 }
 
@@ -67,7 +67,7 @@ SUPABASE_URL=$url
 SUPABASE_PUBLISHABLE_KEY=$key
 "@ | Set-Content "$stage\regor.properties" -Encoding ASCII
 
-javac --release 21 -d $stage launcher\UniversalLauncher.java
+javac --release 21 -d $stage src\launcher\UniversalLauncher.java
 
 if ($LASTEXITCODE -ne 0) {
     throw "Falha ao compilar o inicializador."

@@ -2,7 +2,7 @@
 
 Regor é um projeto acadêmico de uma aplicação social desktop voltada à criação de conexões, amizades e comunidades. A proposta é reunir diferentes formas de interação em um ambiente único, com foco em privacidade, segurança e simplicidade de uso.
 
-O projeto está em desenvolvimento. Esta versão inicial contém uma interface de boas-vindas e uma API REST mínima para verificar a disponibilidade do servidor. As demais funcionalidades ainda não foram implementadas.
+O projeto já tem cadastro por e-mail, login por e-mail ou Google e um painel para editar o nome de exibição do próprio perfil.
 
 ## Tecnologias
 
@@ -21,20 +21,45 @@ O projeto está em desenvolvimento. Esta versão inicial contém uma interface d
 flowchart LR
     A[Regor Desktop - JavaFX] <-->|HTTP local / HTTPS em produção| B[API REST - Spring Boot]
     B <-->|JDBC| C[(PostgreSQL - Supabase)]
+    A <-->|HTTPS| D[Supabase Auth e Data API]
+    D <--> C
 ```
 
-O aplicativo desktop não se conecta diretamente ao banco de dados. As operações de persistência e as credenciais ficam no backend. A entrega acadêmica está prevista em um JAR executável do módulo desktop, com o servidor hospedado separadamente. O funcionamento completo dependerá de internet quando o backend estiver publicado.
+O desktop confirma a sessão no Supabase Auth antes de abrir o painel. O acesso ao perfil usa a Data API e o token da conta. A senha do PostgreSQL fica no backend.
 
 ## Estrutura
 
 ```text
-.
-├── backend/          # API Spring Boot e testes
-├── desktop/          # JavaFX, cliente HTTP e recursos visuais
-├── Dockerfile        # Imagem do backend
-├── pom.xml           # Projeto Maven multimódulo
-└── README.md
+Regor/
+├── README.md
+├── LICENSE
+├── .gitignore
+├── src/
+│   ├── backend/
+│   ├── desktop/
+│   └── launcher/
+├── resources/
+│   ├── icons/
+│   ├── images/
+│   ├── backend/
+│   └── desktop/
+├── database/
+│   ├── DER/
+│   ├── DL/
+│   └── scripts/
+├── docs/
+│   ├── uml/
+│   ├── ui-ux/
+│   ├── diagrams/
+│   └── presentations/
+└── support/
+    ├── documents/
+    ├── videos/
+    ├── tutorials/
+    └── references/
 ```
+
+O `pom.xml` raiz, o `Dockerfile` e os scripts de empacotamento ficam na raiz para execução direta.
 
 ## Executar localmente
 
@@ -49,7 +74,7 @@ mvn clean verify
 Inicie o backend em um terminal:
 
 ```bash
-mvn -f backend/pom.xml spring-boot:run
+mvn -f src/backend/pom.xml spring-boot:run
 ```
 
 A API responde em `http://localhost:8080/api/health`. Abra essa URL no navegador para verificar o servidor. O endpoint indica disponibilidade da API, não o estado do banco de dados.
@@ -57,7 +82,7 @@ A API responde em `http://localhost:8080/api/health`. Abra essa URL no navegador
 Em outro terminal, execute a interface:
 
 ```bash
-mvn -f desktop/pom.xml javafx:run
+mvn -f src/desktop/pom.xml javafx:run
 ```
 
 Clique em **Verificar conexão** na tela inicial. O perfil padrão `standalone` permite testar essa etapa sem um banco configurado.
@@ -68,22 +93,22 @@ Na raiz do repositório:
 
 ```bash
 mvn clean package
-java -jar desktop/target/Regor.jar
+java -jar src/desktop/target/Regor.jar
 ```
 
-O Maven também gera `backend/target/regor-backend.jar`. O JAR desktop inclui as dependências do JavaFX da plataforma usada na compilação. Gere e teste o arquivo no mesmo sistema operacional e arquitetura do computador de destino (por exemplo, Windows x64). O destinatário precisa de Java 21 compatível; o JAR não inclui o próprio JDK.
+O Maven também gera `src/backend/target/regor-backend.jar`. O JAR desktop inclui as dependências do JavaFX da plataforma usada na compilação. Gere e teste o arquivo no mesmo sistema operacional e arquitetura do computador de destino (por exemplo, Windows x64). O destinatário precisa de Java 21 compatível; o JAR não inclui o próprio JDK.
 
 Para conectar a um backend publicado, utilize a URL HTTPS do serviço, sem barra final:
 
 ```bash
-java -Dregor.api.url=https://SEU-BACKEND.onrender.com -jar desktop/target/Regor.jar
+java -Dregor.api.url=https://SEU-BACKEND.onrender.com -jar src/desktop/target/Regor.jar
 ```
 
 A URL também pode ser definida pela variável `REGOR_API_URL`. Antes da entrega definitiva, a URL real poderá ser configurada como padrão no código, para dispensar parâmetros adicionais.
 
 ## Banco de dados e hospedagem
 
-A configuração JDBC está preparada, mas nenhum projeto Supabase foi conectado. Crie um banco PostgreSQL no Supabase e obtenha os dados de conexão em seu painel. Use preferencialmente o pooler em modo de sessão se o servidor não oferecer IPv6. Para produção, use SSL com a configuração adequada ao provedor.
+O backend pode usar PostgreSQL no Supabase por JDBC. Obtenha os dados de conexão no painel do projeto. Use o pooler em modo de sessão em redes sem IPv6 e configure SSL para produção.
 
 No ambiente do backend (IDE, terminal ou Render), configure as variáveis abaixo com os valores do seu projeto:
 
@@ -95,12 +120,16 @@ No ambiente do backend (IDE, terminal ou Render), configure as variáveis abaixo
 | `DB_PASSWORD` | Senha do banco |
 | `PORT` | Porta HTTP (opcional, padrão 8080) |
 
-O Dockerfile pode ser usado em um serviço web Docker no Render. Configure as variáveis no painel do serviço. Não publique senhas, chaves privadas ou arquivos `.env`. Não há tabelas ou migrações nesta etapa.
+O Dockerfile pode ser usado em um serviço web Docker no Render. Configure as variáveis no painel do serviço. Não publique senhas, chaves privadas ou arquivos `.env`.
+
+O desktop usa `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` para entrar no Supabase e acessar o perfil da conta conectada. Na aba **Perfil**, a pessoa pode cadastrar e editar seu nome de exibição. A migração em `database/scripts/supabase/migrations/` cria a tabela e limita o acesso de cada usuário ao próprio perfil.
+
+Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente `--workdir database/scripts` ao rodá-los na raiz.
 
 ## Próximas etapas
 
-- [ ] Conectar o PostgreSQL hospedado e criar migrações.
-- [ ] Implementar autenticação, perfis e controle de acesso.
+- [x] Validar a conexão ao PostgreSQL hospedado e criar a primeira migração.
+- [x] Implementar entrada com e-mail e Google e edição do nome no próprio perfil.
 - [ ] Implementar amizades, comunidades e publicações.
 - [ ] Implementar mensagens, notificações e ferramentas de bloqueio e denúncia.
 - [ ] Publicar a API e validar o JAR final.

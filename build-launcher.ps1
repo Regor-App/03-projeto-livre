@@ -70,23 +70,23 @@ $releaseProperties = @(
     "baseUrl=$repository/releases/download/$Version"
 )
 
-Build-Maven -pl backend clean package
+Build-Maven -pl src/backend clean package
 
 foreach ($platform in $platforms) {
 
     Write-Host "Gerando pacote para $platform..." -ForegroundColor Cyan
 
-    Build-Maven -pl desktop "-Djavafx.platform=$platform" clean package
+    Build-Maven -pl src/desktop "-Djavafx.platform=$platform" clean package
 
     $package = Join-Path $stage $platform
     $payload = Join-Path $package "payload"
 
     New-Item -ItemType Directory -Force $payload | Out-Null
 
-    Copy-Item backend\target\regor-backend.jar `
+    Copy-Item src\backend\target\regor-backend.jar `
         "$payload\backend.jar"
 
-    Copy-Item desktop\target\Regor.jar `
+    Copy-Item src\desktop\target\Regor.jar `
         "$payload\$platform.jar"
 
     @"
@@ -95,7 +95,7 @@ SUPABASE_PUBLISHABLE_KEY=$key
 "@ | Set-Content "$package\regor.properties" -Encoding ASCII
 
     javac -encoding UTF-8 --release 21 `
-        -d $package launcher\UniversalLauncher.java
+        -d $package src\launcher\UniversalLauncher.java
 
     Check-Exit
 
@@ -120,7 +120,7 @@ $releaseProperties |
     Set-Content "$launcher\release.properties" -Encoding ASCII
 
 javac -encoding UTF-8 --release 21 `
-    -d $launcher launcher\DownloadLauncher.java
+    -d $launcher src\launcher\DownloadLauncher.java
 
 Check-Exit
 

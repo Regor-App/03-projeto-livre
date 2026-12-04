@@ -6,8 +6,8 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <modules>
-        <module>backend</module>
-        <module>desktop</module>
+        <module>src/backend</module>
+        <module>src/desktop</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
