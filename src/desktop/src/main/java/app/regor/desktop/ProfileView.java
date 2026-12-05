@@ -4,6 +4,7 @@ import java.util.concurrent.CompletionException;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -16,6 +17,7 @@ final class ProfileView extends VBox {
     private final SupabaseProfiles profiles;
     private final TextField name = new TextField();
     private final TextArea bio = new TextArea();
+    private final CheckBox discoverable = new CheckBox("Aparecer em Descobrir");
     private final Button save = new Button("Salvar perfil");
     private final Button retry = new Button("Tentar novamente");
     private final Label status = new Label();
@@ -42,7 +44,11 @@ final class ProfileView extends VBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         var bioHeader = new HBox(8, bioLabel, spacer, count);
         bioHeader.setAlignment(Pos.CENTER_LEFT);
-        var form = new VBox(12, label, name, bioHeader, bio, new HBox(12, save, retry), status);
+        var visibilityHelp = new Label("Quem estiver conectado ao Regor poderá ver seu nome de exibição e sua bio.");
+        visibilityHelp.getStyleClass().add("profile-count");
+        visibilityHelp.setWrapText(true);
+        var visibility = new VBox(4, discoverable, visibilityHelp);
+        var form = new VBox(12, label, name, bioHeader, bio, visibility, new HBox(12, save, retry), status);
         form.getStyleClass().add("profile-form");
         form.setMaxWidth(480);
         status.setWrapText(true);
@@ -70,7 +76,7 @@ final class ProfileView extends VBox {
                 retry.setVisible(true);
                 return;
             }
-            setProfile(current.orElse(new SupabaseProfiles.Profile("", "")));
+            setProfile(current.orElse(new SupabaseProfiles.Profile("", "", false)));
             status.setText(current.isPresent() ? "" : "Escolha um nome de exibição para começar.");
             setEditing(true);
         }));
@@ -79,7 +85,7 @@ final class ProfileView extends VBox {
     private void saveProfile() {
         String displayName = name.getText().strip();
         String biography = bio.getText().strip();
-        if (displayName.isBlank() || characterCount(displayName) > 60) {
+        if (displayName.isBlank() || characterCount(displayName) > SupabaseProfiles.MAX_NAME_LENGTH) {
             status.setText("Informe um nome com 1 a 60 caracteres.");
             name.requestFocus();
             return;
@@ -89,9 +95,10 @@ final class ProfileView extends VBox {
             bio.requestFocus();
             return;
         }
+        var profile = new SupabaseProfiles.Profile(displayName, biography, discoverable.isSelected());
         setEditing(false);
         status.setText("Salvando…");
-        profiles.save(new SupabaseProfiles.Profile(displayName, biography)).whenComplete((saved, error) -> Platform.runLater(() -> {
+        profiles.save(profile).whenComplete((saved, error) -> Platform.runLater(() -> {
             setEditing(true);
             if (error != null) {
                 status.setText(errorMessage(error));
@@ -105,11 +112,13 @@ final class ProfileView extends VBox {
     private void setProfile(SupabaseProfiles.Profile profile) {
         name.setText(profile.displayName());
         bio.setText(profile.bio());
+        discoverable.setSelected(profile.discoverable());
     }
 
     private void setEditing(boolean editing) {
         name.setDisable(!editing);
         bio.setDisable(!editing);
+        discoverable.setDisable(!editing);
         save.setDisable(!editing);
     }
 

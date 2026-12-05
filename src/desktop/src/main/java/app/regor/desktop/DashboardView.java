@@ -4,6 +4,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
@@ -27,11 +28,11 @@ public final class DashboardView {
         sidebar.getChildren().addAll(
                 logo,
                 navigation("Inicio"),
-                navigation("Descobrir"),
+                createButton("Descobrir", () -> content.getChildren().setAll(new DiscoverView(profiles))),
                 navigation("Amigos"),
                 navigation("Mensagens"),
                 navigation("Comunidades"),
-                createButton("Perfil", () -> content.getChildren().setAll(new ProfileView(profiles))),
+                createButton("Perfil", () -> showProfile(profiles)),
                 navigation("Configuracoes"),
                 spacer,
                 createButton("Sair da conta", onLogout)
@@ -68,6 +69,14 @@ public final class DashboardView {
 
     private Button navigation(String name) {
         return createButton(name, () -> navigate(name));
+    }
+
+    private void showProfile(SupabaseProfiles profiles) {
+        var scroll = new ScrollPane(new ProfileView(profiles));
+        scroll.getStyleClass().add("dashboard-scroll");
+        scroll.setFitToWidth(true);
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+        content.getChildren().setAll(scroll);
     }
 
     private Button createButton(String text, Runnable action) {

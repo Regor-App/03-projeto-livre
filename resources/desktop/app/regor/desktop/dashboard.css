@@ -75,3 +75,30 @@
     -fx-border-color: #1e1b4b;
     -fx-border-radius: 3px;
 }
+
+.dashboard-scroll,
+.dashboard-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dashboard-scroll {
+    -fx-padding: 0 6px 0 0;
+}
+
+.discover-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 8px;
+    -fx-padding: 14px 18px;
+}
+
+.discover-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.discover-bio {
+    -fx-text-fill: #475569;
+}
