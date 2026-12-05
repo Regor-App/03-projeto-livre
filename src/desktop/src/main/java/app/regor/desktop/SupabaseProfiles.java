@@ -10,7 +10,9 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 final class SupabaseProfiles {
+    static final int MAX_BIO_LENGTH = 160;
     private static final String TABLE = "/rest/v1/profiles";
+    private static final String FIELDS = "display_name,bio";
     private static final ObjectMapper JSON = new ObjectMapper();
     private final SupabaseAuth auth;
     private final SupabaseAuth.Session session;
@@ -20,43 +22,49 @@ final class SupabaseProfiles {
         this.session = session;
     }
 
-    CompletableFuture<Optional<String>> load() {
+    CompletableFuture<Optional<Profile>> load() {
         return SupabaseAuth.sendAsync(request(ownProfilePath()).GET().build())
-            .thenApply(SupabaseProfiles::readDisplayName);
+            .thenApply(SupabaseProfiles::readProfile);
     }
 
-    CompletableFuture<String> save(String displayName) {
+    CompletableFuture<Profile> save(Profile profile) {
+        String displayName = profile.displayName();
+        String bio = profile.bio();
         if (displayName.isBlank() || displayName.codePointCount(0, displayName.length()) > 60) {
             return CompletableFuture.failedFuture(
                 new IllegalArgumentException("Use um nome com até 60 caracteres."));
         }
-        return update(displayName).thenCompose(updated -> {
+        if (bio.codePointCount(0, bio.length()) > MAX_BIO_LENGTH) {
+            return CompletableFuture.failedFuture(
+                new IllegalArgumentException("Use uma bio com até 160 caracteres."));
+        }
+        return update(profile).thenCompose(updated -> {
             if (updated.isPresent()) {
                 return CompletableFuture.completedFuture(updated.get());
             }
-            return create(displayName).thenCompose(created -> {
+            return create(profile).thenCompose(created -> {
                 if (created.isPresent()) {
                     return CompletableFuture.completedFuture(created.get());
                 }
                 // Outra janela pode ter criado o perfil depois da primeira tentativa.
-                return update(displayName).thenApply(saved -> saved.orElseThrow(
+                return update(profile).thenApply(saved -> saved.orElseThrow(
                     () -> new IllegalStateException("O Supabase não confirmou a alteração.")));
             });
         });
     }
 
-    private CompletableFuture<Optional<String>> update(String displayName) {
+    private CompletableFuture<Optional<Profile>> update(Profile profile) {
         return write(ownProfilePath(), "PATCH", "return=representation",
-            Map.of("display_name", displayName));
+            Map.of("display_name", profile.displayName(), "bio", profile.bio()));
     }
 
-    private CompletableFuture<Optional<String>> create(String displayName) {
-        return write(TABLE + "?on_conflict=id&select=display_name", "POST",
+    private CompletableFuture<Optional<Profile>> create(Profile profile) {
+        return write(TABLE + "?on_conflict=id&select=" + FIELDS, "POST",
             "resolution=ignore-duplicates,return=representation",
-            Map.of("id", session.userId().toString(), "display_name", displayName));
+            Map.of("id", session.userId().toString(), "display_name", profile.displayName(), "bio", profile.bio()));
     }
 
-    private CompletableFuture<Optional<String>> write(
+    private CompletableFuture<Optional<Profile>> write(
             String path, String method, String preference, Map<String, String> values) {
         try {
             var request = request(path)
@@ -64,21 +72,21 @@ final class SupabaseProfiles {
                 .header("Prefer", preference)
                 .method(method, HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(values)))
                 .build();
-            return SupabaseAuth.sendAsync(request).thenApply(SupabaseProfiles::readDisplayName);
+            return SupabaseAuth.sendAsync(request).thenApply(SupabaseProfiles::readProfile);
         } catch (JsonProcessingException error) {
             return CompletableFuture.failedFuture(error);
         }
     }
 
     private String ownProfilePath() {
-        return TABLE + "?id=eq." + session.userId() + "&select=display_name";
+        return TABLE + "?id=eq." + session.userId() + "&select=" + FIELDS;
     }
 
     private HttpRequest.Builder request(String path) {
         return auth.request(path).header("Authorization", "Bearer " + session.accessToken());
     }
 
-    private static Optional<String> readDisplayName(HttpResponse<String> response) {
+    private static Optional<Profile> readProfile(HttpResponse<String> response) {
         if (response.statusCode() == 401) {
             throw new IllegalStateException("Sua sessão expirou. Saia da conta e entre novamente.");
         }
@@ -92,8 +100,9 @@ final class SupabaseProfiles {
                     return Optional.empty();
                 }
                 var name = rows.get(0).path("display_name");
-                if (rows.size() == 1 && name.isTextual() && !name.asText().isBlank()) {
-                    return Optional.of(name.asText());
+                var bio = rows.get(0).path("bio");
+                if (rows.size() == 1 && name.isTextual() && !name.asText().isBlank() && bio.isTextual()) {
+                    return Optional.of(new Profile(name.asText(), bio.asText()));
                 }
             }
         } catch (JsonProcessingException ignored) {
@@ -101,4 +110,6 @@ final class SupabaseProfiles {
         }
         throw new IllegalStateException("A resposta do perfil veio incompleta.");
     }
+
+    record Profile(String displayName, String bio) {}
 }

@@ -2,16 +2,21 @@ package app.regor.desktop;
 
 import java.util.concurrent.CompletionException;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 final class ProfileView extends VBox {
     private final SupabaseProfiles profiles;
     private final TextField name = new TextField();
-    private final Button save = new Button("Salvar nome");
+    private final TextArea bio = new TextArea();
+    private final Button save = new Button("Salvar perfil");
     private final Button retry = new Button("Tentar novamente");
     private final Label status = new Label();
 
@@ -23,25 +28,39 @@ final class ProfileView extends VBox {
         var label = new Label("Nome de exibição");
         label.setLabelFor(name);
         name.setPromptText("Como você quer ser chamado?");
-        var form = new VBox(12, label, name, new HBox(12, save, retry), status);
+        var bioLabel = new Label("Bio (opcional)");
+        bioLabel.setLabelFor(bio);
+        bio.setPromptText("Escreva um pouco sobre você.");
+        bio.setWrapText(true);
+        bio.setPrefRowCount(3);
+        var count = new Label();
+        count.getStyleClass().add("profile-count");
+        count.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
+            () -> characterCount(bio.getText().strip()) + " / " + SupabaseProfiles.MAX_BIO_LENGTH,
+            bio.textProperty()));
+        var spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        var bioHeader = new HBox(8, bioLabel, spacer, count);
+        bioHeader.setAlignment(Pos.CENTER_LEFT);
+        var form = new VBox(12, label, name, bioHeader, bio, new HBox(12, save, retry), status);
         form.getStyleClass().add("profile-form");
         form.setMaxWidth(480);
         status.setWrapText(true);
 
         save.getStyleClass().add("profile-save");
-        save.setOnAction(event -> saveName());
+        save.setOnAction(event -> saveProfile());
         name.setOnAction(event -> {
             if (!save.isDisabled()) {
-                saveName();
+                saveProfile();
             }
         });
         retry.managedProperty().bind(retry.visibleProperty());
-        retry.setOnAction(event -> loadName());
+        retry.setOnAction(event -> loadProfile());
         getChildren().addAll(title, form);
-        loadName();
+        loadProfile();
     }
 
-    private void loadName() {
+    private void loadProfile() {
         setEditing(false);
         retry.setVisible(false);
         status.setText("Carregando seu perfil…");
@@ -51,35 +70,51 @@ final class ProfileView extends VBox {
                 retry.setVisible(true);
                 return;
             }
-            name.setText(current.orElse(""));
+            setProfile(current.orElse(new SupabaseProfiles.Profile("", "")));
             status.setText(current.isPresent() ? "" : "Escolha um nome de exibição para começar.");
             setEditing(true);
         }));
     }
 
-    private void saveName() {
+    private void saveProfile() {
         String displayName = name.getText().strip();
-        if (displayName.isBlank() || displayName.codePointCount(0, displayName.length()) > 60) {
+        String biography = bio.getText().strip();
+        if (displayName.isBlank() || characterCount(displayName) > 60) {
             status.setText("Informe um nome com 1 a 60 caracteres.");
             name.requestFocus();
             return;
         }
+        if (characterCount(biography) > SupabaseProfiles.MAX_BIO_LENGTH) {
+            status.setText("A bio pode ter até 160 caracteres.");
+            bio.requestFocus();
+            return;
+        }
         setEditing(false);
         status.setText("Salvando…");
-        profiles.save(displayName).whenComplete((saved, error) -> Platform.runLater(() -> {
+        profiles.save(new SupabaseProfiles.Profile(displayName, biography)).whenComplete((saved, error) -> Platform.runLater(() -> {
             setEditing(true);
             if (error != null) {
                 status.setText(errorMessage(error));
                 return;
             }
-            name.setText(saved);
-            status.setText("Nome salvo.");
+            setProfile(saved);
+            status.setText("Perfil salvo.");
         }));
+    }
+
+    private void setProfile(SupabaseProfiles.Profile profile) {
+        name.setText(profile.displayName());
+        bio.setText(profile.bio());
     }
 
     private void setEditing(boolean editing) {
         name.setDisable(!editing);
+        bio.setDisable(!editing);
         save.setDisable(!editing);
+    }
+
+    private static int characterCount(String value) {
+        return value.codePointCount(0, value.length());
     }
 
     private static String errorMessage(Throwable error) {

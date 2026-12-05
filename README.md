@@ -122,7 +122,9 @@ No ambiente do backend (IDE, terminal ou Render), configure as variáveis abaixo
 
 O Dockerfile pode ser usado em um serviço web Docker no Render. Configure as variáveis no painel do serviço. Não publique senhas, chaves privadas ou arquivos `.env`.
 
-O desktop usa `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` para entrar no Supabase e acessar o perfil da conta conectada. Na aba **Perfil**, a pessoa pode cadastrar e editar seu nome de exibição. A migração em `database/scripts/supabase/migrations/` cria a tabela e limita o acesso de cada usuário ao próprio perfil.
+O desktop usa `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` para entrar no Supabase e acessar o perfil da conta conectada. Na aba **Perfil**, cada pessoa pode editar seu nome de exibição e incluir, editar ou apagar uma bio opcional de até 160 caracteres. As migrações em `database/scripts/supabase/migrations/` criam a tabela e limitam o acesso de cada usuário ao próprio perfil.
+
+Aplique a migração da bio ao Supabase antes de distribuir um JAR que usa esse campo.
 
 Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente `--workdir database/scripts` ao rodá-los na raiz.
 

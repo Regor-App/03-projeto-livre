@@ -66,6 +66,11 @@
     -fx-padding: 9px 16px;
 }
 
+.profile-count {
+    -fx-text-fill: #475569;
+    -fx-font-size: 12px;
+}
+
 .profile-save:focused {
     -fx-border-color: #1e1b4b;
     -fx-border-radius: 3px;
