@@ -20,15 +20,17 @@
     -fx-font-weight: bold;
     -fx-text-fill: #fffefc;
 }
-.auth-root .startup-name { -fx-font-size: 58px; }
-.startup-track {
-    -fx-background-color: rgba(255, 254, 252, 0.22);
-    -fx-background-radius: 4;
-    -fx-min-height: 3;
-    -fx-max-height: 3;
+.startup-root { -fx-background-color: transparent; }
+.auth-root .startup-name { -fx-font-size: 70px; }
+.startup-panel {
+    -fx-background-color: linear-gradient(to right, #6d0710, #970d1a 58%, #710711);
+    -fx-background-radius: 24;
+    -fx-effect: dropshadow(gaussian, rgba(49, 4, 9, 0.32), 24, 0.13, 0, 8);
 }
 .startup-accent {
     -fx-background-color: #f0a39b;
+    -fx-min-height: 3;
+    -fx-max-height: 3;
     -fx-background-radius: 4;
 }
 .auth-scroll, .auth-scroll > .viewport {
