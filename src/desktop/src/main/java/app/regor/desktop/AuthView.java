@@ -9,8 +9,6 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
-import javafx.geometry.Rectangle2D;
-import javafx.scene.Group;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Hyperlink;
@@ -22,8 +20,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
-import javafx.scene.effect.BlendMode;
-import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -40,7 +36,6 @@ import javafx.util.Duration;
 final class AuthView extends BorderPane {
     private final ApiClient api;
     private final Consumer<SupabaseAuth.Session> onLogin;
-    private final Image logo = new Image(getClass().getResourceAsStream("/images/regor-logo.jpeg"));
     private final Label title = label("", "auth-title");
     private final Label lead = label("", "auth-lead");
     private final Label status = label("", "auth-status");
@@ -127,7 +122,7 @@ final class AuthView extends BorderPane {
         HBox.setHgrow(divider.getChildren().getFirst(), Priority.ALWAYS);
         HBox.setHgrow(divider.getChildren().getLast(), Priority.ALWAYS);
 
-        var compactIdentity = new HBox(10, logoView(44), label("Regor", "auth-compact-brand"));
+        var compactIdentity = new HBox(10, RegorLogo.dark(44), label("Regor", "auth-compact-brand"));
         compactIdentity.setAlignment(Pos.CENTER_LEFT);
         compactIdentity.getStyleClass().add("auth-compact");
         compactIdentity.visibleProperty().bind(widthProperty().lessThan(780));
@@ -174,18 +169,7 @@ final class AuthView extends BorderPane {
     }
 
     private StackPane brandPanel() {
-        var mark = logoView(228);
-        var white = new Rectangle(mark.getLayoutBounds().getWidth(), mark.getLayoutBounds().getHeight());
-        white.setFill(Color.WHITE);
-        mark.setEffect(new ColorAdjust(0, -1, 0.04, 0.78));
-        mark.setBlendMode(BlendMode.DIFFERENCE);
-        var inverted = new StackPane(white, mark);
-        inverted.setMaxSize(228, 228);
-        inverted.setClip(new Rectangle(3, 3, 222, 222));
-        // The original artwork stays intact. The brand panel displays its light variant.
-        var stencil = new Group(inverted);
-        stencil.setBlendMode(BlendMode.SCREEN);
-        var identity = new VBox(1, stencil, label("Regor", "auth-brand-name"));
+        var identity = new VBox(1, RegorLogo.light(228), label("Regor", "auth-brand-name"));
         identity.setAlignment(Pos.CENTER);
         identity.getStyleClass().add("auth-identity");
 
@@ -197,18 +181,6 @@ final class AuthView extends BorderPane {
         clip.heightProperty().bind(panel.heightProperty());
         panel.setClip(clip);
         return panel;
-    }
-
-    private ImageView logoView(double size) {
-        var view = new ImageView(logo);
-        view.setViewport(new Rectangle2D(
-            logo.getWidth() * 0.18, logo.getHeight() * 0.165,
-            logo.getWidth() * 0.61, logo.getHeight() * 0.665));
-        view.setFitWidth(size);
-        view.setFitHeight(size);
-        view.setPreserveRatio(true);
-        view.setSmooth(true);
-        return view;
     }
 
     private HBox connectionStatus() {

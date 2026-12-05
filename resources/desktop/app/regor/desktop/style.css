@@ -20,6 +20,17 @@
     -fx-font-weight: bold;
     -fx-text-fill: #fffefc;
 }
+.auth-root .startup-name { -fx-font-size: 58px; }
+.startup-track {
+    -fx-background-color: rgba(255, 254, 252, 0.22);
+    -fx-background-radius: 4;
+    -fx-min-height: 3;
+    -fx-max-height: 3;
+}
+.startup-accent {
+    -fx-background-color: #f0a39b;
+    -fx-background-radius: 4;
+}
 .auth-scroll, .auth-scroll > .viewport {
     -fx-background-color: -ivory;
     -fx-border-color: transparent;
