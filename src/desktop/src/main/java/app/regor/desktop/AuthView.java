@@ -228,8 +228,14 @@ final class AuthView extends BorderPane {
         String address = email.getText().strip();
         String secret = password.getText();
         String displayName = name.getText().strip();
-        if (address.isEmpty() || secret.isEmpty()) {
-            status.setText("Informe seu e-mail e sua senha.");
+        if (address.isEmpty()) {
+            status.setText("Informe seu e-mail.");
+            email.requestFocus();
+            return;
+        }
+        if (secret.isEmpty()) {
+            status.setText("Informe sua senha.");
+            (reveal.isSelected() ? visiblePassword : password).requestFocus();
             return;
         }
         if (registering && (displayName.isEmpty() || secret.length() < 8)) {
