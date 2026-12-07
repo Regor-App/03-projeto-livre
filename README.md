@@ -2,7 +2,7 @@
 
 Regor é um projeto acadêmico de uma aplicação social desktop voltada à criação de conexões, amizades e comunidades. A proposta é reunir diferentes formas de interação em um ambiente único, com foco em privacidade, segurança e simplicidade de uso.
 
-O projeto já tem cadastro por e-mail, login por e-mail ou Google e um painel para editar o nome de exibição do próprio perfil.
+O projeto já tem cadastro por e-mail, login por e-mail ou Google e um painel para editar o nome de exibição e a bio do próprio perfil.
 
 ## Tecnologias
 
@@ -12,7 +12,7 @@ O projeto já tem cadastro por e-mail, login por e-mail ou Google e um painel pa
 | JavaFX | Interface gráfica desktop |
 | Spring Boot | Backend e API REST |
 | Maven | Dependências, testes e empacotamento |
-| PostgreSQL / Supabase | Persistência de dados (configuração futura) |
+| PostgreSQL / Supabase | Persistência de dados e autenticação (Supabase Auth) |
 | Docker / Render | Hospedagem planejada do backend |
 
 ## Arquitetura
@@ -132,6 +132,7 @@ Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente
 
 - [x] Validar a conexão ao PostgreSQL hospedado e criar a primeira migração.
 - [x] Implementar entrada com e-mail e Google e edição do nome no próprio perfil.
+- [x] Implementar edição da bio do próprio perfil (até 160 caracteres).
 - [ ] Implementar amizades, comunidades e publicações.
 - [ ] Implementar mensagens, notificações e ferramentas de bloqueio e denúncia.
 - [ ] Publicar a API e validar o JAR final.
