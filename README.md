@@ -16,6 +16,8 @@ A versão disponível para download depende da última release publicada. Consul
 
 Em Configurações, é possível pular a animação de abertura na próxima execução e consultar a versão instalada. Use Ctrl (Windows/Linux) ou Command (macOS) + 1 para Início, + 2 para Perfil e + 3 para Configurações.
 
+Use o botão no cabeçalho ou Ctrl/Command + B para recolher ou expandir a barra lateral. Em janelas estreitas, o modo compacto é ativado automaticamente.
+
 ## Ajuda e diagnóstico
 
 No painel, abra **Ajuda** ou use Ctrl/Command + 4 para verificar a API, copiar um relatório técnico sem credenciais e acessar as releases. O teste mede o tempo de resposta da API, não a saúde do banco ou a autenticação.

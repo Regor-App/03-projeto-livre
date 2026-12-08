@@ -3,6 +3,8 @@ package app.regor.desktop;
 import java.util.prefs.Preferences;
 import javafx.geometry.Pos;
 import javafx.scene.control.Tooltip;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
@@ -35,7 +37,8 @@ public final class DashboardView {
         this.session = session;
         this.onLogout = onLogout;
         profiles = new SupabaseProfiles(SupabaseAuth.fromEnvironment(), session);
-        var brand = new HBox(10, RegorLogo.dark(32), label("Regor", "dashboard-logo"));
+        var brandName = label("Regor", "dashboard-logo");
+        var brand = new HBox(10, RegorLogo.dark(32), brandName);
         brand.setAlignment(Pos.CENTER_LEFT);
         brand.getStyleClass().add("sidebar-brand");
         VBox sidebar = new VBox(8);
@@ -53,6 +56,9 @@ public final class DashboardView {
         logout.getStyleClass().add("logout-button");
         logout.setMaxWidth(Double.MAX_VALUE);
         logout.setAlignment(Pos.CENTER_LEFT);
+        logout.setGraphic(icon("M8 3 H3 V17 H8 M8 10 H19 M15 6 L19 10 L15 14"));
+        logout.setAccessibleText("Sair da conta");
+        logout.setTooltip(new Tooltip("Sair da conta"));
         logout.setOnAction(event -> confirmLogout());
 
         sidebar.getChildren().addAll(brand, label("NAVEGAÇÃO", "sidebar-section"), home,
@@ -74,7 +80,10 @@ public final class DashboardView {
         account.setMaxWidth(220);
         var headerSpace = new Region();
         HBox.setHgrow(headerSpace, Priority.ALWAYS);
-        var header = new HBox(12, pageName, headerSpace, account);
+        var sidebarToggle = new Button();
+        sidebarToggle.getStyleClass().add("sidebar-toggle");
+        sidebarToggle.setGraphic(icon("M2 3 H18 V17 H2 Z M7 3 V17 M10 7 H15 M10 10 H15 M10 13 H15"));
+        var header = new HBox(12, sidebarToggle, pageName, headerSpace, account);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("dashboard-header");
 
@@ -91,6 +100,7 @@ public final class DashboardView {
         sidebarScroll.setPrefWidth(224);
         sidebarScroll.setMinWidth(198);
         layout.setLeft(sidebarScroll);
+        sidebarScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         applyTheme(preferences.getBoolean("dark-dashboard", false));
         select(home);
 
@@ -100,6 +110,47 @@ public final class DashboardView {
         registerShortcut(scene, KeyCode.DIGIT2, profile);
         registerShortcut(scene, KeyCode.DIGIT3, settings);
         registerShortcut(scene, KeyCode.DIGIT4, help);
+        Runnable updateSidebar = () -> {
+            boolean narrow = SidebarLayout.requiresCompact(scene.getWidth());
+            boolean compact = SidebarLayout.isCompact(scene.getWidth(),
+                preferences.getBoolean("compact-sidebar", false));
+            double width = SidebarLayout.width(compact);
+            sidebarScroll.setMinWidth(width);
+            sidebarScroll.setPrefWidth(width);
+            sidebarScroll.setMaxWidth(width);
+            sidebar.setMinWidth(0);
+            if (compact) {
+                if (!sidebar.getStyleClass().contains("compact-sidebar"))
+                    sidebar.getStyleClass().add("compact-sidebar");
+            } else {
+                sidebar.getStyleClass().remove("compact-sidebar");
+            }
+            brandName.setVisible(!compact);
+            brandName.setManaged(!compact);
+            brand.setAlignment(compact ? Pos.CENTER : Pos.CENTER_LEFT);
+            for (var child : sidebar.getChildren()) {
+                if (child instanceof ButtonBase button) {
+                    button.setContentDisplay(compact ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT);
+                    button.setAlignment(compact ? Pos.CENTER : Pos.CENTER_LEFT);
+                } else if (child instanceof Label text) {
+                    text.setVisible(!compact);
+                    text.setManaged(!compact);
+                }
+            }
+            String action = narrow ? "Menu compacto em janela estreita"
+                : compact ? "Expandir menu lateral" : "Recolher menu lateral";
+            sidebarToggle.setAccessibleText(action);
+            sidebarToggle.setTooltip(new Tooltip(action));
+            sidebarToggle.setDisable(narrow);
+        };
+        sidebarToggle.setOnAction(event -> {
+            preferences.putBoolean("compact-sidebar", !preferences.getBoolean("compact-sidebar", false));
+            updateSidebar.run();
+        });
+        scene.widthProperty().addListener((obs, old, width) -> updateSidebar.run());
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B, KeyCombination.SHORTCUT_DOWN),
+            sidebarToggle::fire);
+        updateSidebar.run();
         stage.setTitle("Regor " + AppVersion.current());
         stage.setMinWidth(800);
         stage.setMinHeight(550);
@@ -118,11 +169,8 @@ public final class DashboardView {
 
     private ToggleButton nav(String name, String path, Runnable action) {
         var button = new ToggleButton(name);
-        var icon = new SVGPath();
-        icon.setContent(path);
-        icon.getStyleClass().add("navigation-icon");
-        icon.setMouseTransparent(true);
-        button.setGraphic(icon);
+        button.setGraphic(icon(path));
+        button.setTooltip(new Tooltip(name));
         button.setAccessibleText(name);
         button.getStyleClass().add("navigation-button");
         button.setToggleGroup(navigation);
@@ -144,6 +192,14 @@ public final class DashboardView {
             action.run();
         });
         return button;
+    }
+
+    private static SVGPath icon(String path) {
+        var icon = new SVGPath();
+        icon.setContent(path);
+        icon.getStyleClass().add("navigation-icon");
+        icon.setMouseTransparent(true);
+        return icon;
     }
 
     private void select(ToggleButton button) {

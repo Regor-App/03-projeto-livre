@@ -133,3 +133,23 @@
 .dark-dashboard .navigation-button:focused, .dark-dashboard .logout-button:focused, .dark-dashboard .profile-save:focused, .dark-dashboard .secondary-button:focused { -fx-border-color: #f4aebd; }
 .dashboard .check-box:focused .box { -fx-border-color: #741823; -fx-border-width: 2; -fx-border-radius: 3; }
 .dark-dashboard .check-box:focused .box { -fx-border-color: #f4aebd; }
+
+/* Responsive sidebar: the same navigation controls and focus order in both modes. */
+.sidebar.compact-sidebar { -fx-padding: 22 8; }
+.compact-sidebar .sidebar-brand { -fx-padding: 0 0 17 0; }
+.compact-sidebar .navigation-button, .compact-sidebar .logout-button {
+    -fx-padding: 12 5;
+    -fx-graphic-text-gap: 0;
+}
+.sidebar-toggle {
+    -fx-background-color: #f7eeef;
+    -fx-background-radius: 9;
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-cursor: hand;
+}
+.sidebar-toggle:hover { -fx-background-color: #ecd8dd; }
+.sidebar-toggle:focused { -fx-border-color: #741823; -fx-border-width: 2; -fx-border-radius: 9; }
+.dark-dashboard .sidebar-toggle { -fx-background-color: #493039; }
+.dark-dashboard .sidebar-toggle:hover { -fx-background-color: #5e3945; }
+.dark-dashboard .sidebar-toggle:focused { -fx-border-color: #f4aebd; }

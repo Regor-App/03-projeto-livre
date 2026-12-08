@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 — painel responsivo e navegação compacta
+
+- Barra lateral recolhível pelo cabeçalho ou Ctrl/Command + B; a escolha é salva localmente.
+- Em janelas com menos de 960 px, o menu passa automaticamente ao modo compacto, mantendo ícones, textos acessíveis, tooltips e seleção atual.
+- Estilos compatíveis com os temas claro e escuro; atalhos documentados e testes unitários da política de layout.
+- Nenhuma mudança na autenticação, nos dados, no launcher ou na abertura.
+
+Validação manual: redimensionar a janela, alternar os temas, testar teclado, logout e confirmação de alterações de perfil não salvas nos dois modos.
+
 ## 1.4.1 — correção da abertura invisível
 
 - Splash usa janela nativa opaca e sem moldura, com conteúdo visível desde o início, sem depender de composição transparente.
