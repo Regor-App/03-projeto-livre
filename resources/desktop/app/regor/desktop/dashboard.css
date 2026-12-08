@@ -91,3 +91,8 @@
 .dark-dashboard .secondary-button:hover { -fx-background-color: #5e3945; }
 .dark-dashboard .hero-kicker { -fx-text-fill: #f4c9d1; }
 .dark-dashboard .hero-copy { -fx-text-fill: #f5e2e5; }
+
+/* Keep navigation accessible in compact windows. */
+.sidebar-scroll, .sidebar-scroll > .viewport { -fx-background-color: #fffefd; }
+.sidebar-scroll { -fx-padding: 0; -fx-background-insets: 0; }
+.dark-dashboard .sidebar-scroll, .dark-dashboard .sidebar-scroll > .viewport { -fx-background-color: #292427; }

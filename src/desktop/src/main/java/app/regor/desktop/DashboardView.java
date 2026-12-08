@@ -78,7 +78,14 @@ public final class DashboardView {
         center.setTop(header);
         layout = new BorderPane(center);
         layout.getStyleClass().add("dashboard");
-        layout.setLeft(sidebar);
+        var sidebarScroll = new ScrollPane(sidebar);
+        sidebarScroll.getStyleClass().add("sidebar-scroll");
+        sidebarScroll.setFitToWidth(true);
+        sidebarScroll.setFitToHeight(true);
+        sidebarScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        sidebarScroll.setPrefWidth(224);
+        sidebarScroll.setMinWidth(198);
+        layout.setLeft(sidebarScroll);
         applyTheme(preferences.getBoolean("dark-dashboard", false));
         select(home);
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.1 — em preparação
+
+- Confirmação ao tentar descartar edições não salvas do perfil, inclusive ao fechar a janela ou sair da conta.
+- Navegação preservada ao cancelar a troca de tela e prevenção de saída durante o salvamento.
+- Menu lateral com rolagem em janelas pequenas.
+- Validação do e-mail e tratamento de sessão ausente na recuperação de senha.
+- Nenhuma mudança no banco de dados.
+
+Validação: verificar CI, editar o perfil e cancelar a navegação, testar fechamento de janela, logout, recuperação de senha e menu em janelas pequenas.
+
 ## 0.7.0 — em preparação
 
 - Tela de configurações funcional, com tema escuro no painel e preferências locais persistentes.

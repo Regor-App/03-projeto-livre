@@ -67,7 +67,7 @@ final class PasswordRecoveryDialog {
 
     private void sendLink() {
         String address = email.getText().strip();
-        if (address.isEmpty() || !address.contains("@")) {
+        if (!address.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
             status.setText("Informe o e-mail cadastrado.");
             return;
         }
@@ -82,8 +82,9 @@ final class PasswordRecoveryDialog {
             attempt = null;
             if (!dialog.isShowing()) return;
             submit.setDisable(false);
-            if (error != null || !address.equalsIgnoreCase(authenticated.email())) {
-                status.setText(error == null ? "O link pertence a outra conta." : message(error));
+            if (error != null || authenticated == null || !address.equalsIgnoreCase(authenticated.email())) {
+                status.setText(error != null ? message(error) : authenticated == null
+                    ? "Não foi possível confirmar a sessão de recuperação." : "O link pertence a outra conta.");
                 email.setDisable(false);
                 return;
             }
