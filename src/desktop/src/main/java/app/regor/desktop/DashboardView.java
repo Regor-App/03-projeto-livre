@@ -1,6 +1,9 @@
 package app.regor.desktop;
 
+import java.util.prefs.Preferences;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -16,9 +19,16 @@ public final class DashboardView {
     private final ToggleGroup navigation = new ToggleGroup();
     private final Label pageName = label("Início", "header-page");
     private SupabaseProfiles profiles;
-    private ToggleButton home, profile;
+    private ToggleButton home, profile, settings;
+    private final Preferences preferences = Preferences.userNodeForPackage(DashboardView.class);
+    private final Label account = label("", "header-account");
+    private BorderPane layout;
+    private SupabaseAuth.Session session;
+    private Runnable onLogout;
 
     void show(Stage stage, SupabaseAuth.Session session, Runnable onLogout) {
+        this.session = session;
+        this.onLogout = onLogout;
         profiles = new SupabaseProfiles(SupabaseAuth.fromEnvironment(), session);
         var brand = new HBox(10, RegorLogo.dark(32), label("Regor", "dashboard-logo"));
         brand.setAlignment(Pos.CENTER_LEFT);
@@ -30,13 +40,14 @@ public final class DashboardView {
 
         home = nav("Início", "M2 9 L10 2 L18 9 V18 H12 V12 H8 V18 H2 Z", this::showHome);
         profile = nav("Perfil", "M10 10 A4 4 0 1 0 10 2 A4 4 0 1 0 10 10 M2 18 Q2 12 10 12 Q18 12 18 18", this::showProfile);
+        settings = nav("Configurações", "M10 2 V5 M10 15 V18 M2 10 H5 M15 10 H18 M4 4 L6 6 M14 14 L16 16 M4 16 L6 14 M14 6 L16 4 M14 10 A4 4 0 1 0 6 10 A4 4 0 1 0 14 10", this::showSettings);
         var spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
         var logout = new Button("Sair da conta");
         logout.getStyleClass().add("logout-button");
         logout.setMaxWidth(Double.MAX_VALUE);
         logout.setAlignment(Pos.CENTER_LEFT);
-        logout.setOnAction(event -> onLogout.run());
+        logout.setOnAction(event -> confirmLogout());
 
         sidebar.getChildren().addAll(brand, label("NAVEGAÇÃO", "sidebar-section"), home,
             nav("Descobrir", "M8 2 A6 6 0 1 0 8 14 A6 6 0 1 0 8 2 M12 12 L18 18",
@@ -47,11 +58,13 @@ public final class DashboardView {
             nav("Comunidades", "M2 3 H8 V9 H2 Z M12 3 H18 V9 H12 Z M2 13 H8 V19 H2 Z M12 13 H18 V19 H12 Z",
                 () -> showUnavailable("Comunidades")),
             label("CONTA", "sidebar-section"), profile,
-            nav("Configurações", "M10 2 V5 M10 15 V18 M2 10 H5 M15 10 H18 M4 4 L6 6 M14 14 L16 16 M4 16 L6 14 M14 6 L16 4 M14 10 A4 4 0 1 0 6 10 A4 4 0 1 0 14 10",
-                () -> showUnavailable("Configurações")),
+            settings,
             spacer, logout);
 
-        var account = label(session.email(), "header-account");
+        account.setText(session.email());
+        account.setWrapText(false);
+        account.managedProperty().bind(account.visibleProperty());
+        account.setVisible(!preferences.getBoolean("hide-account-email", false));
         account.setMaxWidth(220);
         var headerSpace = new Region();
         HBox.setHgrow(headerSpace, Priority.ALWAYS);
@@ -62,9 +75,10 @@ public final class DashboardView {
         content.getStyleClass().add("dashboard-content");
         var center = new BorderPane(content);
         center.setTop(header);
-        var layout = new BorderPane(center);
+        layout = new BorderPane(center);
         layout.getStyleClass().add("dashboard");
         layout.setLeft(sidebar);
+        applyTheme(preferences.getBoolean("dark-dashboard", false));
         select(home);
 
         var scene = new Scene(layout, 1100, 720);
@@ -114,9 +128,12 @@ public final class DashboardView {
             label("Atualize seu nome, sua bio e as preferências de visibilidade.", "page-lead"), edit);
         accountCard.getStyleClass().add("profile-form");
         var note = new VBox(8, label("Em desenvolvimento", "section-title"),
-            label("Amigos, mensagens, comunidades e configurações ainda não estão disponíveis.", "page-lead"));
+            label("Amigos, mensagens e comunidades ainda estão em desenvolvimento.", "page-lead"));
         note.getStyleClass().add("profile-form");
-        showScrollable(new VBox(18, heading, description, banner, accountCard, note));
+        var configure = new Button("Abrir configurações");
+        configure.getStyleClass().add("secondary-button");
+        configure.setOnAction(event -> select(settings));
+        showScrollable(new VBox(18, heading, description, banner, accountCard, configure, note));
     }
 
     private void showUnavailable(String name) {
@@ -127,6 +144,34 @@ public final class DashboardView {
             label("Esta área ainda está em desenvolvimento.", "page-lead"), back);
         panel.getStyleClass().add("profile-form");
         showScrollable(panel);
+    }
+
+    private void showSettings() {
+        showScrollable(new SettingsView(session.email(), preferences,
+            this::applyTheme, hidden -> account.setVisible(!hidden),
+            () -> select(profile), this::confirmLogout));
+    }
+
+    private void applyTheme(boolean dark) {
+        if (dark && !layout.getStyleClass().contains("dark-dashboard")) {
+            layout.getStyleClass().add("dark-dashboard");
+        } else if (!dark) {
+            layout.getStyleClass().remove("dark-dashboard");
+        }
+    }
+
+    private void confirmLogout() {
+        var dialog = new Alert(Alert.AlertType.CONFIRMATION);
+        dialog.initOwner(content.getScene().getWindow());
+        dialog.setTitle("Sair do Regor");
+        dialog.setHeaderText("Encerrar a sessão neste aplicativo?");
+        dialog.setContentText("Você precisará entrar novamente para acessar sua conta.");
+        var leave = new ButtonType("Sair");
+        var cancel = new ButtonType("Cancelar", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getButtonTypes().setAll(leave, cancel);
+        if (dialog.showAndWait().filter(leave::equals).isPresent()) {
+            onLogout.run();
+        }
     }
 
     private void showProfile() {

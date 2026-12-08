@@ -59,3 +59,35 @@
 .dashboard-scroll { -fx-padding: 0 6 0 0; }
 .dashboard .discover-name { -fx-font-size: 16px; -fx-font-weight: bold; }
 .dashboard .discover-bio { -fx-text-fill: #716267; }
+
+.secondary-button {
+    -fx-background-color: #f7eeef;
+    -fx-background-radius: 9;
+    -fx-text-fill: #741823;
+    -fx-font-weight: bold;
+    -fx-padding: 10 15;
+    -fx-cursor: hand;
+}
+.secondary-button:hover { -fx-background-color: #ecd8dd; }
+.secondary-button:focused { -fx-border-color: #a72335; -fx-border-radius: 9; }
+
+/* Dark theme is scoped to the signed-in dashboard. */
+.dark-dashboard { -fx-background-color: #201c1e; -fx-base: #352e31; -fx-control-inner-background: #292427; -fx-text-background-color: #f3ebed; }
+.dark-dashboard .label, .dark-dashboard .check-box { -fx-text-fill: #f3ebed; }
+.dark-dashboard .sidebar, .dark-dashboard .dashboard-header { -fx-background-color: #292427; -fx-border-color: #42383d; }
+.dark-dashboard .dashboard-logo { -fx-text-fill: #f4c9d1; }
+.dark-dashboard .sidebar-section, .dark-dashboard .page-lead, .dark-dashboard .profile-count, .dark-dashboard .discover-bio { -fx-text-fill: #c2b3b8; }
+.dark-dashboard .navigation-button { -fx-text-fill: #d8cbd0; }
+.dark-dashboard .navigation-icon { -fx-stroke: #c2b3b8; }
+.dark-dashboard .navigation-button:hover, .dark-dashboard .navigation-button:selected, .dark-dashboard .logout-button:hover { -fx-background-color: #493039; -fx-text-fill: #f7d2d9; }
+.dark-dashboard .navigation-button:selected .navigation-icon { -fx-stroke: #f7d2d9; }
+.dark-dashboard .logout-button { -fx-text-fill: #f4aebd; }
+.dark-dashboard .header-account { -fx-background-color: #3a3034; -fx-text-fill: #f3ebed; }
+.dark-dashboard .profile-form, .dark-dashboard .discover-card { -fx-background-color: #292427; -fx-border-color: #42383d; }
+.dark-dashboard .text-field, .dark-dashboard .text-area, .dark-dashboard .text-area .content { -fx-background-color: #201c1e; -fx-text-fill: #f3ebed; -fx-prompt-text-fill: #bcaeb4; }
+.dark-dashboard .text-field, .dark-dashboard .text-area { -fx-border-color: #5b4d54; }
+.dark-dashboard .text-field:focused, .dark-dashboard .text-area:focused { -fx-border-color: #e59aaa; }
+.dark-dashboard .secondary-button { -fx-background-color: #493039; -fx-text-fill: #f7d2d9; }
+.dark-dashboard .secondary-button:hover { -fx-background-color: #5e3945; }
+.dark-dashboard .hero-kicker { -fx-text-fill: #f4c9d1; }
+.dark-dashboard .hero-copy { -fx-text-fill: #f5e2e5; }
