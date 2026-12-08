@@ -24,7 +24,7 @@ final class ProfileView extends VBox {
     private SupabaseProfiles.Profile original;
     private boolean editing;
     private boolean saving;
-    private final Label status = new Label();
+    private final InlineStatus status = new InlineStatus();
 
     ProfileView(SupabaseProfiles profiles) {
         super(16);
@@ -70,9 +70,6 @@ final class ProfileView extends VBox {
         var form = new VBox(12, nameHeader, name, bioHeader, bio, hint, new javafx.scene.control.Separator(), privacyTitle, visibility, actions, status);
         form.getStyleClass().add("profile-form");
         form.setMaxWidth(620);
-        status.managedProperty().bind(status.visibleProperty());
-        status.visibleProperty().bind(status.textProperty().isNotEmpty());
-        status.setWrapText(true);
 
         save.getStyleClass().add("profile-save");
         save.setOnAction(event -> saveProfile());
@@ -81,7 +78,7 @@ final class ProfileView extends VBox {
         reset.setOnAction(event -> {
             if (original != null) {
                 setProfile(original);
-                status.setText("Alterações desfeitas.");
+                status.info("Alterações desfeitas.");
             }
         });
         name.textProperty().addListener((obs, old, value) -> updateActions());
@@ -104,16 +101,17 @@ final class ProfileView extends VBox {
     private void loadProfile() {
         setEditing(false);
         retry.setVisible(false);
-        status.setText("Carregando seu perfil…");
+        status.loading("Carregando seu perfil…");
         profiles.load().whenComplete((current, error) -> Platform.runLater(() -> {
             if (error != null) {
-                status.setText(errorMessage(error));
+                status.error(errorMessage(error));
                 retry.setVisible(true);
                 return;
             }
             original = current.orElse(new SupabaseProfiles.Profile("", "", false));
             setProfile(original);
-            status.setText(current.isPresent() ? "" : "Escolha um nome de exibição para começar.");
+            if (current.isPresent()) status.clear();
+            else status.info("Escolha um nome de exibição para começar.");
             setEditing(true);
         }));
     }
@@ -125,30 +123,32 @@ final class ProfileView extends VBox {
         String displayName = name.getText().strip();
         String biography = bio.getText().strip();
         if (displayName.isBlank() || characterCount(displayName) > SupabaseProfiles.MAX_NAME_LENGTH) {
-            status.setText("Informe um nome com 1 a 60 caracteres.");
+            status.error("Informe um nome com 1 a 60 caracteres.");
             name.requestFocus();
             return;
         }
         if (characterCount(biography) > SupabaseProfiles.MAX_BIO_LENGTH) {
-            status.setText("A bio pode ter até 160 caracteres.");
+            status.error("A bio pode ter até 160 caracteres.");
             bio.requestFocus();
             return;
         }
         var profile = new SupabaseProfiles.Profile(displayName, biography, discoverable.isSelected());
         saving = true;
         setEditing(false);
-        status.setText("Salvando…");
+        status.loading("Salvando perfil…");
+        save.setText("Salvando…");
         profiles.save(profile).whenComplete((saved, error) -> Platform.runLater(() -> {
             saving = false;
+            save.setText("Salvar perfil");
             if (error != null) {
                 setEditing(true);
-                status.setText(errorMessage(error));
+                status.error(errorMessage(error));
                 return;
             }
             original = saved;
             setProfile(saved);
             setEditing(true);
-            status.setText("Perfil salvo.");
+            status.success("Perfil salvo com sucesso.");
         }));
     }
 

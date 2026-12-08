@@ -16,7 +16,8 @@ final class DiscoverView extends VBox {
     private final SupabaseProfiles profiles;
     private final TextField search = new TextField();
     private final Button find = new Button("Buscar");
-    private final Label status = new Label();
+    private final InlineStatus status = new InlineStatus();
+    private final Button clear = new Button("Limpar");
     private final VBox results = new VBox(10);
     private final ScrollPane scroll = new ScrollPane(results);
 
@@ -31,22 +32,27 @@ final class DiscoverView extends VBox {
         search.setPromptText("Buscar pelo nome de exibição");
         search.setAccessibleText("Nome de exibição");
         HBox.setHgrow(search, Priority.ALWAYS);
-        var searchBar = new HBox(8, search, find);
+        var searchBar = new HBox(8, search, find, clear);
+        clear.getStyleClass().add("secondary-button");
+        clear.setOnAction(event -> {
+            search.clear();
+            findProfiles();
+        });
         searchBar.setAlignment(Pos.CENTER_LEFT);
         find.getStyleClass().add("profile-save");
         find.setOnAction(event -> findProfiles());
         search.setOnAction(event -> findProfiles());
 
-        status.setWrapText(true);
-        status.managedProperty().bind(status.visibleProperty());
-        status.visibleProperty().bind(status.textProperty().isNotEmpty());
         scroll.getStyleClass().add("dashboard-scroll");
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.managedProperty().bind(scroll.visibleProperty());
         scroll.visibleProperty().bind(Bindings.isNotEmpty(results.getChildren()));
         VBox.setVgrow(scroll, Priority.ALWAYS);
-        getChildren().addAll(title, searchBar, status, scroll);
+        var subtitle = new Label("Pesquise perfis que optaram por aparecer nesta área.");
+        subtitle.getStyleClass().add("page-lead");
+        subtitle.setWrapText(true);
+        getChildren().addAll(title, subtitle, searchBar, status, scroll);
         findProfiles();
     }
 
@@ -57,28 +63,32 @@ final class DiscoverView extends VBox {
         String query = search.getText().strip();
         results.getChildren().clear();
         if (query.codePointCount(0, query.length()) > SupabaseProfiles.MAX_NAME_LENGTH) {
-            status.setText("Busque por um nome com até 60 caracteres.");
+            status.error("Busque por um nome com até 60 caracteres.");
             return;
         }
         find.setDisable(true);
+        clear.setDisable(true);
         search.setDisable(true);
-        status.setText("Buscando perfis…");
+        find.setText("Buscando…");
+        status.loading("Carregando resultados…");
         profiles.discover(query).whenComplete((found, error) -> Platform.runLater(() -> {
             find.setDisable(false);
+            clear.setDisable(false);
             search.setDisable(false);
+            find.setText("Buscar");
             if (error != null) {
                 Throwable cause = error instanceof CompletionException ? error.getCause() : error;
-                status.setText(cause instanceof IllegalStateException
+                status.error(cause instanceof IllegalStateException
                     ? cause.getMessage() : "Confira sua conexão e tente buscar novamente.");
                 return;
             }
             if (found.isEmpty()) {
-                status.setText(query.isEmpty()
+                status.info(query.isEmpty()
                     ? "Ainda não há outros perfis disponíveis em Descobrir."
                     : "Nenhum perfil encontrado. Tente outro nome.");
                 return;
             }
-            status.setText("");
+            status.info(found.size() == 1 ? "1 perfil encontrado" : found.size() + " perfis encontrados");
             for (var profile : found) {
                 results.getChildren().add(profileCard(profile));
             }

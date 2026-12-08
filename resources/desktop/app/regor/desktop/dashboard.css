@@ -96,3 +96,19 @@
 .sidebar-scroll, .sidebar-scroll > .viewport { -fx-background-color: #fffefd; }
 .sidebar-scroll { -fx-padding: 0; -fx-background-insets: 0; }
 .dark-dashboard .sidebar-scroll, .dark-dashboard .sidebar-scroll > .viewport { -fx-background-color: #292427; }
+
+/* Shared status component: neutral, busy, success and error. */
+.inline-status { -fx-padding: 12 14; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: #e8dfe0; -fx-background-color: #f7f2f0; }
+.dashboard .inline-status .label { -fx-text-fill: #615458; }
+.inline-status.status-success { -fx-background-color: #e9f4eb; -fx-border-color: #c8e2cf; }
+.dashboard .inline-status.status-success .label { -fx-text-fill: #205c35; }
+.inline-status.status-error { -fx-background-color: #fbecef; -fx-border-color: #eac4cc; }
+.dashboard .inline-status.status-error .label { -fx-text-fill: #8b2033; }
+.inline-status .progress-indicator { -fx-progress-color: #a72335; }
+.dark-dashboard .inline-status { -fx-background-color: #352c30; -fx-border-color: #51434a; }
+.dark-dashboard .inline-status .label { -fx-text-fill: #e0d2d7; }
+.dark-dashboard .inline-status.status-success { -fx-background-color: #203c2c; -fx-border-color: #3f644b; }
+.dark-dashboard .inline-status.status-success .label { -fx-text-fill: #b8e5c4; }
+.dark-dashboard .inline-status.status-error { -fx-background-color: #482930; -fx-border-color: #74434e; }
+.dark-dashboard .inline-status.status-error .label { -fx-text-fill: #ffc0cc; }
+.dark-dashboard .inline-status .progress-indicator { -fx-progress-color: #f4aebd; }
