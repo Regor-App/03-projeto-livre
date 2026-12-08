@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 — compatibilidade de códigos por e-mail
+
+- Campo de confirmação e recuperação aceita códigos de 6 a 8 dígitos, incluindo os códigos de 8 dígitos enviados pelo projeto Supabase.
+- Validação e filtro de digitação/colagem compartilhados, preservando zeros à esquerda. A confirmação continua sendo feita exclusivamente pelo Supabase.
+- Texto de instrução atualizado e testes de regressão. Nenhuma alteração nos templates SMTP ou no login Google.
+
 ## 1.7.0 — confirmação e recuperação por código
 
 - Verificação de cadastro e recuperação de senha dentro do aplicativo, usando códigos de seis dígitos emitidos pelo Supabase Auth.

@@ -38,15 +38,15 @@ final class EmailCodeDialog {
         dialog.setTitle(recovery ? "Verificar recuperação" : "Confirmar e-mail");
         var heading = new Label("Confirme seu e-mail");
         heading.getStyleClass().add("section-title");
-        var description = new Label("Digite o código de seis dígitos recebido em " + email + ".");
+        var description = new Label("Digite o código de verificação recebido em " + email + ".");
         description.setWrapText(true);
         var label = new Label("Código de verificação");
         label.setLabelFor(code);
-        code.setPromptText("000000");
+        code.setPromptText("Código de 6 a 8 dígitos");
         code.setStyle("-fx-font-size: 24px; -fx-alignment: center;");
-        code.setAccessibleText("Código de verificação de seis dígitos");
+        code.setAccessibleText("Código de verificação de seis a oito dígitos");
         code.setTextFormatter(new TextFormatter<String>(change ->
-            change.getControlNewText().matches("[0-9]{0,6}") ? change : null));
+            AuthValidation.isPartialEmailCode(change.getControlNewText()) ? change : null));
         status.setWrapText(true);
         resend.getStyleClass().add("secondary-button");
         resend.setOnAction(e -> send());

@@ -18,7 +18,11 @@ final class AuthValidation {
     }
 
     static boolean isEmailCode(String code) {
-        return code != null && code.matches("[0-9]{6}");
+        return code != null && code.matches("[0-9]{6,8}");
+    }
+
+    static boolean isPartialEmailCode(String code) {
+        return code != null && code.matches("[0-9]{0,8}");
     }
 
     static boolean isNewPassword(String password) {
