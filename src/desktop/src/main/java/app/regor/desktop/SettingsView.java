@@ -9,7 +9,7 @@ import javafx.scene.layout.VBox;
 
 final class SettingsView extends VBox {
     SettingsView(String email, Preferences preferences, Consumer<Boolean> theme,
-                 Consumer<Boolean> hideEmail, Runnable editProfile, Runnable changePassword, Runnable logout) {
+                 Consumer<Boolean> hideEmail, Runnable editProfile, Runnable changePassword, Runnable logout, Runnable help) {
         super(18);
         setMaxWidth(680);
         var appearance = new CheckBox("Tema escuro no painel");
@@ -52,10 +52,11 @@ final class SettingsView extends VBox {
             button("Alterar senha por e-mail", changePassword), button("Sair da conta", logout));
         var shortcuts = card("Atalhos de teclado",
             label("Use Ctrl no Windows/Linux ou Command no macOS.", "page-lead"),
-            label("Ctrl/Command + 1 — Início\nCtrl/Command + 2 — Perfil\nCtrl/Command + 3 — Configurações", "page-lead"),
+            label("Ctrl/Command + 1 — Início\nCtrl/Command + 2 — Perfil\nCtrl/Command + 3 — Configurações\nCtrl/Command + 4 — Ajuda e diagnóstico", "page-lead"),
             label("Tab e Shift + Tab percorrem os controles. Enter ou Espaço ativam os botões.", "page-lead"));
         var about = card("Sobre o Regor", label("Versão instalada: " + AppVersion.current(), "section-title"),
-            label("Java " + Runtime.version().feature() + " · " + System.getProperty("os.name") + " · " + System.getProperty("os.arch"), "page-lead"));
+            label("Java " + Runtime.version().feature() + " · " + System.getProperty("os.name") + " · " + System.getProperty("os.arch"), "page-lead"),
+            button("Abrir ajuda e diagnóstico", help));
         getChildren().addAll(label("Configurações", "page-title"),
             label("Gerencie a aparência e a privacidade do aplicativo.", "page-lead"), appearanceCard, privacy, account, security, shortcuts, about);
     }
