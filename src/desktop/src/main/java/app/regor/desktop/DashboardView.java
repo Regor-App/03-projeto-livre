@@ -169,7 +169,18 @@ public final class DashboardView {
     private void showSettings() {
         showScrollable(new SettingsView(session.email(), preferences,
             this::applyTheme, hidden -> account.setVisible(!hidden),
-            () -> select(profile), this::confirmLogout));
+            () -> select(profile), this::changePassword, this::confirmLogout));
+    }
+
+    private void changePassword() {
+        var dialog = new PasswordRecoveryDialog(content.getScene().getWindow(), session.email(), true, () -> {
+            onLogout.run();
+            var notice = new Alert(Alert.AlertType.INFORMATION);
+            notice.setTitle("Senha atualizada");
+            notice.setHeaderText("Entre novamente com sua nova senha.");
+            notice.showAndWait();
+        });
+        dialog.show();
     }
 
     private void applyTheme(boolean dark) {

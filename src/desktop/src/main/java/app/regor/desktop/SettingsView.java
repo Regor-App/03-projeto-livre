@@ -9,7 +9,7 @@ import javafx.scene.layout.VBox;
 
 final class SettingsView extends VBox {
     SettingsView(String email, Preferences preferences, Consumer<Boolean> theme,
-                 Consumer<Boolean> hideEmail, Runnable editProfile, Runnable logout) {
+                 Consumer<Boolean> hideEmail, Runnable editProfile, Runnable changePassword, Runnable logout) {
         super(18);
         setMaxWidth(680);
         var appearance = new CheckBox("Tema escuro no painel");
@@ -43,9 +43,11 @@ final class SettingsView extends VBox {
             ? "Nenhum e-mail lembrado neste computador."
             : "Um e-mail está salvo para preenchimento automático no login.");
         var account = card("Conta", label(email, "section-title"), remembered, forget,
-            label("O aplicativo não salva sua senha nas preferências locais.", "page-lead"), button("Sair da conta", logout));
+            label("O aplicativo não salva sua senha nas preferências locais.", "page-lead"));
+        var security = card("Segurança", label("Altere sua senha confirmando o acesso ao seu e-mail. Você precisará entrar novamente depois da alteração.", "page-lead"),
+            button("Alterar senha por e-mail", changePassword), button("Sair da conta", logout));
         getChildren().addAll(label("Configurações", "page-title"),
-            label("Gerencie a aparência e a privacidade do aplicativo.", "page-lead"), appearanceCard, privacy, account);
+            label("Gerencie a aparência e a privacidade do aplicativo.", "page-lead"), appearanceCard, privacy, account, security);
     }
 
     private static VBox card(String title, javafx.scene.Node... children) {

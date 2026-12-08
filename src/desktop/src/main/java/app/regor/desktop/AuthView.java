@@ -57,6 +57,7 @@ final class AuthView extends BorderPane {
     private final Preferences preferences = Preferences.userNodeForPackage(AuthView.class);
 
     private boolean registering;
+    private boolean busy;
     private boolean disposed;
     private GoogleSignIn googleAttempt;
     private Timeline countdown;
@@ -227,6 +228,7 @@ final class AuthView extends BorderPane {
     }
 
     private void submitForm() {
+        if (busy || disposed) return;
         String address = email.getText().strip();
         String secret = password.getText();
         String displayName = name.getText().strip();
@@ -252,6 +254,7 @@ final class AuthView extends BorderPane {
         }
         setBusy(true, false);
         reveal.setSelected(false);
+        password.clear();
         if (registering) {
             submitRegistration(displayName, address, secret);
         } else {
@@ -262,6 +265,7 @@ final class AuthView extends BorderPane {
     }
 
     private void openRecovery() {
+        if (busy || disposed) return;
         recovery = new PasswordRecoveryDialog(getScene().getWindow(), email.getText().strip(), () ->
             status.setText("Senha atualizada. Entre novamente com seu e-mail."));
         recovery.show();
@@ -298,6 +302,7 @@ final class AuthView extends BorderPane {
             googleAttempt.cancel();
             return;
         }
+        if (busy || disposed) return;
         var attempt = new GoogleSignIn();
         googleAttempt = attempt;
         setBusy(true, true);
@@ -327,7 +332,7 @@ final class AuthView extends BorderPane {
         if (disposed) {
             return;
         }
-        if (error == null) {
+        if (error == null && session != null) {
             if (remember.isSelected()) {
                 preferences.put("remembered-email", session.email());
             } else {
@@ -347,6 +352,7 @@ final class AuthView extends BorderPane {
     }
 
     private void setBusy(boolean busy, boolean canCancelGoogle) {
+        this.busy = busy;
         loginTab.setDisable(busy);
         registerTab.setDisable(busy);
         fields.setDisable(busy);

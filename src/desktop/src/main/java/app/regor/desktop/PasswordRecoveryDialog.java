@@ -12,6 +12,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+import javafx.stage.Modality;
 
 final class PasswordRecoveryDialog {
     private final Dialog<Void> dialog = new Dialog<>();
@@ -25,15 +26,25 @@ final class PasswordRecoveryDialog {
     private GoogleSignIn attempt;
     private SupabaseAuth.Session session;
     private boolean saving;
+    private final boolean fixedEmail;
 
     PasswordRecoveryDialog(Window owner, String address, Runnable onPasswordChanged) {
+        this(owner, address, false, onPasswordChanged);
+    }
+
+    PasswordRecoveryDialog(Window owner, String address, boolean fixedEmail, Runnable onPasswordChanged) {
         this.onPasswordChanged = onPasswordChanged;
+        this.fixedEmail = fixedEmail;
         dialog.initOwner(owner);
-        dialog.setTitle("Recuperar senha");
+        dialog.initModality(Modality.WINDOW_MODAL);
+        dialog.setTitle(fixedEmail ? "Alterar senha" : "Recuperar senha");
         email.setText(address);
+        email.setEditable(!fixedEmail);
         status.setWrapText(true);
         fields.setPrefWidth(370);
-        fields.getChildren().addAll(label("E-mail cadastrado", email), email, status);
+        var instructions = new Label("Por segurança, confirme o acesso ao e-mail antes de definir uma nova senha.");
+        instructions.setWrapText(true);
+        fields.getChildren().addAll(instructions, label("E-mail cadastrado", email), email, status);
         dialog.getDialogPane().setContent(fields);
         var submitType = new ButtonType("Enviar link", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(submitType, ButtonType.CANCEL);
@@ -86,6 +97,7 @@ final class PasswordRecoveryDialog {
                 status.setText(error != null ? message(error) : authenticated == null
                     ? "Não foi possível confirmar a sessão de recuperação." : "O link pertence a outra conta.");
                 email.setDisable(false);
+                email.setEditable(!fixedEmail);
                 return;
             }
             session = authenticated;
