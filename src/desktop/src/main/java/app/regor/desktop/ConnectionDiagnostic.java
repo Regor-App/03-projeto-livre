@@ -22,8 +22,18 @@ final class ConnectionDiagnostic {
     }
 
     static CompletableFuture<Result> check(ApiClient api) {
+        return check(api::checkHealth);
+    }
+
+    static CompletableFuture<Result> check(java.util.function.Supplier<CompletableFuture<Boolean>> healthCheck) {
         long start = System.nanoTime();
-        return api.checkHealth().handle((healthy, error) -> {
+        CompletableFuture<Boolean> health;
+        try {
+            health = healthCheck.get();
+        } catch (RuntimeException error) {
+            health = CompletableFuture.failedFuture(error);
+        }
+        return health.handle((healthy, error) -> {
             State state = error != null ? State.FAILED
                 : Boolean.TRUE.equals(healthy) ? State.AVAILABLE : State.UNAVAILABLE;
             return new Result(state, Math.max(0, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)));
