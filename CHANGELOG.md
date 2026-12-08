@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 — nova abertura do aplicativo
+
+- Tela inicial redesenhada com a marca original, tons de vinho e marfim, identificação da versão e indicador de atividade sem percentual fictício.
+- Entrada animada em camadas, com duração de 1,76 s e abertura do login ao final.
+- Mantida a preferência de pular a abertura e a alternativa para sistemas sem janelas transparentes.
+- Sem alterações no launcher, autenticação, backend ou banco de dados.
+
+Validação manual: testar a abertura, a passagem para o login e a preferência de pular a animação em Windows, macOS Intel/Apple Silicon e Linux.
+
 ## 1.3.0 — central de ajuda e diagnóstico
 
 - Nova área de ajuda no painel e atalho Ctrl/Command + 4.
