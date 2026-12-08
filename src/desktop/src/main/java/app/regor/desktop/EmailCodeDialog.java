@@ -51,6 +51,12 @@ final class EmailCodeDialog {
         resend.getStyleClass().add("secondary-button");
         resend.setOnAction(e -> send());
         var fields = new VBox(12, heading, description, label, code, resend, status);
+        if (!recovery) {
+            var hint = new Label("Já possui uma conta? Cancele esta janela e entre com sua senha ou use Esqueceu a senha?");
+            hint.setWrapText(true);
+            hint.getStyleClass().add("page-lead");
+            fields.getChildren().add(hint);
+        }
         fields.setPrefWidth(360);
         fields.setAlignment(Pos.CENTER_LEFT);
         dialog.getDialogPane().setContent(fields);

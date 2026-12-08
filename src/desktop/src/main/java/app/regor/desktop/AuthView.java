@@ -288,14 +288,35 @@ final class AuthView extends BorderPane {
                 return;
             }
             if (code == 202) {
-                selectMode(false);
-                email.requestFocus();
-                status.setText("Cadastro recebido. Confirme seu e-mail antes de entrar.");
-                openConfirmation(address, true);
+                // Supabase intentionally returns an indistinguishable signup response
+                // for existing confirmed accounts. Only successful authentication
+                // with the supplied password establishes ownership.
+                setBusy(true, false);
+                status.setText("Verificando o próximo passo…");
+                SupabaseAuth.signInWithPassword(address, secret)
+                    .whenComplete((session, loginError) -> Platform.runLater(() -> {
+                        if (disposed) return;
+                        setBusy(false, false);
+                        selectMode(false);
+                        if (loginError == null && session != null) {
+                            var notice = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+                            var owner = getScene().getWindow();
+                            notice.initOwner(owner);
+                            RegorDialogs.style(notice, owner);
+                            notice.setTitle("Conta confirmada");
+                            notice.setHeaderText("Este e-mail já possui uma conta confirmada.");
+                            notice.setContentText("Você será direcionado à sua conta no Regor.");
+                            notice.showAndWait();
+                            finishLogin(session, null);
+                        } else {
+                            status.setText("Confira seu e-mail. Se já possui uma conta, entre ou recupere a senha.");
+                            openConfirmation(address, true);
+                        }
+                    }));
                 return;
             }
             status.setText(switch (code) {
-                case 400, 422 -> "Confira o nome, o e-mail e a senha.";
+                case 400, 422 -> "Não foi possível criar a conta. Confira os dados. Se já possui uma conta, entre ou recupere a senha.";
                 case 429 -> "Aguarde antes de tentar novamente.";
                 case 503 -> "O cadastro ainda não está configurado no servidor.";
                 default -> "Cadastro indisponível no momento.";
@@ -311,10 +332,13 @@ final class AuthView extends BorderPane {
             return;
         }
         emailConfirmation = new EmailCodeDialog(getScene().getWindow(), address, alreadySent, false, session -> {
-            if (!disposed) {
-                status.setText("E-mail confirmado. Entre com sua senha.");
-                password.requestFocus();
-            }
+            // Reuse the verified session returned by the OTP endpoint. Wait until
+            // the modal is closed before switching the application's scene.
+            Platform.runLater(() -> {
+                if (disposed) return;
+                emailConfirmation = null;
+                finishLogin(session, null);
+            });
         });
         emailConfirmation.show();
     }

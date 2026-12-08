@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 — entrada automática após confirmação
+
+- Após confirmar o código de cadastro, o aplicativo reutiliza a sessão validada pelo Supabase e abre o painel diretamente, sem pedir novamente e-mail ou senha.
+- Após o cadastro aceito, tenta autenticar com a senha já informada; se a conta já estiver confirmada e as credenciais forem válidas, mostra aviso e abre o painel. Caso contrário, oferece confirmação por código e orientação para entrar ou recuperar a senha, sem expor se um endereço de terceiros está cadastrado.
+- Sem alterações no SMTP, nos modelos de e-mail, nas configurações Supabase ou no login Google.
+- Validação manual: cadastrar novo e-mail, confirmar OTP, verificar abertura do painel; repetir com conta confirmada e senha correta/incorreta; cancelar a confirmação e recuperar senha.
+
 ## 1.7.1 — compatibilidade de códigos por e-mail
 
 - Campo de confirmação e recuperação aceita códigos de 6 a 8 dígitos, incluindo os códigos de 8 dígitos enviados pelo projeto Supabase.
