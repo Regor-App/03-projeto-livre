@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 — em preparação
+
+- Tela de configurações funcional, com tema escuro no painel e preferências locais persistentes.
+- Controle de exibição do e-mail no cabeçalho e remoção do e-mail lembrado.
+- Confirmação antes de sair da conta.
+- Perfil com contador de nome, botão de desfazer, estado de alterações pendentes e instruções de privacidade.
+- Nenhuma alteração no esquema de banco ou API de autenticação.
+
+Validação: executar CI, testar os dois temas, verificar persistência local após reiniciar, salvar e desfazer alterações no perfil, e confirmar que a visibilidade só muda após salvar.
+
 ## 0.6.0 — em preparação
 
 - Identidade visual unificada entre login e painel, com a marca Regor em tons de vinho.
