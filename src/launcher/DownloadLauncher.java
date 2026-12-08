@@ -14,11 +14,11 @@ import java.util.Properties;
 
 public class DownloadLauncher {
 
-    private static final Color BG = new Color(16, 18, 28);
-    private static final Color PANEL = new Color(26, 29, 43);
-    private static final Color PRIMARY = new Color(99, 102, 241);
+    private static final Color BG = new Color(32, 28, 30);
+    private static final Color PANEL = new Color(53, 44, 48);
+    private static final Color PRIMARY = new Color(167, 35, 53);
     private static final Color WHITE = new Color(245, 245, 250);
-    private static final Color MUTED = new Color(165, 169, 188);
+    private static final Color MUTED = new Color(207, 190, 196);
 
     private static final String RELEASES = "https://github.com/Regor-App/03-projeto-livre/releases";
     private Properties release;
@@ -95,6 +95,7 @@ public class DownloadLauncher {
         selector.setBackground(PANEL);
         selector.setForeground(WHITE);
         selector.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        selector.getAccessibleContext().setAccessibleName("Sistema operacional");
 
         selector.setRenderer(new DefaultListCellRenderer() {
 
@@ -139,7 +140,8 @@ public class DownloadLauncher {
 
         install.setBackground(PRIMARY);
         install.setForeground(Color.WHITE);
-        install.setFocusPainted(false);
+        install.setFocusPainted(true);
+        install.getAccessibleContext().setAccessibleDescription("Baixar, verificar e executar o pacote escolhido");
         install.setBorderPainted(false);
 
         install.setFont(
@@ -164,7 +166,7 @@ public class DownloadLauncher {
 
         status = label(
                 detected.equals("unsupported")
-                        ? "Sistema nao detectado. Escolha uma versao."
+                        ? "Sistema não suportado. Selecione um pacote para baixar."
                         : "Sistema operacional detectado.",
                 13,
                 MUTED
@@ -228,7 +230,7 @@ public class DownloadLauncher {
                 try {
                     release = get();
                     updateButton();
-                    install.setEnabled(true);
+                    install.setEnabled(selector.getSelectedItem() != null);
                 } catch (Exception error) {
                     release = null;
                     status.setText("Sem versão disponível. Tente verificar novamente.");
@@ -246,6 +248,7 @@ public class DownloadLauncher {
         if (release == null) return;
         Target target = (Target) selector.getSelectedItem();
         String version = release.getProperty("version");
+        install.setEnabled(target != null && !checking && !downloading);
         status.setText("Versão disponível: " + version);
         if (target == null) {
             install.setText("Selecione seu sistema");
@@ -305,7 +308,7 @@ public class DownloadLauncher {
 
                     if (!target.id().equals(detectPlatform())) {
 
-                        status.setText("Download concluido.");
+                        status.setText("Download concluído.");
 
                         JOptionPane.showMessageDialog(
                                 frame,
@@ -333,7 +336,7 @@ public class DownloadLauncher {
                     JOptionPane.showMessageDialog(
                             frame,
                             cause.getMessage(),
-                            "Erro na instalacao",
+                            "Erro na instalação",
                             JOptionPane.ERROR_MESSAGE
                     );
                 }
@@ -356,7 +359,7 @@ public class DownloadLauncher {
                 || !expectedHash.matches("[a-fA-F0-9]{64}")) {
 
             throw new IOException(
-                    "Checksum da versao indisponivel."
+                    "Checksum da versão indisponível."
             );
         }
 
@@ -410,7 +413,7 @@ public class DownloadLauncher {
                 if (response.statusCode() != 200) {
 
                     throw new IOException(
-                            "Download indisponivel. HTTP "
+                            "Download indisponível. HTTP "
                                     + response.statusCode()
                     );
                 }
@@ -425,7 +428,7 @@ public class DownloadLauncher {
             if (!sha256(temporary).equalsIgnoreCase(expectedHash)) {
 
                 throw new IOException(
-                        "Arquivo corrompido ou checksum invalido."
+                        "Arquivo corrompido ou checksum inválido."
                 );
             }
 

@@ -15,9 +15,8 @@ public class UniversalLauncher {
         );
 
         try {
-            Path temp = Files.createTempDirectory("regor-");
-
             String platform = detectPlatform();
+            Path temp = Files.createTempDirectory("regor-");
 
             Path backendJar = extract(
                     "/payload/backend.jar", temp
@@ -33,6 +32,9 @@ public class UniversalLauncher {
 
             try (var input = UniversalLauncher.class
                     .getResourceAsStream("/regor.properties")) {
+                if (input == null) {
+                    throw new IllegalStateException("Configuração do pacote ausente. Baixe o Regor novamente.");
+                }
                 config.load(input);
             }
 
@@ -79,7 +81,7 @@ public class UniversalLauncher {
                 if (Files.exists(ready)) {
                     port = Files.readString(ready).trim();
 
-                    if (port.matches("\\d+")) {
+                    if (validPort(port)) {
                         break;
                     }
                 }
@@ -87,9 +89,9 @@ public class UniversalLauncher {
                 Thread.sleep(200);
             }
 
-            if (!port.matches("\\d+")) {
+            if (!validPort(port)) {
                 throw new IllegalStateException(
-                        "Backend indisponivel. Consulte " + temp
+                        "Backend indisponível. Consulte " + temp
                 );
             }
 
@@ -135,9 +137,14 @@ public class UniversalLauncher {
                 "SUPABASE_URL",
                 "SUPABASE_PUBLISHABLE_KEY")) {
 
-            process.environment().putIfAbsent(
-                    key, config.getProperty(key)
-            );
+            String value = process.environment().get(key);
+            if (value == null || value.isBlank()) {
+                value = config.getProperty(key);
+                if (value == null || value.isBlank()) {
+                    throw new IllegalStateException("Configuração obrigatória ausente: " + key);
+                }
+                process.environment().put(key, value);
+            }
         }
     }
 
@@ -161,12 +168,21 @@ public class UniversalLauncher {
         if (os.contains("win") && x64)
             return "win";
 
-        if (os.contains("linux") && (arm || x64))
-            return arm ? "linux-aarch64" : "linux";
+        if (os.contains("linux") && x64)
+            return "linux";
 
         throw new IllegalStateException(
-                "Sistema ou arquitetura nao suportada."
+                "Sistema ou arquitetura não suportada. Use Windows x64, macOS Intel/Apple Silicon ou Linux x64."
         );
+    }
+
+    static boolean validPort(String value) {
+        try {
+            int port = Integer.parseInt(value);
+            return port >= 1 && port <= 65535;
+        } catch (NumberFormatException error) {
+            return false;
+        }
     }
 
     private static Path extract(
