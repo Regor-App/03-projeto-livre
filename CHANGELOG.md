@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — central de ajuda e diagnóstico
+
+- Nova área de ajuda no painel e atalho Ctrl/Command + 4.
+- Verificação assíncrona do endpoint de saúde do backend com duração da consulta e indicação de sucesso ou falha.
+- Relatório técnico copiável com versão, Java, sistema operacional, arquitetura e resultado do teste, sem credenciais ou detalhes internos das falhas.
+- Atalho para releases e instruções de atualização e resolução de problemas.
+- Testes unitários para sucesso, falhas de comunicação e omissão de informações sensíveis.
+
+O teste não comprova conectividade com o banco de dados ou a validade da sessão. Nenhuma alteração de esquema ou infraestrutura é necessária. Validar a interface, o botão de copiar e a abertura do navegador nos sistemas de destino.
+
 ## 1.2.0 — novo instalador e histórico de versões
 
 - Interface clara, com alinhamento consistente, seleção de sistema e versão e ações separadas para instalar/abrir ou apenas baixar o JAR.

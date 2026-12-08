@@ -8,13 +8,13 @@ Em Settings > Secrets and variables > Actions > Variables, crie SUPABASE_URL e S
 
 ## Publicar
 
-Após merge na main e CI verde, altere `.github/release-version` para a nova tag (por exemplo, `v1.2.0`) em um commit na main. A versão deve corresponder ao POM raiz; o workflow compila, testa e publica os pacotes antes de tornar a release pública. Não altere esse arquivo em commits de desenvolvimento comuns.
+Após merge na main e CI verde, altere `.github/release-version` para a nova tag (por exemplo, `v1.3.0`) em um commit na main. A versão deve corresponder ao POM raiz; o workflow compila, testa e publica os pacotes antes de tornar a release pública. Não altere esse arquivo em commits de desenvolvimento comuns.
 
 Alternativamente, para publicar por tag (não use os dois métodos para a mesma versão), execute:
 
     git pull origin main
-    git tag v1.2.0
-    git push origin v1.2.0
+    git tag v1.3.0
+    git push origin v1.3.0
 
 Use uma tag nova para cada release. O workflow compila, testa, gera manifesto e publica todos os arquivos juntos. Se uma publicação falhar deixando uma release draft, revise e remova somente o draft antes de tentar novamente, ou use uma nova tag. Não substitua pacotes publicados. O launcher novo deve ser baixado uma vez da página Releases; o anterior não consulta o manifesto. As atualizações do aplicativo ocorrem ao abrir o launcher e instalar a versão indicada. O launcher não se atualiza sozinho.
 
@@ -34,3 +34,5 @@ O launcher de download necessita de internet. O JAR da plataforma inicia o backe
 ## Escolher versões anteriores
 
 No launcher 1.2.0 ou superior, escolha a versão na lista e clique em **Apenas baixar JAR** ou **Instalar e abrir**. A última release estável é selecionada inicialmente. O histórico lista releases estáveis com os quatro pacotes e manifesto, e verifica o manifesto da versão selecionada antes do download. Os arquivos são armazenados em `~/.regor/downloads/<tag>/`. Em falhas da API do GitHub, a versão mais recente continua disponível se o manifesto puder ser consultado. Releases sem checksums publicados não são oferecidas para execução automática. Versões antigas podem não funcionar com o backend ou banco atuais.
+
+Em caso de problemas após a instalação, consulte **Ajuda** no painel e execute o diagnóstico da API. Revise o relatório antes de compartilhá-lo.

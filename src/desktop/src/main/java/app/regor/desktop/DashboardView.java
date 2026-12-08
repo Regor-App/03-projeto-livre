@@ -46,7 +46,7 @@ public final class DashboardView {
         home = nav("Início", "M2 9 L10 2 L18 9 V18 H12 V12 H8 V18 H2 Z", this::showHome);
         profile = nav("Perfil", "M10 10 A4 4 0 1 0 10 2 A4 4 0 1 0 10 10 M2 18 Q2 12 10 12 Q18 12 18 18", this::showProfile);
         settings = nav("Configurações", "M10 2 V5 M10 15 V18 M2 10 H5 M15 10 H18 M4 4 L6 6 M14 14 L16 16 M4 16 L6 14 M14 6 L16 4 M14 10 A4 4 0 1 0 6 10 A4 4 0 1 0 14 10", this::showSettings);
-        help = nav("Ajuda e diagnóstico", "M18 10 A8 8 0 1 1 2 10 A8 8 0 1 1 18 10 M7 7 Q7 4 10 4 Q15 4 13 8 L10 11 V12 M10 15 V16", this::showHelp);
+        help = nav("Ajuda", "M18 10 A8 8 0 1 1 2 10 A8 8 0 1 1 18 10 M7 7 Q7 4 10 4 Q15 4 13 8 L10 11 V12 M10 15 V16", this::showHelp);
         var spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
         var logout = new Button("Sair da conta");
