@@ -78,7 +78,7 @@ final class PasswordRecoveryDialog {
 
     private void sendLink() {
         String address = email.getText().strip();
-        if (!address.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+        if (!AuthValidation.isEmail(address)) {
             status.setText("Informe o e-mail cadastrado.");
             return;
         }
@@ -111,7 +111,7 @@ final class PasswordRecoveryDialog {
 
     private void savePassword() {
         String value = password.getText();
-        if (value.length() < 8 || !value.equals(confirmation.getText())) {
+        if (!AuthValidation.isNewPassword(value) || !value.equals(confirmation.getText())) {
             status.setText("Use pelo menos 8 caracteres e repita a mesma senha.");
             return;
         }

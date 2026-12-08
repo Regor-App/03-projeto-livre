@@ -11,8 +11,8 @@ Em Settings > Secrets and variables > Actions > Variables, crie SUPABASE_URL e S
 Após merge na main e CI verde, execute:
 
     git pull origin main
-    git tag v0.7.1
-    git push origin v0.7.1
+    git tag v0.8.0
+    git push origin v0.8.0
 
 Use uma tag nova para cada release. O workflow compila, testa, gera manifesto e publica todos os arquivos juntos. Se uma publicação falhar deixando uma release draft, revise e remova somente o draft antes de tentar novamente, ou use uma nova tag. Não substitua pacotes publicados. O launcher novo deve ser baixado uma vez da página Releases; o anterior não consulta o manifesto. As atualizações do aplicativo ocorrem ao abrir o launcher e instalar a versão indicada. O launcher não se atualiza sozinho.
 

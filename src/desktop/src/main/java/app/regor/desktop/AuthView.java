@@ -232,7 +232,7 @@ final class AuthView extends BorderPane {
         String address = email.getText().strip();
         String secret = password.getText();
         String displayName = name.getText().strip();
-        if (!address.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+        if (!AuthValidation.isEmail(address)) {
             status.setText("Informe um e-mail válido.");
             email.requestFocus();
             return;
@@ -242,12 +242,12 @@ final class AuthView extends BorderPane {
             (reveal.isSelected() ? visiblePassword : password).requestFocus();
             return;
         }
-        if (registering && (displayName.isBlank() || displayName.codePointCount(0, displayName.length()) > 60)) {
+        if (registering && (!AuthValidation.isDisplayName(displayName))) {
             status.setText("Informe um nome de exibição de 1 a 60 caracteres.");
             name.requestFocus();
             return;
         }
-        if (registering && secret.length() < 8) {
+        if (registering && !AuthValidation.isNewPassword(secret)) {
             status.setText("Escolha uma senha com pelo menos 8 caracteres.");
             (reveal.isSelected() ? visiblePassword : password).requestFocus();
             return;

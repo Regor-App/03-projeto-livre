@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — em preparação
+
+- Configurações com seção de segurança e alteração de senha mediante confirmação por e-mail.
+- E-mail da conta atual bloqueado durante o fluxo de alteração de senha; retorno ao login após confirmação.
+- Proteção contra ações duplicadas e limpeza imediata do campo de senha ao enviar o login.
+- Validações compartilhadas entre login, cadastro e recuperação de senha, com testes unitários no módulo desktop.
+- Sem alteração no banco ou nos endpoints de autenticação existentes.
+
+Validação manual: usar uma conta de teste, verificar cancelamento e conclusão da alteração de senha, testar login novamente e verificar que o fluxo não permite editar o e-mail da conta nas configurações.
+
 ## 0.7.1 — em preparação
 
 - Confirmação ao tentar descartar edições não salvas do perfil, inclusive ao fechar a janela ou sair da conta.
