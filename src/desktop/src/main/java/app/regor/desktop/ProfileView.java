@@ -23,6 +23,7 @@ final class ProfileView extends VBox {
     private final Button reset = new Button("Desfazer alterações");
     private SupabaseProfiles.Profile original;
     private boolean editing;
+    private boolean saving;
     private final Label status = new Label();
 
     ProfileView(SupabaseProfiles profiles) {
@@ -134,9 +135,11 @@ final class ProfileView extends VBox {
             return;
         }
         var profile = new SupabaseProfiles.Profile(displayName, biography, discoverable.isSelected());
+        saving = true;
         setEditing(false);
         status.setText("Salvando…");
         profiles.save(profile).whenComplete((saved, error) -> Platform.runLater(() -> {
+            saving = false;
             if (error != null) {
                 setEditing(true);
                 status.setText(errorMessage(error));
@@ -163,9 +166,17 @@ final class ProfileView extends VBox {
         updateActions();
     }
 
-    private void updateActions() {
+    boolean hasUnsavedChanges() {
         var current = new SupabaseProfiles.Profile(name.getText().strip(), bio.getText().strip(), discoverable.isSelected());
-        boolean dirty = original != null && !original.equals(current);
+        return original != null && !original.equals(current);
+    }
+
+    boolean isSaving() {
+        return saving;
+    }
+
+    private void updateActions() {
+        boolean dirty = hasUnsavedChanges();
         save.setDisable(!editing || !dirty);
         reset.setDisable(!editing || !dirty);
     }

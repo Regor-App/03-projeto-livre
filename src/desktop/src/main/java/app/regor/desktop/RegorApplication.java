@@ -22,6 +22,7 @@ public final class RegorApplication extends Application {
     }
 
     private void showAuth(Stage stage) {
+        stage.setOnCloseRequest(null);
         stage.setMinWidth(420);
         stage.setMinHeight(480);
         stage.setScene(authScene(createAuth(stage)));

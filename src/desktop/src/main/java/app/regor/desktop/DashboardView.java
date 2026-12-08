@@ -19,7 +19,8 @@ public final class DashboardView {
     private final ToggleGroup navigation = new ToggleGroup();
     private final Label pageName = label("Início", "header-page");
     private SupabaseProfiles profiles;
-    private ToggleButton home, profile, settings;
+    private ToggleButton home, profile, settings, activePage;
+    private ProfileView currentProfile;
     private final Preferences preferences = Preferences.userNodeForPackage(DashboardView.class);
     private final Label account = label("", "header-account");
     private BorderPane layout;
@@ -87,6 +88,9 @@ public final class DashboardView {
         stage.setMinWidth(800);
         stage.setMinHeight(550);
         stage.setScene(scene);
+        stage.setOnCloseRequest(event -> {
+            if (!canLeavePage()) event.consume();
+        });
         stage.centerOnScreen();
     }
 
@@ -102,6 +106,16 @@ public final class DashboardView {
         button.setMaxWidth(Double.MAX_VALUE);
         button.setAlignment(Pos.CENTER_LEFT);
         button.setOnAction(event -> {
+            if (activePage == button) {
+                button.setSelected(true);
+                return;
+            }
+            if (!canLeavePage()) {
+                navigation.selectToggle(activePage);
+                return;
+            }
+            currentProfile = null;
+            activePage = button;
             button.setSelected(true);
             pageName.setText(name);
             action.run();
@@ -110,7 +124,6 @@ public final class DashboardView {
     }
 
     private void select(ToggleButton button) {
-        button.setSelected(true);
         button.fire();
     }
 
@@ -160,7 +173,31 @@ public final class DashboardView {
         }
     }
 
+    private boolean canLeavePage() {
+        if (currentProfile == null) return true;
+        if (currentProfile.isSaving()) {
+            var dialog = new Alert(Alert.AlertType.INFORMATION);
+            dialog.initOwner(content.getScene().getWindow());
+            dialog.setTitle("Salvando perfil");
+            dialog.setHeaderText("O salvamento ainda está em andamento.");
+            dialog.setContentText("Aguarde a confirmação antes de sair desta página.");
+            dialog.showAndWait();
+            return false;
+        }
+        if (!currentProfile.hasUnsavedChanges()) return true;
+        var dialog = new Alert(Alert.AlertType.CONFIRMATION);
+        dialog.initOwner(content.getScene().getWindow());
+        dialog.setTitle("Alterações não salvas");
+        dialog.setHeaderText("Descartar alterações no perfil?");
+        dialog.setContentText("As alterações que ainda não foram salvas serão perdidas.");
+        var discard = new ButtonType("Descartar", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        var stay = new ButtonType("Continuar editando", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getButtonTypes().setAll(discard, stay);
+        return dialog.showAndWait().filter(discard::equals).isPresent();
+    }
+
     private void confirmLogout() {
+        if (!canLeavePage()) return;
         var dialog = new Alert(Alert.AlertType.CONFIRMATION);
         dialog.initOwner(content.getScene().getWindow());
         dialog.setTitle("Sair do Regor");
@@ -175,7 +212,8 @@ public final class DashboardView {
     }
 
     private void showProfile() {
-        showScrollable(new ProfileView(profiles));
+        currentProfile = new ProfileView(profiles);
+        showScrollable(currentProfile);
     }
 
     private void showContent(javafx.scene.Node node) {
