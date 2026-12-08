@@ -45,7 +45,7 @@ final class AuthView extends BorderPane {
     private final PasswordField password = new PasswordField();
     private final TextField visiblePassword = new TextField();
     private final ToggleButton reveal = new ToggleButton();
-    private final CheckBox remember = new CheckBox("Lembrar de mim");
+    private final CheckBox remember = new CheckBox("Lembrar meu e-mail");
     private final Hyperlink forgot = new Hyperlink("Esqueceu a senha?");
     private final HBox loginOptions = new HBox(12, remember, new Region(), forgot);
     private final ToggleButton loginTab = new ToggleButton("Entrar");
@@ -169,7 +169,9 @@ final class AuthView extends BorderPane {
     }
 
     private StackPane brandPanel() {
-        var identity = new VBox(1, RegorLogo.light(228), label("Regor", "auth-brand-name"));
+        var tagline = label("Seu espaço para conexões.", "auth-brand-tagline");
+        tagline.setWrapText(true);
+        var identity = new VBox(12, RegorLogo.light(150), label("Regor", "auth-brand-name"), tagline);
         identity.setAlignment(Pos.CENTER);
         identity.getStyleClass().add("auth-identity");
 
@@ -209,8 +211,8 @@ final class AuthView extends BorderPane {
     private void selectMode(boolean registration) {
         registering = registration;
         (registration ? registerTab : loginTab).setSelected(true);
-        title.setText(registration ? "Comece algo bom." : "Bom ter você de volta.");
-        lead.setText(registration ? "Crie sua conta e encontre a sua comunidade." : "Entre e continue suas conexões.");
+        title.setText(registration ? "Crie sua conta" : "Bem-vindo de volta");
+        lead.setText(registration ? "Preencha seus dados para começar." : "Acesse sua conta para continuar no Regor.");
         nameField.setVisible(registration);
         passwordHint.setVisible(registration);
         loginOptions.setVisible(!registration);
@@ -228,8 +230,8 @@ final class AuthView extends BorderPane {
         String address = email.getText().strip();
         String secret = password.getText();
         String displayName = name.getText().strip();
-        if (address.isEmpty()) {
-            status.setText("Informe seu e-mail.");
+        if (!address.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+            status.setText("Informe um e-mail válido.");
             email.requestFocus();
             return;
         }
@@ -238,12 +240,17 @@ final class AuthView extends BorderPane {
             (reveal.isSelected() ? visiblePassword : password).requestFocus();
             return;
         }
-        if (registering && (displayName.isEmpty() || secret.length() < 8)) {
-            status.setText("Informe seu nome e uma senha de pelo menos 8 caracteres.");
+        if (registering && (displayName.isBlank() || displayName.codePointCount(0, displayName.length()) > 60)) {
+            status.setText("Informe um nome de exibição de 1 a 60 caracteres.");
+            name.requestFocus();
+            return;
+        }
+        if (registering && secret.length() < 8) {
+            status.setText("Escolha uma senha com pelo menos 8 caracteres.");
+            (reveal.isSelected() ? visiblePassword : password).requestFocus();
             return;
         }
         setBusy(true, false);
-        password.clear();
         reveal.setSelected(false);
         if (registering) {
             submitRegistration(displayName, address, secret);
@@ -273,6 +280,7 @@ final class AuthView extends BorderPane {
             }
             if (code == 202) {
                 selectMode(false);
+                email.requestFocus();
                 status.setText("Cadastro recebido. Confirme seu e-mail antes de entrar.");
                 return;
             }
@@ -322,7 +330,10 @@ final class AuthView extends BorderPane {
         if (error == null) {
             if (remember.isSelected()) {
                 preferences.put("remembered-email", session.email());
+            } else {
+                preferences.remove("remembered-email");
             }
+            password.clear();
             onLogin.accept(session);
             return;
         }
@@ -340,6 +351,7 @@ final class AuthView extends BorderPane {
         registerTab.setDisable(busy);
         fields.setDisable(busy);
         submit.setDisable(busy);
+        submit.setText(busy ? (registering ? "Criando conta…" : "Entrando…") : (registering ? "Criar minha conta" : "Entrar"));
         forgot.setDisable(busy);
         remember.setDisable(busy);
         google.setDisable(busy && !canCancelGoogle);

@@ -155,3 +155,31 @@
     -fx-font-size: 13px;
     -fx-graphic-text-gap: 9;
 }
+
+
+/* Regor — design system: warm surfaces, burgundy accents and clear focus. */
+.auth-root {
+    -ivory: #faf8f6;
+    -wine: #741823;
+    -red: #a72335;
+    -brown: #30292b;
+    -blush: #f7e9eb;
+    -line: #ded4d5;
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+}
+.auth-brand { -fx-background-color: linear-gradient(to bottom right, #451018, #8d2032); }
+.auth-root .auth-brand-name { -fx-font-size: 64px; }
+.auth-root .auth-brand-tagline { -fx-text-fill: #f2d8dc; -fx-font-size: 17px; -fx-text-alignment: center; }
+.auth-root .auth-title { -fx-font-family: "System"; -fx-font-size: 32px; -fx-text-fill: #30292b; }
+.auth-root .auth-lead, .auth-root .auth-hint { -fx-text-fill: #6e6063; }
+.auth-form { -fx-padding: 36 34; }
+.auth-tabs { -fx-background-radius: 12; -fx-padding: 4; }
+.auth-tabs .toggle-button { -fx-background-radius: 9; -fx-border-radius: 9; }
+.auth-tabs .toggle-button:selected { -fx-background-color: white; -fx-border-color: #e1cbd0; }
+.auth-root .text-field { -fx-background-color: white; -fx-min-height: 46; }
+.auth-root .text-field:focused { -fx-border-color: -red; -fx-border-width: 1.5; }
+.auth-primary, .auth-google { -fx-min-height: 46; -fx-font-size: 15px; }
+.auth-google { -fx-border-color: -line; }
+.auth-primary:disabled, .auth-google:disabled { -fx-opacity: 0.65; }
+.auth-root .auth-status { -fx-padding: 12; -fx-text-fill: -wine; }
