@@ -8,7 +8,9 @@ Em Settings > Secrets and variables > Actions > Variables, crie SUPABASE_URL e S
 
 ## Publicar
 
-Após merge na main e CI verde, execute:
+Após merge na main e CI verde, altere `.github/release-version` para a nova tag (por exemplo, `v1.0.0`) em um commit na main. A versão deve corresponder ao POM raiz; o workflow compila, testa e publica os pacotes antes de tornar a release pública. Não altere esse arquivo em commits de desenvolvimento comuns.
+
+Alternativamente, para publicar por tag (não use os dois métodos para a mesma versão), execute:
 
     git pull origin main
     git tag v1.0.0
