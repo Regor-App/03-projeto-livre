@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.1 — correção da versão mais recente no launcher
+
+- Catálogo ordenado numericamente por versão, sem priorizar um redirecionamento latest desatualizado.
+- Seleção automática da maior versão estável com manifesto válido, com consulta por tag e fallback caso uma fonte esteja indisponível.
+- Consultas de metadados solicitam revalidação do cache; verificações SHA-256 dos pacotes mantidas.
+- Testes de regressão para redirecionamento atrasado, catálogo vazio e fallback.
+
+Baixe novamente RegorLauncher.jar para receber a correção; o launcher não se atualiza sozinho.
+
 ## 1.5.0 — painel responsivo e navegação compacta
 
 - Barra lateral recolhível pelo cabeçalho ou Ctrl/Command + B; a escolha é salva localmente.

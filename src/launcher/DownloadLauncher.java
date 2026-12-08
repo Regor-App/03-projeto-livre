@@ -202,8 +202,13 @@ public class DownloadLauncher {
         progress.setVisible(true);
         new SwingWorker<List<Version>, Void>() {
             @Override protected List<Version> doInBackground() throws Exception {
-                var latest = readManifest(RELEASES + "/latest/download/release.properties", null);
-                String current = latest.getProperty("version");
+                String current = null;
+                try {
+                    current = readManifest(RELEASES + "/latest/download/release.properties", null)
+                        .getProperty("version");
+                } catch (Exception ignored) {
+                    // The catalog can still identify a complete stable release.
+                }
                 var history = new ArrayList<String>();
                 try {
                     for (int page = 1; page <= 10; page++) {
@@ -215,8 +220,29 @@ public class DownloadLauncher {
                 } catch (Exception ignored) {
                     // The latest manifest remains usable even if the history API is unavailable.
                 }
-                return ReleaseCatalog.ordered(current, history).stream()
-                    .map(tag -> new Version(tag, tag.equals(current))).toList();
+                var ordered = ReleaseCatalog.ordered(current, history);
+                // GitHub's latest-download redirect may lag behind the releases API.
+                // Verify the highest candidate against its own immutable tag URL.
+                String newest = null;
+                var unavailable = new ArrayList<String>();
+                for (String tag : ordered) {
+                    if (tag.equals(current)) {
+                        newest = tag;
+                        break;
+                    }
+                    try {
+                        readManifest(RELEASES + "/download/" + tag + "/release.properties", tag);
+                        newest = tag;
+                        break;
+                    } catch (Exception ignored) {
+                        unavailable.add(tag);
+                    }
+                }
+                if (newest == null) throw new IOException("Nenhuma versão estável com manifesto válido.");
+                ordered.removeAll(unavailable);
+                String selected = newest;
+                return ordered.stream()
+                    .map(tag -> new Version(tag, tag.equals(selected))).toList();
             }
             @Override protected void done() {
                 try {
@@ -243,6 +269,7 @@ public class DownloadLauncher {
         var request = HttpRequest.newBuilder(URI.create(url))
             .header("Accept", "application/json, */*")
             .header("User-Agent", "Regor-Launcher")
+            .header("Cache-Control", "no-cache")
             .timeout(Duration.ofSeconds(30)).GET().build();
         var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var body = response.body()) {

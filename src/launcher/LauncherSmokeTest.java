@@ -32,6 +32,16 @@ final class LauncherSmokeTest {
         }
         var ordered = ReleaseCatalog.ordered("v2.0.0", java.util.List.of("v1.9.0", "v1.10.0", "v2.0.0", "v1.9.0"));
         if (!ordered.equals(java.util.List.of("v2.0.0", "v1.10.0", "v1.9.0"))) throw new AssertionError("Version order");
+        var staleLatest = ReleaseCatalog.ordered("v1.4.1", java.util.List.of("v1.5.0", "v1.4.0", "v1.4.1"));
+        if (!staleLatest.equals(java.util.List.of("v1.5.0", "v1.4.1", "v1.4.0")))
+            throw new AssertionError("Stale latest redirect must not override newer version");
+        if (!ReleaseCatalog.ordered(null, java.util.List.of("v1.5.0", "v1.4.1", "../bad"))
+                .equals(java.util.List.of("v1.5.0", "v1.4.1")))
+            throw new AssertionError("Catalog fallback");
+        if (!ReleaseCatalog.ordered("v1.5.0", java.util.List.of()).equals(java.util.List.of("v1.5.0")))
+            throw new AssertionError("Manifest fallback");
+        if (!ReleaseCatalog.ordered(null, java.util.List.of()).isEmpty())
+            throw new AssertionError("Empty catalog");
         var manifest = new java.util.Properties();
         manifest.setProperty("version", "v1.2.0");
         for (String platform : java.util.List.of("win", "mac", "mac-aarch64", "linux")) {

@@ -19,9 +19,8 @@ final class ReleaseCatalog {
     }
     static List<String> ordered(String latest, List<String> tags) {
         var result = new ArrayList<>(new LinkedHashSet<>(tags.stream().filter(ReleaseCatalog::validTag).toList()));
-        result.remove(latest);
+        if (validTag(latest) && !result.contains(latest)) result.add(latest);
         result.sort((a, b) -> compare(b, a));
-        result.add(0, latest);
         return result;
     }
     private static int compare(String a, String b) {
