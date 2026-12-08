@@ -11,9 +11,20 @@ Em Settings > Secrets and variables > Actions > Variables, crie SUPABASE_URL e S
 Após merge na main e CI verde, execute:
 
     git pull origin main
-    git tag v0.9.0
-    git push origin v0.9.0
+    git tag v1.0.0
+    git push origin v1.0.0
 
 Use uma tag nova para cada release. O workflow compila, testa, gera manifesto e publica todos os arquivos juntos. Se uma publicação falhar deixando uma release draft, revise e remova somente o draft antes de tentar novamente, ou use uma nova tag. Não substitua pacotes publicados. O launcher novo deve ser baixado uma vez da página Releases; o anterior não consulta o manifesto. As atualizações do aplicativo ocorrem ao abrir o launcher e instalar a versão indicada. O launcher não se atualiza sozinho.
 
 O script Bash é o caminho oficial de release (Linux/CI); o script PowerShell antigo é apenas local. A primeira versão com manifesto é necessária para o novo launcher funcionar. Os checksums garantem integridade dos downloads, não assinatura independente. Teste em cada sistema antes da entrega.
+
+## Checklist de entrega
+
+- Execute `mvn -B -ntp clean verify` e `bash scripts/test-launchers.sh`.
+- Verifique que as variáveis públicas de Supabase estão configuradas e as migrações existentes aplicadas.
+- Gere os quatro pacotes em um diretório dist sem JARs antigos.
+- Confira `SHA256SUMS` e o manifesto `release.properties`.
+- Em Windows x64, macOS Intel, macOS Apple Silicon e Linux x64, com Java 21 instalado, execute o pacote correspondente com `java -jar Regor-PLATAFORMA.jar`.
+- Valide início automático do backend, login, recuperação, perfil, configurações, encerramento e atualização pelo launcher. Use uma conta de teste.
+
+O launcher de download necessita de internet. O JAR da plataforma inicia o backend local automaticamente; a autenticação e os dados remotos ainda exigem internet. Não publique uma release estável antes de verificar os pacotes.

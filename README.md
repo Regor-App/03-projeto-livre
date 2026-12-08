@@ -2,7 +2,13 @@
 
 Regor é um projeto acadêmico de uma aplicação social desktop voltada à criação de conexões, amizades e comunidades. A proposta é reunir diferentes formas de interação em um ambiente único, com foco em privacidade, segurança e simplicidade de uso.
 
-O projeto já tem cadastro por e-mail, login por e-mail ou Google e um painel para editar o nome de exibição e a bio do próprio perfil.
+O núcleo acadêmico inclui cadastro por e-mail, login por e-mail ou Google, recuperação de senha, edição de perfil, configurações de aparência e privacidade, busca de perfis com visibilidade habilitada e distribuição por launcher.
+
+## Instalação
+
+Baixe o instalador ou o pacote correspondente ao seu sistema em [Releases](https://github.com/Regor-App/03-projeto-livre/releases). É necessário Java 21 e conexão à internet. Os pacotes suportados são Windows x64, macOS Intel, macOS Apple Silicon e Linux x64. O pacote da plataforma inicia automaticamente o backend local e a interface; não é necessário iniciar o Spring Boot manualmente.
+
+A versão disponível para download depende da última release publicada. Consulte [o changelog](CHANGELOG.md) para acompanhar o código em desenvolvimento.
 
 ## Tecnologias
 
@@ -135,7 +141,8 @@ Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente
 - [x] Implementar edição da bio do próprio perfil (até 160 caracteres).
 - [ ] Implementar amizades, comunidades e publicações.
 - [ ] Implementar mensagens, notificações e ferramentas de bloqueio e denúncia.
-- [ ] Publicar a API e validar o JAR final.
+- [x] Preparar empacotamento multiplataforma e launcher de atualizações.
+- [ ] Validar os JARs nos sistemas de destino antes da entrega.
 
 A proteção de dados pessoais, a moderação, a segurança das contas e a separação adequada de permissões devem acompanhar o desenvolvimento das funcionalidades sociais.
 

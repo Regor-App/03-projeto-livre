@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0 — preparação da entrega acadêmica
+
+- Instalador com identidade visual do Regor e melhorias de navegação por teclado.
+- Compatibilidade de plataforma consistente entre os launchers; Linux ARM64 não é suportado.
+- Validação da porta do backend e mensagens claras para configuração ausente.
+- Verificação dos arquivos obrigatórios dentro dos JARs e prevenção de reutilização de pacotes antigos.
+- Testes de plataforma e porta do launcher, executados no processo de empacotamento.
+- Documentação de funcionalidades existentes, requisitos e checklist de entrega atualizado.
+
+Esta versão contempla o núcleo acadêmico existente, não a implementação completa da rede social. A publicação exige CI verde, geração dos quatro pacotes e testes manuais nos sistemas de destino.
+
 ## 0.9.0 — em preparação
 
 - Componente compartilhado de feedback no painel, com indicador de carregamento e estados de sucesso, erro e informação nos temas claro e escuro.

@@ -494,12 +494,12 @@ public class DownloadLauncher {
     }
 
     private static String detectPlatform() {
+        return detectPlatform(System.getProperty("os.name"), System.getProperty("os.arch"));
+    }
 
-        String os = System.getProperty("os.name")
-                .toLowerCase(Locale.ROOT);
-
-        String arch = System.getProperty("os.arch")
-                .toLowerCase(Locale.ROOT);
+    static String detectPlatform(String osName, String architecture) {
+        String os = osName.toLowerCase(Locale.ROOT);
+        String arch = architecture.toLowerCase(Locale.ROOT);
 
         boolean arm = arch.equals("aarch64")
                 || arch.equals("arm64");

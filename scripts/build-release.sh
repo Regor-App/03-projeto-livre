@@ -14,6 +14,7 @@ if compgen -G "dist/Regor*.jar" > /dev/null; then
 fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
+bash scripts/test-launchers.sh
 mvn -B -ntp -pl src/backend clean verify
 printf 'version=%s\n' "$version" > "$stage/release.properties"
 for platform in win mac mac-aarch64 linux; do

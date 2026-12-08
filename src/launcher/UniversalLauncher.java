@@ -149,12 +149,12 @@ public class UniversalLauncher {
     }
 
     private static String detectPlatform() {
+        return detectPlatform(System.getProperty("os.name"), System.getProperty("os.arch"));
+    }
 
-        String os = System.getProperty("os.name")
-                .toLowerCase(Locale.ROOT);
-
-        String arch = System.getProperty("os.arch")
-                .toLowerCase(Locale.ROOT);
+    static String detectPlatform(String osName, String architecture) {
+        String os = osName.toLowerCase(Locale.ROOT);
+        String arch = architecture.toLowerCase(Locale.ROOT);
 
         boolean arm = arch.equals("aarch64")
                 || arch.equals("arm64");
@@ -177,6 +177,7 @@ public class UniversalLauncher {
     }
 
     static boolean validPort(String value) {
+        if (value == null || !value.matches("[0-9]{1,5}")) return false;
         try {
             int port = Integer.parseInt(value);
             return port >= 1 && port <= 65535;
