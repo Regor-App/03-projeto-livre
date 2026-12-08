@@ -73,6 +73,28 @@ final class SupabaseAuth {
             "POST", Map.of("email", email, "code_challenge", challenge, "code_challenge_method", "s256"), null);
     }
 
+    static CompletableFuture<Void> sendEmailCode(String email, boolean recovery) {
+        return CompletableFuture.runAsync(() -> {
+            var auth = fromEnvironment();
+            auth.sendAccountChange(recovery ? "/auth/v1/recover" : "/auth/v1/resend",
+                "POST", recovery ? Map.of("email", email) : Map.of("email", email, "type", "signup"), null);
+        });
+    }
+
+    static CompletableFuture<Session> verifyEmailCode(String email, String code, boolean recovery) {
+        if (!AuthValidation.isEmail(email) || !AuthValidation.isEmailCode(code)) {
+            return CompletableFuture.failedFuture(new IllegalStateException("Informe um e-mail e um código válidos."));
+        }
+        return CompletableFuture.supplyAsync(() -> {
+            var auth = fromEnvironment();
+            Session session = auth.exchangeAt("/auth/v1/verify",
+                Map.of("email", email, "token", code, "type", recovery ? "recovery" : "email"));
+            if (!email.equalsIgnoreCase(session.email()))
+                throw new IllegalStateException("O código pertence a outra conta.");
+            return session;
+        });
+    }
+
     static CompletableFuture<Void> updatePassword(Session session, String password) {
         return CompletableFuture.runAsync(() -> fromEnvironment().sendAccountChange(
             "/auth/v1/user", "PUT", Map.of("password", password), session));
@@ -91,8 +113,8 @@ final class SupabaseAuth {
                     throw new IllegalStateException("Aguarde alguns minutos antes de tentar novamente.");
                 }
                 throw new IllegalStateException(session == null
-                    ? "Não foi possível enviar o link de recuperação."
-                    : "Não foi possível salvar a senha. Escolha outra ou solicite um novo link.");
+                    ? "Não foi possível solicitar o e-mail. Confira o endereço e tente novamente."
+                    : "Não foi possível salvar a senha. Escolha outra ou solicite um novo código.");
             }
         } catch (IOException error) {
             throw new IllegalStateException("Não foi possível conectar ao Supabase.");
@@ -103,8 +125,12 @@ final class SupabaseAuth {
     }
 
     private Session exchange(String grantType, Map<String, String> payload) {
+        return exchangeAt("/auth/v1/token?grant_type=" + grantType, payload);
+    }
+
+    private Session exchangeAt(String path, Map<String, String> payload) {
         try {
-            var request = request("/auth/v1/token?grant_type=" + grantType)
+            var request = request(path)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(payload)))
                 .build();
@@ -164,6 +190,7 @@ final class SupabaseAuth {
         return new IllegalStateException(switch (code) {
             case "invalid_credentials" -> "E-mail ou senha incorretos.";
             case "email_not_confirmed" -> "Confirme seu e-mail antes de entrar.";
+            case "otp_expired", "invalid_otp", "invalid_token" -> "Código inválido ou expirado. Confira ou solicite outro.";
             default -> "Não foi possível concluir o login. Tente novamente.";
         });
     }

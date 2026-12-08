@@ -161,3 +161,7 @@ A proteção de dados pessoais, a moderação, a segurança das contas e a separ
 ## Distribuição automatizada
 
 Veja [o guia de releases](docs/releases.md) para gerar e publicar o launcher e os pacotes multiplataforma.
+
+## Confirmação por código
+
+Configure os dois modelos em [docs/auth-email](docs/auth-email/README.md) antes de usar a versão 1.7.0. O login Google continua usando o navegador.

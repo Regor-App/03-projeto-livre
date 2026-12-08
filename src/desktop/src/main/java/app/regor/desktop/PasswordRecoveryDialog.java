@@ -23,7 +23,7 @@ final class PasswordRecoveryDialog {
     private final VBox fields = new VBox(10);
     private final Button submit;
     private final Runnable onPasswordChanged;
-    private GoogleSignIn attempt;
+    private EmailCodeDialog attempt;
     private SupabaseAuth.Session session;
     private boolean saving;
     private final boolean fixedEmail;
@@ -47,13 +47,13 @@ final class PasswordRecoveryDialog {
         instructions.setWrapText(true);
         fields.getChildren().addAll(instructions, label("E-mail cadastrado", email), email, status);
         dialog.getDialogPane().setContent(fields);
-        var submitType = new ButtonType("Enviar link", ButtonBar.ButtonData.OK_DONE);
+        var submitType = new ButtonType("Enviar código", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(submitType, ButtonType.CANCEL);
         submit = (Button) dialog.getDialogPane().lookupButton(submitType);
         submit.addEventFilter(ActionEvent.ACTION, event -> {
             event.consume();
             if (session == null) {
-                sendLink();
+                requestCode();
             } else {
                 savePassword();
             }
@@ -62,7 +62,7 @@ final class PasswordRecoveryDialog {
             if (saving) event.consume();
         });
         dialog.setOnHidden(event -> {
-            if (attempt != null) attempt.cancel();
+            if (attempt != null) attempt.close();
             session = null;
             password.clear();
             confirmation.clear();
@@ -77,7 +77,7 @@ final class PasswordRecoveryDialog {
         dialog.close();
     }
 
-    private void sendLink() {
+    private void requestCode() {
         String address = email.getText().strip();
         if (!AuthValidation.isEmail(address)) {
             status.setText("Informe o e-mail cadastrado.");
@@ -85,29 +85,25 @@ final class PasswordRecoveryDialog {
         }
         submit.setDisable(true);
         email.setDisable(true);
-        status.setText("Solicitando link de recuperação…");
-        attempt = new GoogleSignIn();
-        attempt.recover(address, () -> Platform.runLater(() -> {
-            if (dialog.isShowing()) status.setText(
-                "Se houver uma conta para esse e-mail, você receberá um link. Abra-o neste computador e mantenha esta janela aberta.");
-        })).whenComplete((authenticated, error) -> Platform.runLater(() -> {
-            attempt = null;
+        attempt = new EmailCodeDialog(dialog.getDialogPane().getScene().getWindow(), address, false, true, authenticated -> {
             if (!dialog.isShowing()) return;
-            submit.setDisable(false);
-            if (error != null || authenticated == null || !address.equalsIgnoreCase(authenticated.email())) {
-                status.setText(error != null ? message(error) : authenticated == null
-                    ? "Não foi possível confirmar a sessão de recuperação." : "O link pertence a outra conta.");
-                email.setDisable(false);
-                email.setEditable(!fixedEmail);
-                return;
-            }
             session = authenticated;
+            submit.setDisable(false);
             submit.setText("Salvar nova senha");
             status.setText("Use pelo menos 8 caracteres.");
             fields.getChildren().setAll(label("Nova senha", password), password,
                 label("Repita a nova senha", confirmation), confirmation, status);
             password.requestFocus();
-        }));
+        });
+        attempt.onClosed(() -> {
+            attempt = null;
+            if (session == null && dialog.isShowing()) {
+                submit.setDisable(false);
+                email.setDisable(false);
+                status.setText("Solicite um novo código para continuar.");
+            }
+        });
+        attempt.show();
     }
 
     private void savePassword() {

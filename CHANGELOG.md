@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0 — confirmação e recuperação por código
+
+- Verificação de cadastro e recuperação de senha dentro do aplicativo, usando códigos de seis dígitos emitidos pelo Supabase Auth.
+- Reenvio com intervalo local de 60 segundos, validação de formato e mensagens de erro; login Google preservado.
+- Modelos HTML de e-mail em docs/auth-email; é necessário configurar Confirm signup e Reset password no painel Supabase antes de testar os novos fluxos. Não desativar confirmação de e-mail.
+- Testes de formato de código. Validar entrega, expiração, reenvio e recuperação com conta de teste.
+
 ## 1.6.1 — identidade visual simplificada
 
 - Removido o cabeçalho com símbolo R e nome Regor da página de retorno de autenticação.

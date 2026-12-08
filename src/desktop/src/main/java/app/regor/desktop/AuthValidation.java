@@ -17,6 +17,10 @@ final class AuthValidation {
         return !value.isBlank() && value.codePointCount(0, value.length()) <= 60;
     }
 
+    static boolean isEmailCode(String code) {
+        return code != null && code.matches("[0-9]{6}");
+    }
+
     static boolean isNewPassword(String password) {
         return password != null && password.length() >= 8;
     }

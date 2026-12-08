@@ -62,6 +62,8 @@ final class AuthView extends BorderPane {
     private GoogleSignIn googleAttempt;
     private Timeline countdown;
     private PasswordRecoveryDialog recovery;
+    private EmailCodeDialog emailConfirmation;
+    private final Hyperlink confirmEmail = new Hyperlink("Confirmar meu e-mail");
 
     AuthView(ApiClient api, Consumer<SupabaseAuth.Session> onLogin) {
         this.api = api;
@@ -100,6 +102,9 @@ final class AuthView extends BorderPane {
         loginOptions.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(loginOptions.getChildren().get(1), Priority.ALWAYS);
         forgot.setOnAction(event -> openRecovery());
+        confirmEmail.setOnAction(event -> openConfirmation(email.getText().strip(), false));
+        confirmEmail.visibleProperty().bind(loginOptions.visibleProperty());
+        confirmEmail.managedProperty().bind(confirmEmail.visibleProperty());
         loginOptions.managedProperty().bind(loginOptions.visibleProperty());
 
         submit.getStyleClass().add("auth-primary");
@@ -134,11 +139,11 @@ final class AuthView extends BorderPane {
         var availability = connectionStatus();
         availability.visibleProperty().bind(loginOptions.visibleProperty());
         availability.managedProperty().bind(availability.visibleProperty());
-        var confirmation = label("Você receberá um link para confirmar seu e-mail.", "auth-hint");
+        var confirmation = label("Você receberá um código para confirmar seu e-mail.", "auth-hint");
         confirmation.visibleProperty().bind(loginOptions.visibleProperty().not());
         confirmation.managedProperty().bind(confirmation.visibleProperty());
         var signIn = new VBox(16, compactIdentity, navigation, heading, fields, loginOptions, submit, divider, google, status,
-            availability, confirmation);
+            confirmEmail, availability, confirmation);
         signIn.setAlignment(Pos.TOP_CENTER);
         signIn.getStyleClass().add("auth-form");
         signIn.setMaxWidth(508);
@@ -286,6 +291,7 @@ final class AuthView extends BorderPane {
                 selectMode(false);
                 email.requestFocus();
                 status.setText("Cadastro recebido. Confirme seu e-mail antes de entrar.");
+                openConfirmation(address, true);
                 return;
             }
             status.setText(switch (code) {
@@ -295,6 +301,22 @@ final class AuthView extends BorderPane {
                 default -> "Cadastro indisponível no momento.";
             });
         }));
+    }
+
+    private void openConfirmation(String address, boolean alreadySent) {
+        if (busy || disposed) return;
+        if (!AuthValidation.isEmail(address)) {
+            status.setText("Informe o e-mail cadastrado.");
+            email.requestFocus();
+            return;
+        }
+        emailConfirmation = new EmailCodeDialog(getScene().getWindow(), address, alreadySent, false, session -> {
+            if (!disposed) {
+                status.setText("E-mail confirmado. Entre com sua senha.");
+                password.requestFocus();
+            }
+        });
+        emailConfirmation.show();
     }
 
     private void googleLogin() {
@@ -359,6 +381,7 @@ final class AuthView extends BorderPane {
         submit.setDisable(busy);
         submit.setText(busy ? (registering ? "Criando conta…" : "Entrando…") : (registering ? "Criar minha conta" : "Entrar"));
         forgot.setDisable(busy);
+        confirmEmail.setDisable(busy);
         remember.setDisable(busy);
         google.setDisable(busy && !canCancelGoogle);
     }
@@ -373,6 +396,7 @@ final class AuthView extends BorderPane {
             googleAttempt = null;
             attempt.cancel();
         }
+        if (emailConfirmation != null) emailConfirmation.close();
         if (recovery != null) {
             recovery.close();
         }
