@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 — correção da abertura invisível
+
+- Splash usa janela nativa opaca e sem moldura, com conteúdo visível desde o início, sem depender de composição transparente.
+- Animação começa após os primeiros pulsos de renderização e permanece por 2,3 segundos; abertura do login e preferência de pular preservadas.
+- Sem mudanças no launcher ou na autenticação. Validar visualmente nos quatro sistemas suportados.
+
 ## 1.4.0 — nova abertura do aplicativo
 
 - Tela inicial redesenhada com a marca original, tons de vinho e marfim, identificação da versão e indicador de atividade sem percentual fictício.
