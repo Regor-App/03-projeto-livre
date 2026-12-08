@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — novo instalador e histórico de versões
+
+- Interface clara, com alinhamento consistente, seleção de sistema e versão e ações separadas para instalar/abrir ou apenas baixar o JAR.
+- Histórico de releases estáveis obtido do GitHub, com a última versão selecionada por padrão; versões sem manifesto ou sem os quatro pacotes ficam fora do seletor.
+- Manifesto conferido contra a tag escolhida; checksum SHA-256 verificado antes de reutilizar ou executar arquivos.
+- Versões antigas são armazenadas em pastas separadas e exigem confirmação antes da execução. Não há garantia de compatibilidade com o serviço atual.
+- Testes de catálogo, ordenação, filtros e manifestos no CI; scripts de empacotamento atualizados.
+
+Baixe o novo RegorLauncher.jar uma vez para obter a interface atualizada. Não há atualização automática do próprio launcher.
+
 ## 1.1.0 — acessibilidade e identificação da versão
 
 - Atalhos de teclado multiplataforma para início, perfil e configurações, respeitando as confirmações de navegação existentes.

@@ -120,7 +120,7 @@ $releaseProperties |
     Set-Content "$launcher\release.properties" -Encoding ASCII
 
 javac -encoding UTF-8 --release 21 `
-    -d $launcher src\launcher\DownloadLauncher.java
+    -d $launcher src\launcher\DownloadLauncher.java src\launcher\ReleaseCatalog.java
 
 Check-Exit
 

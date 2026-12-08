@@ -8,6 +8,8 @@ O núcleo acadêmico inclui cadastro por e-mail, login por e-mail ou Google, rec
 
 Baixe o instalador ou o pacote correspondente ao seu sistema em [Releases](https://github.com/Regor-App/03-projeto-livre/releases). É necessário Java 21 e conexão à internet. Os pacotes suportados são Windows x64, macOS Intel, macOS Apple Silicon e Linux x64. O pacote da plataforma inicia automaticamente o backend local e a interface; não é necessário iniciar o Spring Boot manualmente.
 
+O launcher permite escolher releases anteriores com manifesto de integridade, baixar apenas o JAR ou instalar e abrir o pacote compatível com seu sistema. Para obter a interface nova do launcher, baixe novamente `RegorLauncher.jar`.
+
 A versão disponível para download depende da última release publicada. Consulte [o changelog](CHANGELOG.md) para acompanhar o código em desenvolvimento.
 
 ## Acessibilidade e navegação

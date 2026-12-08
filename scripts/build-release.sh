@@ -39,5 +39,6 @@ javac -encoding UTF-8 --release 21 -d "$stage/bootstrap" src/launcher/DownloadLa
 jar --create --file dist/RegorLauncher.jar --main-class DownloadLauncher -C "$stage/bootstrap" .
 jar tf dist/RegorLauncher.jar > "$stage/launcher-entries.txt"
 grep -Fxq DownloadLauncher.class "$stage/launcher-entries.txt"
+grep -Fxq ReleaseCatalog.class "$stage/launcher-entries.txt"
 cp "$stage/release.properties" dist/release.properties
 (cd dist && sha256sum Regor*.jar > SHA256SUMS && sha256sum -c SHA256SUMS)
