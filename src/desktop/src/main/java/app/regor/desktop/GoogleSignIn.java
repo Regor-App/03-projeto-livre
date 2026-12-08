@@ -275,8 +275,7 @@ public final class GoogleSignIn {
             }
 
             if (callback.isDone()) {
-
-                exchange.sendResponseHeaders(410, -1);
+                respond(exchange, 410, CallbackPage.State.EXPIRED);
                 return;
             }
 
@@ -292,44 +291,12 @@ public final class GoogleSignIn {
 
             if (code.isBlank() && !failed) {
 
-                exchange.sendResponseHeaders(400, -1);
+                respond(exchange, 400, CallbackPage.State.INVALID);
                 return;
             }
 
-            String message = failed
-                    ? "Autenticação não autorizada. Volte ao Regor para tentar novamente."
-                    : "Retorno recebido. Volte ao Regor para continuar.";
-
-            byte[] response =
-                    message.getBytes(StandardCharsets.UTF_8);
-
-            exchange.getResponseHeaders().set(
-                    "Content-Type",
-                    "text/plain; charset=UTF-8"
-            );
-
-            exchange.getResponseHeaders().set(
-                    "Cache-Control",
-                    "no-store"
-            );
-
-            exchange.getResponseHeaders().set(
-                    "Referrer-Policy",
-                    "no-referrer"
-            );
-
             try {
-
-                exchange.sendResponseHeaders(
-                        200,
-                        response.length
-                );
-
-                try (var body = exchange.getResponseBody()) {
-
-                    body.write(response);
-                }
-
+                respond(exchange, 200, failed ? CallbackPage.State.DENIED : CallbackPage.State.RECEIVED);
             } finally {
 
                 if (failed) {
@@ -355,6 +322,20 @@ public final class GoogleSignIn {
                     callback.complete(code);
                 }
             }
+        }
+    }
+
+    private static void respond(HttpExchange exchange, int status, CallbackPage.State state) throws IOException {
+        byte[] response = CallbackPage.render(state).getBytes(StandardCharsets.UTF_8);
+        var headers = exchange.getResponseHeaders();
+        headers.set("Content-Type", "text/html; charset=UTF-8");
+        headers.set("Cache-Control", "no-store");
+        headers.set("Referrer-Policy", "no-referrer");
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+        exchange.sendResponseHeaders(status, response.length);
+        try (var body = exchange.getResponseBody()) {
+            body.write(response);
         }
     }
 

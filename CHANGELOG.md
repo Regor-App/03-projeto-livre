@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 — página de retorno de autenticação
+
+- Página HTML local com identidade visual Regor, layout responsivo e temas claro e escuro automáticos.
+- Estados distintos para retorno recebido, autorização negada, retorno inválido e solicitação encerrada; instruções para voltar ao aplicativo.
+- Não declara login concluído antes da confirmação da sessão. Não inclui códigos ou dados de conta no HTML, nem depende de recursos externos.
+- Cabeçalhos de segurança e testes unitários dos estados. Fluxos PKCE de login e recuperação permanecem inalterados.
+
+Validação manual: login Google e recuperação por e-mail, incluindo cancelamento, com navegador em ambos os temas.
+
 ## 1.5.1 — correção da versão mais recente no launcher
 
 - Catálogo ordenado numericamente por versão, sem priorizar um redirecionamento latest desatualizado.
