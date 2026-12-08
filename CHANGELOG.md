@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1 — identidade visual simplificada
+
+- Removido o cabeçalho com símbolo R e nome Regor da página de retorno de autenticação.
+- Barra lateral do aplicativo mostra apenas a marca original centralizada, sem o nome ao lado, nos modos expandido e compacto.
+- Teste de regressão para garantir ausência do cabeçalho na página HTML.
+- Sem alteração no login, splash, launcher ou serviços.
+
 ## 1.6.0 — página de retorno de autenticação
 
 - Página HTML local com identidade visual Regor, layout responsivo e temas claro e escuro automáticos.

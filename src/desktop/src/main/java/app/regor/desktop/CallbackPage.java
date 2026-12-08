@@ -35,9 +35,6 @@ final class CallbackPage {
             :root{color-scheme:light dark;--bg:#f8f5f2;--panel:#fffdfb;--ink:#30292b;--muted:#716267;--line:#e8dfe0;--brand:#790811;--soft:#f5e5e7;--accent:#741823}
             body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
             .shell{width:min(100%%,480px)}
-            header{display:flex;align-items:center;gap:12px;margin:0 0 24px}
-            .mark{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--brand);color:white;font:bold 30px Georgia,serif}
-            .brand{font:bold 28px Georgia,serif;letter-spacing:-.6px}
             main{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:36px;box-shadow:0 10px 36px #3b19200d}
             .icon{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;color:var(--accent);background:var(--soft);margin-bottom:22px}
             .icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -54,7 +51,6 @@ final class CallbackPage {
             </head>
             <body>
             <div class="shell">
-            <header><span class="mark" aria-hidden="true">R</span><span class="brand">Regor</span></header>
             <main>
             <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">%s</svg></div>
             <div class="eyebrow">%s</div>

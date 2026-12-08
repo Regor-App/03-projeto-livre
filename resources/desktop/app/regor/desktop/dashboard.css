@@ -9,7 +9,7 @@
     -fx-padding: 24 14;
     -fx-border-color: transparent #e8dfe0 transparent transparent;
 }
-.sidebar-brand { -fx-padding: 0 10 22 10; }
+.sidebar-brand { -fx-padding: 2 0 20 0; }
 .dashboard .dashboard-logo { -fx-font-family: "Georgia"; -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #741823; }
 .dashboard .sidebar-section { -fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #8c777b; -fx-padding: 12 12 3 12; }
 .navigation-button, .logout-button {

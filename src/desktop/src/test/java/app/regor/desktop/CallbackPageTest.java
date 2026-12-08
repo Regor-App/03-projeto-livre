@@ -27,6 +27,8 @@ class CallbackPageTest {
             assertTrue(page.contains("lang=\"pt-BR\""));
             assertTrue(page.contains("name=\"viewport\""));
             assertTrue(page.contains("prefers-color-scheme"));
+            assertFalse(page.contains("<header>"));
+            assertFalse(page.contains("class=\"brand\""));
             assertFalse(page.contains("<script"));
             assertFalse(page.contains("https://"));
         }

@@ -37,9 +37,10 @@ public final class DashboardView {
         this.session = session;
         this.onLogout = onLogout;
         profiles = new SupabaseProfiles(SupabaseAuth.fromEnvironment(), session);
-        var brandName = label("Regor", "dashboard-logo");
-        var brand = new HBox(10, RegorLogo.dark(32), brandName);
-        brand.setAlignment(Pos.CENTER_LEFT);
+        var brandMark = RegorLogo.dark(40);
+        var brand = new HBox(brandMark);
+        brand.setAccessibleText("Regor");
+        brand.setAlignment(Pos.CENTER);
         brand.getStyleClass().add("sidebar-brand");
         VBox sidebar = new VBox(8);
         sidebar.getStyleClass().add("sidebar");
@@ -125,9 +126,8 @@ public final class DashboardView {
             } else {
                 sidebar.getStyleClass().remove("compact-sidebar");
             }
-            brandName.setVisible(!compact);
-            brandName.setManaged(!compact);
-            brand.setAlignment(compact ? Pos.CENTER : Pos.CENTER_LEFT);
+            brandMark.setFitWidth(compact ? 32 : 40);
+            brandMark.setFitHeight(compact ? 32 : 40);
             for (var child : sidebar.getChildren()) {
                 if (child instanceof ButtonBase button) {
                     button.setContentDisplay(compact ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT);
