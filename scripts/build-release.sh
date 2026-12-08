@@ -35,7 +35,7 @@ for platform in win mac mac-aarch64 linux; do
   printf 'sha.%s=%s\n' "$platform" "$hash" >> "$stage/release.properties"
 done
 mkdir -p "$stage/bootstrap"
-javac -encoding UTF-8 --release 21 -d "$stage/bootstrap" src/launcher/DownloadLauncher.java
+javac -encoding UTF-8 --release 21 -d "$stage/bootstrap" src/launcher/DownloadLauncher.java src/launcher/ReleaseCatalog.java
 jar --create --file dist/RegorLauncher.jar --main-class DownloadLauncher -C "$stage/bootstrap" .
 jar tf dist/RegorLauncher.jar > "$stage/launcher-entries.txt"
 grep -Fxq DownloadLauncher.class "$stage/launcher-entries.txt"
