@@ -1,104 +1,61 @@
 .dashboard {
-    -fx-background-color: #f5f6fa;
+    -fx-background-color: #f8f6f4;
     -fx-font-family: "System";
-}
-
-.sidebar {
-    -fx-background-color: #ffffff;
-    -fx-padding: 24px 16px;
-    -fx-border-color: transparent #e5e7eb transparent transparent;
-}
-
-.dashboard-logo {
-    -fx-font-size: 32px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #6366f1;
-    -fx-padding: 0 12px 24px 12px;
-}
-
-.navigation-button {
-    -fx-background-color: transparent;
-    -fx-text-fill: #475569;
     -fx-font-size: 14px;
-    -fx-padding: 13px;
-    -fx-background-radius: 8px;
+}
+.dashboard .label { -fx-text-fill: #30292b; }
+.sidebar {
+    -fx-background-color: #fffefd;
+    -fx-padding: 24 14;
+    -fx-border-color: transparent #e8dfe0 transparent transparent;
+}
+.sidebar-brand { -fx-padding: 0 10 22 10; }
+.dashboard .dashboard-logo { -fx-font-family: "Georgia"; -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #741823; }
+.dashboard .sidebar-section { -fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #8c777b; -fx-padding: 12 12 3 12; }
+.navigation-button, .logout-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #615458;
+    -fx-padding: 12 13;
+    -fx-background-radius: 9;
+    -fx-graphic-text-gap: 12;
     -fx-cursor: hand;
 }
-
-.navigation-button:hover {
-    -fx-background-color: #eef2ff;
-    -fx-text-fill: #6366f1;
-}
-
-.navigation-button:focused {
-    -fx-background-color: #e0e7ff;
-    -fx-text-fill: #4f46e5;
-}
-
-.dashboard-header {
-    -fx-background-color: white;
-    -fx-padding: 20px 28px;
-    -fx-border-color: transparent transparent #e5e7eb transparent;
-}
-
-.dashboard-content {
-    -fx-padding: 32px;
-}
-
-.page-title {
-    -fx-font-size: 28px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0f172a;
-}
-
-.profile-form {
-    -fx-background-color: white;
-    -fx-background-radius: 8px;
-    -fx-border-color: #e5e7eb;
-    -fx-border-radius: 8px;
-    -fx-padding: 24px;
-}
-
+.navigation-icon { -fx-fill: transparent; -fx-stroke: #78676a; -fx-stroke-width: 1.5; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.navigation-button:hover, .logout-button:hover { -fx-background-color: #f7eeef; -fx-text-fill: #741823; }
+.navigation-button:selected { -fx-background-color: #f4e3e6; -fx-text-fill: #741823; -fx-font-weight: bold; }
+.navigation-button:selected .navigation-icon { -fx-stroke: #a72335; }
+.navigation-button:focused, .logout-button:focused, .profile-save:focused { -fx-border-color: #a72335; -fx-border-radius: 9; }
+.logout-button { -fx-text-fill: #a72335; }
+.dashboard-header { -fx-background-color: #fffefd; -fx-padding: 19 28; -fx-border-color: transparent transparent #e8dfe0 transparent; }
+.dashboard .header-page { -fx-font-size: 17px; -fx-font-weight: bold; }
+.dashboard .header-account { -fx-text-fill: #716267; -fx-background-color: #f6f1ef; -fx-background-radius: 20; -fx-padding: 8 14; -fx-wrap-text: false; }
+.dashboard-content { -fx-padding: 28; }
+.dashboard .page-title { -fx-font-size: 28px; -fx-font-weight: bold; }
+.dashboard .page-lead { -fx-text-fill: #716267; -fx-font-size: 14px; }
+.dashboard .section-title { -fx-font-size: 17px; -fx-font-weight: bold; }
+.home-hero { -fx-background-color: linear-gradient(to bottom right, #50121d, #942638); -fx-background-radius: 17; -fx-padding: 28; }
+.dashboard .hero-kicker { -fx-text-fill: #f4c9d1; -fx-font-size: 11px; -fx-font-weight: bold; }
+.dashboard .hero-title { -fx-text-fill: #ffffff; -fx-font-size: 26px; -fx-font-weight: bold; }
+.dashboard .hero-copy { -fx-text-fill: #f5e2e5; -fx-font-size: 14px; }
+.profile-form, .discover-card { -fx-background-color: #fffefd; -fx-background-radius: 13; -fx-border-color: #e8dfe0; -fx-border-radius: 13; -fx-padding: 20; }
 .profile-save {
-    -fx-background-color: #4f46e5;
+    -fx-background-color: #a72335;
+    -fx-background-radius: 9;
     -fx-text-fill: white;
     -fx-font-weight: bold;
-    -fx-padding: 9px 16px;
+    -fx-padding: 11 18;
+    -fx-cursor: hand;
 }
-
-.profile-count {
-    -fx-text-fill: #475569;
-    -fx-font-size: 12px;
-}
-
-.profile-save:focused {
-    -fx-border-color: #1e1b4b;
-    -fx-border-radius: 3px;
-}
-
-.dashboard-scroll,
-.dashboard-scroll > .viewport {
-    -fx-background-color: transparent;
-}
-
-.dashboard-scroll {
-    -fx-padding: 0 6px 0 0;
-}
-
-.discover-card {
-    -fx-background-color: white;
-    -fx-background-radius: 8px;
-    -fx-border-color: #e5e7eb;
-    -fx-border-radius: 8px;
-    -fx-padding: 14px 18px;
-}
-
-.discover-name {
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0f172a;
-}
-
-.discover-bio {
-    -fx-text-fill: #475569;
-}
+.profile-save:hover { -fx-background-color: #851b2b; }
+.profile-save:disabled { -fx-opacity: 0.65; }
+.dashboard .text-field, .dashboard .text-area { -fx-background-color: #fff; -fx-border-color: #ded4d5; -fx-border-radius: 9; -fx-background-radius: 9; -fx-padding: 10 12; -fx-text-fill: #30292b; }
+.dashboard .text-area .content { -fx-background-color: white; -fx-background-radius: 8; }
+.dashboard .text-field:focused, .dashboard .text-area:focused { -fx-border-color: #a72335; }
+.dashboard .check-box { -fx-text-fill: #30292b; }
+.dashboard .check-box:selected .box { -fx-background-color: #a72335; }
+.dashboard .check-box:selected .mark { -fx-background-color: white; }
+.dashboard .profile-count { -fx-text-fill: #716267; -fx-font-size: 12px; }
+.dashboard-scroll, .dashboard-scroll > .viewport { -fx-background-color: transparent; }
+.dashboard-scroll { -fx-padding: 0 6 0 0; }
+.dashboard .discover-name { -fx-font-size: 16px; -fx-font-weight: bold; }
+.dashboard .discover-bio { -fx-text-fill: #716267; }
