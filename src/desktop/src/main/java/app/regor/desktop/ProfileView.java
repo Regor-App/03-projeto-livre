@@ -20,6 +20,9 @@ final class ProfileView extends VBox {
     private final CheckBox discoverable = new CheckBox("Aparecer em Descobrir");
     private final Button save = new Button("Salvar perfil");
     private final Button retry = new Button("Tentar novamente");
+    private final Button reset = new Button("Desfazer alterações");
+    private SupabaseProfiles.Profile original;
+    private boolean editing;
     private final Label status = new Label();
 
     ProfileView(SupabaseProfiles profiles) {
@@ -30,6 +33,15 @@ final class ProfileView extends VBox {
         var label = new Label("Nome de exibição");
         label.setLabelFor(name);
         name.setPromptText("Como você quer ser chamado?");
+        var nameCount = new Label();
+        nameCount.getStyleClass().add("profile-count");
+        nameCount.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
+            () -> characterCount(name.getText().strip()) + " / " + SupabaseProfiles.MAX_NAME_LENGTH,
+            name.textProperty()));
+        var nameSpacer = new Region();
+        HBox.setHgrow(nameSpacer, Priority.ALWAYS);
+        var nameHeader = new HBox(8, label, nameSpacer, nameCount);
+        nameHeader.setAlignment(Pos.CENTER_LEFT);
         var bioLabel = new Label("Bio (opcional)");
         bioLabel.setLabelFor(bio);
         bio.setPromptText("Escreva um pouco sobre você.");
@@ -44,17 +56,36 @@ final class ProfileView extends VBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         var bioHeader = new HBox(8, bioLabel, spacer, count);
         bioHeader.setAlignment(Pos.CENTER_LEFT);
-        var visibilityHelp = new Label("Quem estiver conectado ao Regor poderá ver seu nome de exibição e sua bio.");
+        var visibilityHelp = new Label("Ao ativar esta opção, seu nome e sua bio ficam visíveis na área Descobrir. Desative e salve para ocultá-los dessa área.");
         visibilityHelp.getStyleClass().add("profile-count");
         visibilityHelp.setWrapText(true);
         var visibility = new VBox(4, discoverable, visibilityHelp);
-        var form = new VBox(12, label, name, bioHeader, bio, visibility, new HBox(12, save, retry), status);
+        var privacyTitle = new Label("Visibilidade do perfil");
+        privacyTitle.getStyleClass().add("section-title");
+        var hint = new Label("Evite inserir telefone, endereço ou outros dados pessoais na bio.");
+        hint.getStyleClass().add("page-lead");
+        hint.setWrapText(true);
+        var actions = new javafx.scene.layout.FlowPane(10, 8, save, reset, retry);
+        var form = new VBox(12, nameHeader, name, bioHeader, bio, hint, new javafx.scene.control.Separator(), privacyTitle, visibility, actions, status);
         form.getStyleClass().add("profile-form");
-        form.setMaxWidth(480);
+        form.setMaxWidth(620);
+        status.managedProperty().bind(status.visibleProperty());
+        status.visibleProperty().bind(status.textProperty().isNotEmpty());
         status.setWrapText(true);
 
         save.getStyleClass().add("profile-save");
         save.setOnAction(event -> saveProfile());
+        reset.getStyleClass().add("secondary-button");
+        retry.getStyleClass().add("secondary-button");
+        reset.setOnAction(event -> {
+            if (original != null) {
+                setProfile(original);
+                status.setText("Alterações desfeitas.");
+            }
+        });
+        name.textProperty().addListener((obs, old, value) -> updateActions());
+        bio.textProperty().addListener((obs, old, value) -> updateActions());
+        discoverable.selectedProperty().addListener((obs, old, value) -> updateActions());
         name.setOnAction(event -> {
             if (!save.isDisabled()) {
                 saveProfile();
@@ -62,7 +93,10 @@ final class ProfileView extends VBox {
         });
         retry.managedProperty().bind(retry.visibleProperty());
         retry.setOnAction(event -> loadProfile());
-        getChildren().addAll(title, form);
+        var subtitle = new Label("Edite suas informações e escolha o que deseja compartilhar.");
+        subtitle.getStyleClass().add("page-lead");
+        subtitle.setWrapText(true);
+        getChildren().addAll(title, subtitle, form);
         loadProfile();
     }
 
@@ -76,13 +110,17 @@ final class ProfileView extends VBox {
                 retry.setVisible(true);
                 return;
             }
-            setProfile(current.orElse(new SupabaseProfiles.Profile("", "", false)));
+            original = current.orElse(new SupabaseProfiles.Profile("", "", false));
+            setProfile(original);
             status.setText(current.isPresent() ? "" : "Escolha um nome de exibição para começar.");
             setEditing(true);
         }));
     }
 
     private void saveProfile() {
+        if (!editing || save.isDisabled()) {
+            return;
+        }
         String displayName = name.getText().strip();
         String biography = bio.getText().strip();
         if (displayName.isBlank() || characterCount(displayName) > SupabaseProfiles.MAX_NAME_LENGTH) {
@@ -99,12 +137,14 @@ final class ProfileView extends VBox {
         setEditing(false);
         status.setText("Salvando…");
         profiles.save(profile).whenComplete((saved, error) -> Platform.runLater(() -> {
-            setEditing(true);
             if (error != null) {
+                setEditing(true);
                 status.setText(errorMessage(error));
                 return;
             }
+            original = saved;
             setProfile(saved);
+            setEditing(true);
             status.setText("Perfil salvo.");
         }));
     }
@@ -116,10 +156,18 @@ final class ProfileView extends VBox {
     }
 
     private void setEditing(boolean editing) {
+        this.editing = editing;
         name.setDisable(!editing);
         bio.setDisable(!editing);
         discoverable.setDisable(!editing);
-        save.setDisable(!editing);
+        updateActions();
+    }
+
+    private void updateActions() {
+        var current = new SupabaseProfiles.Profile(name.getText().strip(), bio.getText().strip(), discoverable.isSelected());
+        boolean dirty = original != null && !original.equals(current);
+        save.setDisable(!editing || !dirty);
+        reset.setDisable(!editing || !dirty);
     }
 
     private static int characterCount(String value) {

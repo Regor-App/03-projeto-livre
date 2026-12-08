@@ -1,0 +1,71 @@
+package app.regor.desktop;
+
+import java.util.function.Consumer;
+import java.util.prefs.Preferences;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+
+final class SettingsView extends VBox {
+    SettingsView(String email, Preferences preferences, Consumer<Boolean> theme,
+                 Consumer<Boolean> hideEmail, Runnable editProfile, Runnable logout) {
+        super(18);
+        setMaxWidth(680);
+        var appearance = new CheckBox("Tema escuro no painel");
+        appearance.setSelected(preferences.getBoolean("dark-dashboard", false));
+        appearance.selectedProperty().addListener((obs, old, value) -> {
+            preferences.putBoolean("dark-dashboard", value);
+            theme.accept(value);
+        });
+        var appearanceCard = card("Aparência", appearance,
+            label("A preferência fica salva neste computador. A tela de login mantém seu tema original.", "page-lead"));
+
+        var hide = new CheckBox("Ocultar meu e-mail no cabeçalho");
+        hide.setSelected(preferences.getBoolean("hide-account-email", false));
+        hide.selectedProperty().addListener((obs, old, value) -> {
+            preferences.putBoolean("hide-account-email", value);
+            hideEmail.accept(value);
+        });
+        var profile = button("Gerenciar visibilidade do perfil", editProfile);
+        var privacy = card("Privacidade", hide,
+            label("Esta opção apenas oculta o endereço no painel deste dispositivo. Para controlar a visibilidade do seu perfil, abra a edição de perfil.", "page-lead"),
+            profile);
+
+        var remembered = new Label();
+        remembered.getStyleClass().add("page-lead");
+        remembered.setWrapText(true);
+        var forget = button("Limpar e-mail lembrado", () -> {
+            preferences.remove("remembered-email");
+            remembered.setText("E-mail removido do preenchimento automático.");
+        });
+        remembered.setText(preferences.get("remembered-email", "").isEmpty()
+            ? "Nenhum e-mail lembrado neste computador."
+            : "Um e-mail está salvo para preenchimento automático no login.");
+        var account = card("Conta", label(email, "section-title"), remembered, forget,
+            label("O aplicativo não salva sua senha nas preferências locais.", "page-lead"), button("Sair da conta", logout));
+        getChildren().addAll(label("Configurações", "page-title"),
+            label("Gerencie a aparência e a privacidade do aplicativo.", "page-lead"), appearanceCard, privacy, account);
+    }
+
+    private static VBox card(String title, javafx.scene.Node... children) {
+        var box = new VBox(12, label(title, "section-title"));
+        box.getChildren().addAll(children);
+        box.getStyleClass().add("profile-form");
+        return box;
+    }
+
+    private static Button button(String text, Runnable action) {
+        var button = new Button(text);
+        button.getStyleClass().add("secondary-button");
+        button.setOnAction(event -> action.run());
+        return button;
+    }
+
+    private static Label label(String text, String style) {
+        var label = new Label(text);
+        label.getStyleClass().add(style);
+        label.setWrapText(true);
+        return label;
+    }
+}
