@@ -309,8 +309,8 @@ final class AuthView extends BorderPane {
                             notice.showAndWait();
                             finishLogin(session, null);
                         } else {
-                            status.setText("Confira seu e-mail. Se já possui uma conta, entre ou recupere a senha.");
-                            openConfirmation(address, true);
+                            status.setText("Confira seu e-mail para concluir o cadastro.");
+                            openConfirmation(address, true, secret);
                         }
                     }));
                 return;
@@ -325,6 +325,10 @@ final class AuthView extends BorderPane {
     }
 
     private void openConfirmation(String address, boolean alreadySent) {
+        openConfirmation(address, alreadySent, null);
+    }
+
+    private void openConfirmation(String address, boolean alreadySent, String registrationPassword) {
         if (busy || disposed) return;
         if (!AuthValidation.isEmail(address)) {
             status.setText("Informe o e-mail cadastrado.");
@@ -332,13 +336,20 @@ final class AuthView extends BorderPane {
             return;
         }
         emailConfirmation = new EmailCodeDialog(getScene().getWindow(), address, alreadySent, false, session -> {
-            // Reuse the verified session returned by the OTP endpoint. Wait until
-            // the modal is closed before switching the application's scene.
-            Platform.runLater(() -> {
-                if (disposed) return;
-                emailConfirmation = null;
-                finishLogin(session, null);
-            });
+            if (disposed) return;
+            emailConfirmation = null;
+            finishLogin(session, null);
+        });
+        if (registrationPassword != null) {
+            emailConfirmation.useVerifier(value -> RegistrationSession.complete(
+                () -> SupabaseAuth.verifyEmailCode(address, value, false),
+                () -> SupabaseAuth.signInWithPassword(address, registrationPassword)));
+        }
+        emailConfirmation.onClosed(() -> {
+            emailConfirmation = null;
+            if (!disposed && !busy && !status.getText().startsWith("Não foi possível abrir")) {
+                status.setText("Se já confirmou o e-mail, entre normalmente. Se necessário, solicite outro código.");
+            }
         });
         emailConfirmation.show();
     }
@@ -385,7 +396,12 @@ final class AuthView extends BorderPane {
                 preferences.remove("remembered-email");
             }
             password.clear();
-            onLogin.accept(session);
+            try {
+                onLogin.accept(session);
+            } catch (RuntimeException errorOpeningDashboard) {
+                setBusy(false, false);
+                status.setText("Não foi possível abrir o painel. Tente entrar novamente.");
+            }
             return;
         }
         setBusy(false, false);

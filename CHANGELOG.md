@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.1 — correção da transição após confirmação
+
+- Diálogo OTP entrega uma sessão explícita somente após fechar, evitando a corrida entre a janela modal e a troca de cena.
+- Se a confirmação já tiver sido consumida e não retornar uma sessão utilizável, o cadastro pode recuperar a entrada usando a senha recém-informada, exclusivamente se o Supabase autenticar com sucesso. A senha não é persistida.
+- Mantém a tela de autenticação até abrir o painel; falhas na transição recebem mensagem em vez de deixar a interface inutilizável.
+- Remove mensagem ambígua de conta existente durante cadastro novo. Testes unitários cobrem sucesso OTP, recuperação autenticada e falha de ambas as tentativas.
+- Validar manualmente cadastro e recuperação em JavaFX. Sem mudanças nos templates de e-mail ou nas configurações Supabase.
+
 ## 1.8.0 — entrada automática após confirmação
 
 - Após confirmar o código de cadastro, o aplicativo reutiliza a sessão validada pelo Supabase e abre o painel diretamente, sem pedir novamente e-mail ou senha.

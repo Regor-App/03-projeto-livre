@@ -2,6 +2,8 @@ package app.regor.desktop;
 
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.concurrent.CompletableFuture;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -14,7 +16,7 @@ import javafx.util.Duration;
 
 /** Verifies a short-lived email code on Supabase; never stores it or a recovery session locally. */
 final class EmailCodeDialog {
-    private final Dialog<Void> dialog = new Dialog<>();
+    private final Dialog<SupabaseAuth.Session> dialog = new Dialog<>();
     private final TextField code = new TextField();
     private final Label status = new Label();
     private final Button resend = new Button("Reenviar código");
@@ -23,6 +25,8 @@ final class EmailCodeDialog {
     private final String email;
     private final boolean recovery;
     private final Consumer<SupabaseAuth.Session> success;
+    private Function<String, CompletableFuture<SupabaseAuth.Session>> verifier;
+    private SupabaseAuth.Session verifiedSession;
     private boolean busy;
     private boolean cooling;
     private Runnable closed = () -> {};
@@ -32,6 +36,7 @@ final class EmailCodeDialog {
         this.email = email;
         this.recovery = recovery;
         this.success = success;
+        this.verifier = value -> SupabaseAuth.verifyEmailCode(email, value, recovery);
         dialog.initOwner(owner);
         dialog.initModality(Modality.WINDOW_MODAL);
         RegorDialogs.style(dialog, owner);
@@ -51,17 +56,12 @@ final class EmailCodeDialog {
         resend.getStyleClass().add("secondary-button");
         resend.setOnAction(e -> send());
         var fields = new VBox(12, heading, description, label, code, resend, status);
-        if (!recovery) {
-            var hint = new Label("Já possui uma conta? Cancele esta janela e entre com sua senha ou use Esqueceu a senha?");
-            hint.setWrapText(true);
-            hint.getStyleClass().add("page-lead");
-            fields.getChildren().add(hint);
-        }
         fields.setPrefWidth(360);
         fields.setAlignment(Pos.CENTER_LEFT);
         dialog.getDialogPane().setContent(fields);
         var action = new ButtonType("Confirmar código", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(action, ButtonType.CANCEL);
+        dialog.setResultConverter(button -> button == action ? verifiedSession : null);
         verify = (Button) dialog.getDialogPane().lookupButton(action);
         verify.addEventFilter(ActionEvent.ACTION, e -> { e.consume(); verify(); });
         code.textProperty().addListener((obs, old, value) -> controls());
@@ -77,7 +77,17 @@ final class EmailCodeDialog {
         dialog.setOnHidden(e -> {
             cooldown.stop();
             code.clear();
-            closed.run();
+            var completed = verifiedSession;
+            verifiedSession = null;
+            verifier = null;
+            // Deliver the authenticated result only after the modal has closed.
+            Platform.runLater(() -> {
+                try {
+                    if (completed != null) success.accept(completed);
+                } finally {
+                    closed.run();
+                }
+            });
         });
         controls();
     }
@@ -85,6 +95,7 @@ final class EmailCodeDialog {
     void show() { dialog.show(); }
     void close() { dialog.close(); }
     void onClosed(Runnable action) { closed = action; }
+    void useVerifier(Function<String, CompletableFuture<SupabaseAuth.Session>> action) { verifier = action; }
 
     private void startCooldown() {
         cooling = true;
@@ -118,7 +129,7 @@ final class EmailCodeDialog {
         busy = true;
         controls();
         status.setText("Verificando código…");
-        SupabaseAuth.verifyEmailCode(email, code.getText(), recovery).whenComplete((session, error) -> Platform.runLater(() -> {
+        verifier.apply(code.getText()).whenComplete((session, error) -> Platform.runLater(() -> {
             if (!dialog.isShowing()) return;
             busy = false;
             if (error != null || session == null) {
@@ -127,8 +138,12 @@ final class EmailCodeDialog {
                 controls();
                 return;
             }
-            success.accept(session);
-            dialog.close();
+            verifiedSession = session;
+            status.setText("Código confirmado. Continuando…");
+            // A non-null result makes closing explicit, rather than treating
+            // programmatic closure as cancellation of a Void dialog.
+            dialog.setResult(session);
+            if (dialog.isShowing()) dialog.close();
         }));
     }
 

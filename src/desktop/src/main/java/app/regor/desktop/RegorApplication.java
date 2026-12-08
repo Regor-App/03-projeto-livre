@@ -37,8 +37,9 @@ public final class RegorApplication extends Application {
 
     private AuthView createAuth(Stage stage) {
         auth = new AuthView(ApiClient.fromEnvironment(), session -> {
-            closeAuth();
+            // Keep authentication view alive until the dashboard is ready.
             new DashboardView().show(stage, session, () -> showAuth(stage));
+            closeAuth();
         });
         return auth;
     }
