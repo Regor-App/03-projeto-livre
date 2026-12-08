@@ -36,6 +36,7 @@ final class PasswordRecoveryDialog {
         this.onPasswordChanged = onPasswordChanged;
         this.fixedEmail = fixedEmail;
         dialog.initOwner(owner);
+        RegorDialogs.style(dialog, owner);
         dialog.initModality(Modality.WINDOW_MODAL);
         dialog.setTitle(fixedEmail ? "Alterar senha" : "Recuperar senha");
         email.setText(address);

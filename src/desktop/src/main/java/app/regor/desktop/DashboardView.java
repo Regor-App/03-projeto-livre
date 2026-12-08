@@ -174,8 +174,11 @@ public final class DashboardView {
 
     private void changePassword() {
         var dialog = new PasswordRecoveryDialog(content.getScene().getWindow(), session.email(), true, () -> {
+            var owner = content.getScene().getWindow();
             onLogout.run();
             var notice = new Alert(Alert.AlertType.INFORMATION);
+            notice.initOwner(owner);
+            RegorDialogs.style(notice, owner);
             notice.setTitle("Senha atualizada");
             notice.setHeaderText("Entre novamente com sua nova senha.");
             notice.showAndWait();
@@ -196,6 +199,7 @@ public final class DashboardView {
         if (currentProfile.isSaving()) {
             var dialog = new Alert(Alert.AlertType.INFORMATION);
             dialog.initOwner(content.getScene().getWindow());
+            RegorDialogs.style(dialog, content.getScene().getWindow());
             dialog.setTitle("Salvando perfil");
             dialog.setHeaderText("O salvamento ainda está em andamento.");
             dialog.setContentText("Aguarde a confirmação antes de sair desta página.");
@@ -205,6 +209,7 @@ public final class DashboardView {
         if (!currentProfile.hasUnsavedChanges()) return true;
         var dialog = new Alert(Alert.AlertType.CONFIRMATION);
         dialog.initOwner(content.getScene().getWindow());
+        RegorDialogs.style(dialog, content.getScene().getWindow());
         dialog.setTitle("Alterações não salvas");
         dialog.setHeaderText("Descartar alterações no perfil?");
         dialog.setContentText("As alterações que ainda não foram salvas serão perdidas.");
@@ -218,10 +223,11 @@ public final class DashboardView {
         if (!canLeavePage()) return;
         var dialog = new Alert(Alert.AlertType.CONFIRMATION);
         dialog.initOwner(content.getScene().getWindow());
+        RegorDialogs.style(dialog, content.getScene().getWindow());
         dialog.setTitle("Sair do Regor");
         dialog.setHeaderText("Encerrar a sessão neste aplicativo?");
         dialog.setContentText("Você precisará entrar novamente para acessar sua conta.");
-        var leave = new ButtonType("Sair");
+        var leave = new ButtonType("Sair", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
         var cancel = new ButtonType("Cancelar", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
         dialog.getButtonTypes().setAll(leave, cancel);
         if (dialog.showAndWait().filter(leave::equals).isPresent()) {

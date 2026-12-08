@@ -112,3 +112,16 @@
 .dark-dashboard .inline-status.status-error { -fx-background-color: #482930; -fx-border-color: #74434e; }
 .dark-dashboard .inline-status.status-error .label { -fx-text-fill: #ffc0cc; }
 .dark-dashboard .inline-status .progress-indicator { -fx-progress-color: #f4aebd; }
+
+/* Shared dialogs, including confirmation and account recovery. */
+.regor-dialog { -fx-padding: 16; -fx-background-color: #fffefd; }
+.regor-dialog > .header-panel { -fx-background-color: #fffefd; -fx-padding: 12 16; }
+.regor-dialog > .header-panel .label { -fx-font-size: 17px; -fx-font-weight: bold; }
+.regor-dialog > .content.label { -fx-padding: 8 16; }
+.regor-dialog .button-bar .button { -fx-background-color: #f7eeef; -fx-text-fill: #741823; -fx-background-radius: 8; -fx-padding: 9 14; -fx-cursor: hand; }
+.regor-dialog .button-bar .button:default { -fx-background-color: #a72335; -fx-text-fill: white; }
+.regor-dialog .button-bar .button:focused { -fx-border-color: #a72335; -fx-border-radius: 8; }
+.regor-dialog.dark-dashboard, .regor-dialog.dark-dashboard > .header-panel { -fx-background-color: #292427; }
+.regor-dialog.dark-dashboard .button-bar .button { -fx-background-color: #493039; -fx-text-fill: #f7d2d9; }
+.regor-dialog.dark-dashboard .button-bar .button:default { -fx-background-color: #a72335; -fx-text-fill: white; }
+.regor-dialog.dark-dashboard .button-bar .button:focused { -fx-border-color: #f4aebd; }

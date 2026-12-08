@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0 — em preparação
+
+- Componente compartilhado de feedback no painel, com indicador de carregamento e estados de sucesso, erro e informação nos temas claro e escuro.
+- Perfil: indicador de salvamento e confirmação visual do resultado.
+- Descobrir: botão para limpar busca, contagem de resultados e mensagens de erro e carregamento.
+- Diálogos de confirmação e recuperação de senha com estilos consistentes com o tema do painel.
+- Sem alterações de banco, API ou autenticação.
+
+Validação: executar CI; testar falhas de rede, busca vazia e com resultados, salvamento de perfil, diálogos e recuperação de senha nos dois temas.
+
 ## 0.8.0 — em preparação
 
 - Configurações com seção de segurança e alteração de senha mediante confirmação por e-mail.
