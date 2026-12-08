@@ -2,6 +2,10 @@ package app.regor.desktop;
 
 import java.util.prefs.Preferences;
 import javafx.geometry.Pos;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.Scene;
@@ -60,7 +64,7 @@ public final class DashboardView {
                 () -> showUnavailable("Comunidades")),
             label("CONTA", "sidebar-section"), profile,
             settings,
-            spacer, logout);
+            spacer, logout, label("Versão " + AppVersion.current(), "sidebar-version"));
 
         account.setText(session.email());
         account.setWrapText(false);
@@ -91,7 +95,10 @@ public final class DashboardView {
 
         var scene = new Scene(layout, 1100, 720);
         scene.getStylesheets().add(getClass().getResource("dashboard.css").toExternalForm());
-        stage.setTitle("Regor");
+        registerShortcut(scene, KeyCode.DIGIT1, home);
+        registerShortcut(scene, KeyCode.DIGIT2, profile);
+        registerShortcut(scene, KeyCode.DIGIT3, settings);
+        stage.setTitle("Regor " + AppVersion.current());
         stage.setMinWidth(800);
         stage.setMinHeight(550);
         stage.setScene(scene);
@@ -101,6 +108,12 @@ public final class DashboardView {
         stage.centerOnScreen();
     }
 
+    private void registerShortcut(Scene scene, KeyCode key, ToggleButton button) {
+        var combination = new KeyCodeCombination(key, KeyCombination.SHORTCUT_DOWN);
+        button.setTooltip(new Tooltip(button.getText() + " (" + combination.getDisplayText() + ")"));
+        scene.getAccelerators().put(combination, () -> select(button));
+    }
+
     private ToggleButton nav(String name, String path, Runnable action) {
         var button = new ToggleButton(name);
         var icon = new SVGPath();
@@ -108,6 +121,7 @@ public final class DashboardView {
         icon.getStyleClass().add("navigation-icon");
         icon.setMouseTransparent(true);
         button.setGraphic(icon);
+        button.setAccessibleText(name);
         button.getStyleClass().add("navigation-button");
         button.setToggleGroup(navigation);
         button.setMaxWidth(Double.MAX_VALUE);

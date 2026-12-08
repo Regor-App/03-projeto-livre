@@ -10,6 +10,10 @@ Baixe o instalador ou o pacote correspondente ao seu sistema em [Releases](https
 
 A versão disponível para download depende da última release publicada. Consulte [o changelog](CHANGELOG.md) para acompanhar o código em desenvolvimento.
 
+## Acessibilidade e navegação
+
+Em Configurações, é possível pular a animação de abertura na próxima execução e consultar a versão instalada. Use Ctrl (Windows/Linux) ou Command (macOS) + 1 para Início, + 2 para Perfil e + 3 para Configurações.
+
 ## Tecnologias
 
 | Tecnologia | Finalidade |

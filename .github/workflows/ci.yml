@@ -17,5 +17,5 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B -ntp clean verify
-      - run: javac -encoding UTF-8 --release 21 -d /tmp/regor-launcher src/launcher/DownloadLauncher.java src/launcher/UniversalLauncher.java
+      - run: bash scripts/test-launchers.sh
       - run: bash -n scripts/build-release.sh

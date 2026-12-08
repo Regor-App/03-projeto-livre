@@ -13,6 +13,12 @@ public final class RegorApplication extends Application {
     public void start(Stage stage) {
         stage.setTitle("Regor");
         stage.getIcons().add(RegorLogo.ORIGINAL);
+        if (java.util.prefs.Preferences.userNodeForPackage(RegorApplication.class)
+                .getBoolean("skip-opening-animation", false)) {
+            showAuth(stage);
+            stage.show();
+            return;
+        }
         opening = new OpeningAnimation(() -> {
             showAuth(stage);
             stage.show();
@@ -22,6 +28,7 @@ public final class RegorApplication extends Application {
     }
 
     private void showAuth(Stage stage) {
+        stage.setTitle("Regor " + AppVersion.current());
         stage.setOnCloseRequest(null);
         stage.setMinWidth(420);
         stage.setMinHeight(480);

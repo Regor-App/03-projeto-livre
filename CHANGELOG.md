@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — acessibilidade e identificação da versão
+
+- Atalhos de teclado multiplataforma para início, perfil e configurações, respeitando as confirmações de navegação existentes.
+- Indicadores de foco com maior contraste nos dois temas.
+- Preferência local para pular a animação de abertura.
+- Versão instalada na barra lateral, no título da janela e em Sobre o Regor, obtida do Maven.
+- Testes do launcher passam a ser executados em cada CI, além do empacotamento.
+
+Sem mudanças no banco de dados. Validar visualmente a navegação por teclado e a preferência de animação nos sistemas de destino.
+
 ## 1.0.0 — preparação da entrega acadêmica
 
 - Instalador com identidade visual do Regor e melhorias de navegação por teclado.

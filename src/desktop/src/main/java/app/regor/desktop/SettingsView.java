@@ -18,8 +18,12 @@ final class SettingsView extends VBox {
             preferences.putBoolean("dark-dashboard", value);
             theme.accept(value);
         });
+        var reduceMotion = new CheckBox("Pular animação de abertura");
+        reduceMotion.setSelected(preferences.getBoolean("skip-opening-animation", false));
+        reduceMotion.selectedProperty().addListener((obs, old, value) -> preferences.putBoolean("skip-opening-animation", value));
         var appearanceCard = card("Aparência", appearance,
-            label("A preferência fica salva neste computador. A tela de login mantém seu tema original.", "page-lead"));
+            label("A preferência fica salva neste computador. A tela de login mantém seu tema original.", "page-lead"),
+            reduceMotion, label("A alteração da animação vale na próxima abertura do aplicativo.", "page-lead"));
 
         var hide = new CheckBox("Ocultar meu e-mail no cabeçalho");
         hide.setSelected(preferences.getBoolean("hide-account-email", false));
@@ -46,8 +50,14 @@ final class SettingsView extends VBox {
             label("O aplicativo não salva sua senha nas preferências locais.", "page-lead"));
         var security = card("Segurança", label("Altere sua senha confirmando o acesso ao seu e-mail. Você precisará entrar novamente depois da alteração.", "page-lead"),
             button("Alterar senha por e-mail", changePassword), button("Sair da conta", logout));
+        var shortcuts = card("Atalhos de teclado",
+            label("Use Ctrl no Windows/Linux ou Command no macOS.", "page-lead"),
+            label("Ctrl/Command + 1 — Início\nCtrl/Command + 2 — Perfil\nCtrl/Command + 3 — Configurações", "page-lead"),
+            label("Tab e Shift + Tab percorrem os controles. Enter ou Espaço ativam os botões.", "page-lead"));
+        var about = card("Sobre o Regor", label("Versão instalada: " + AppVersion.current(), "section-title"),
+            label("Java " + Runtime.version().feature() + " · " + System.getProperty("os.name") + " · " + System.getProperty("os.arch"), "page-lead"));
         getChildren().addAll(label("Configurações", "page-title"),
-            label("Gerencie a aparência e a privacidade do aplicativo.", "page-lead"), appearanceCard, privacy, account, security);
+            label("Gerencie a aparência e a privacidade do aplicativo.", "page-lead"), appearanceCard, privacy, account, security, shortcuts, about);
     }
 
     private static VBox card(String title, javafx.scene.Node... children) {

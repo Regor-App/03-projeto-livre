@@ -125,3 +125,11 @@
 .regor-dialog.dark-dashboard .button-bar .button { -fx-background-color: #493039; -fx-text-fill: #f7d2d9; }
 .regor-dialog.dark-dashboard .button-bar .button:default { -fx-background-color: #a72335; -fx-text-fill: white; }
 .regor-dialog.dark-dashboard .button-bar .button:focused { -fx-border-color: #f4aebd; }
+
+/* Stronger keyboard focus indicators and version footer. */
+.dashboard .sidebar-version { -fx-font-size: 11px; -fx-text-fill: #716267; -fx-padding: 8 12 0 12; }
+.dark-dashboard .sidebar-version { -fx-text-fill: #c2b3b8; }
+.dashboard .navigation-button:focused, .dashboard .logout-button:focused, .dashboard .profile-save:focused, .dashboard .secondary-button:focused { -fx-border-color: #741823; -fx-border-width: 2; -fx-border-insets: -2; -fx-border-radius: 10; }
+.dark-dashboard .navigation-button:focused, .dark-dashboard .logout-button:focused, .dark-dashboard .profile-save:focused, .dark-dashboard .secondary-button:focused { -fx-border-color: #f4aebd; }
+.dashboard .check-box:focused .box { -fx-border-color: #741823; -fx-border-width: 2; -fx-border-radius: 3; }
+.dark-dashboard .check-box:focused .box { -fx-border-color: #f4aebd; }
