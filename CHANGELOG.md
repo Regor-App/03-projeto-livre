@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.15.0 — moderação administrativa
+
+- Fila privada de denúncias pendentes no Supabase, com revisão ou descarte por administradores autorizados e histórico de mudanças de estado.
+- Acesso negado às funções e ao schema de moderação para clientes e papel service_role; denúncias comuns continuam disponíveis pela RPC existente.
+- Decisões não aplicam punições automáticas. O histórico registra o papel do banco, não a identidade individual do moderador. Guia administrativo incluído; painel gráfico e política de retenção pendentes.
+- Sem mudanças na interface ou nas permissões de interação entre perfis.
+
 ## 1.14.0 — redesign da interface
 
 - Sistema visual unificado com superfícies escuras, detalhes em vinho, controles arredondados, foco de teclado e tema claro preservado; tema escuro por padrão em instalações sem preferência.
