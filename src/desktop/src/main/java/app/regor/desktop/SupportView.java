@@ -54,9 +54,9 @@ final class SupportView extends VBox {
         releases.setOnAction(event -> openReleases(releases));
         var updates = card("Atualizações e soluções",
             "M10 3 V13 M6 9 L10 13 L14 9 M4 17 H16",
-            label("Use o Regor Launcher para instalar uma versão mais recente. Para atualizar o próprio launcher, baixe o instalador atualizado na página oficial de releases.", "page-lead"),
+            label("Baixe o Regor.jar atualizado na página oficial de releases. O backend é distribuído separadamente.", "page-lead"),
             releases,
-            label("Se o backend não responder, feche o aplicativo e inicie novamente pelo launcher. Para erros de login, confira sua conexão e a confirmação do e-mail.", "profile-count"));
+            label("Se o backend não responder, confirme se o servidor está em execução e se a URL da API está correta. Para erros de login, confira sua conexão e a confirmação do e-mail.", "profile-count"));
 
         getChildren().addAll(new VBox(4, title, subtitle), connection, system, updates);
     }

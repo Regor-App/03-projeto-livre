@@ -30,8 +30,16 @@ final class SupabaseAuth {
     }
 
     static SupabaseAuth fromEnvironment() {
+        var defaults = new java.util.Properties();
+        try (var input = SupabaseAuth.class.getResourceAsStream("/regor-connection.properties")) {
+            if (input != null) defaults.load(input);
+        } catch (IOException error) {
+            throw new IllegalStateException("Não foi possível ler a configuração pública.", error);
+        }
         String url = System.getenv("SUPABASE_URL");
         String key = System.getenv("SUPABASE_PUBLISHABLE_KEY");
+        if (url == null || url.isBlank()) url = defaults.getProperty("SUPABASE_URL");
+        if (key == null || key.isBlank()) key = defaults.getProperty("SUPABASE_PUBLISHABLE_KEY");
         if (url == null || url.isBlank() || key == null || !key.startsWith("sb_publishable_")) {
             throw new IllegalStateException("Configure a URL e a chave Publishable do Supabase.");
         }

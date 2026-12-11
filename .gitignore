@@ -19,20 +19,15 @@ application-secret.properties
 .DS_Store
 Thumbs.db
 # Arquivos gerados
-/build-launcher/
-/build-universal/
 /dist/
 **/target/
 *.jar
 
 # Configuracoes locais
 regor.properties
-release.properties
 .env
 .env.*
 
 # Distribution output
 /dist/
-/build-launcher/
-/build-universal/
 /Regor.jar

@@ -9,6 +9,18 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: regor_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -16,6 +28,17 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B -ntp clean verify
-      - run: bash scripts/test-launchers.sh
+      - name: Independent backend build
+        run: mvn -B -ntp -f src/backend/pom.xml clean verify
+      - name: Independent desktop build
+        run: mvn -B -ntp -f src/desktop/pom.xml clean verify
+      - run: python3 scripts/verify-artifacts.py
       - run: bash -n scripts/build-release.sh
+      - name: Verify schema on disposable PostgreSQL
+        env:
+          PGPASSWORD: ci
+        run: |
+          psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f scripts/schema-test-fixture.sql
+          psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f db/schema.sql
+          psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f db/schema.sql
+          psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f scripts/schema-test-assertions.sql
