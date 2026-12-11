@@ -2,12 +2,15 @@ package app.regor.desktop;
 
 import java.util.concurrent.CompletionException;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 final class FriendCard {
@@ -21,33 +24,50 @@ final class FriendCard {
         var name = new Label(person.displayName());
         name.getStyleClass().add("discover-name");
         name.setWrapText(true);
-        var card = new VBox(8, name);
-        card.getStyleClass().add("discover-card");
-        if (!person.bio().isBlank()) {
-            var bio = new Label(person.bio());
-            bio.setWrapText(true);
-            bio.getStyleClass().add("discover-bio");
-            card.getChildren().add(bio);
-        }
+
         String relationship = switch (person.state()) {
             case NONE -> "";
             case INCOMING -> "Solicitação recebida";
             case OUTGOING -> "Solicitação enviada";
-            case FRIEND -> "Amigos";
+            case FRIEND -> "Amigo";
             case UNAVAILABLE -> "Solicitação indisponível";
-            case BLOCKED -> "Bloqueado por você";
+            case BLOCKED -> "Bloqueado";
         };
+        String pillVariant = switch (person.state()) {
+            case FRIEND -> "pill-success";
+            case INCOMING -> "pill-rose";
+            case OUTGOING -> "pill-warning";
+            case BLOCKED -> "pill-danger";
+            default -> "pill-neutral";
+        };
+
+        var titleRow = new FlowPane(8, 6, name);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
         if (!relationship.isBlank()) {
-            var label = new Label(relationship);
-            label.getStyleClass().add("discover-bio");
-            card.getChildren().add(label);
+            titleRow.getChildren().add(RegorUi.badge(relationship, pillVariant));
         }
+
+        var textBox = new VBox(5, titleRow);
+        HBox.setHgrow(textBox, Priority.ALWAYS);
+        if (!person.bio().isBlank()) {
+            var bio = new Label(person.bio());
+            bio.setWrapText(true);
+            bio.getStyleClass().add("discover-bio");
+            textBox.getChildren().add(bio);
+        }
+
+        var top = new HBox(14, RegorUi.avatar(person.displayName(), 48), textBox);
+        top.setAlignment(Pos.TOP_LEFT);
+
+        var card = new VBox(14, top);
+        card.getStyleClass().add("discover-card");
+
         var actions = new FlowPane(8, 8);
         var status = new InlineStatus();
         for (var action : friendshipActions ? person.state().actions() : java.util.List.<SupabaseFriends.Action>of()) {
             var button = new Button(switch (action) {
                 case REQUEST -> "Adicionar amigo";
-                case ACCEPT -> "Aceitar";
+                case ACCEPT -> "Aceitar solicitação";
                 case DECLINE -> "Recusar";
                 case CANCEL -> "Cancelar solicitação";
                 case REMOVE -> "Remover amizade";

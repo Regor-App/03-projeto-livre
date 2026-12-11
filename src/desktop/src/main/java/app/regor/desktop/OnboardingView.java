@@ -68,7 +68,7 @@ final class OnboardingView extends VBox {
         this.completed=completed;
         this.logout=logout;
         setAlignment(Pos.TOP_CENTER);
-        setPadding(new Insets(22,28,18,28));
+        setPadding(new Insets(28, 36, 24, 36));
         setMaxWidth(680);
         setMaxHeight(Double.MAX_VALUE);
         getStyleClass().add("onboarding");
@@ -206,7 +206,7 @@ final class OnboardingView extends VBox {
 
     private void render() {
         status.clear();
-        counter.setText("Etapa "+(step+1)+" de "+STEPS);
+        counter.setText("ETAPA " + (step + 1) + " DE " + STEPS);
         progress.setProgress((step+1.0)/STEPS);
         panel.getChildren().clear();
         back.setDisable(step==0);

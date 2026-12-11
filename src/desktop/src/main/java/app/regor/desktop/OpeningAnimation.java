@@ -41,9 +41,9 @@ final class OpeningAnimation {
         var surface = new StackPane();
         surface.setMaxSize(WIDTH, HEIGHT);
         surface.setStyle("""
-            -fx-background-color: radial-gradient(center 48% 22%, radius 94%, #52212d, #25191e 58%, #171316);
+            -fx-background-color: radial-gradient(center 48% 18%, radius 92%, #6e0f2d, #1f131b 58%, #0e0a0d);
             -fx-background-radius: 24;
-            -fx-border-color: rgba(255, 246, 241, 0.20);
+            -fx-border-color: rgba(255, 228, 235, 0.22);
             -fx-border-radius: 24;
             -fx-border-width: 1;
             """);
@@ -54,7 +54,7 @@ final class OpeningAnimation {
         frame.setMouseTransparent(true);
         StackPane.setMargin(frame, new Insets(10));
 
-        var version = caption("VERSÃO " + AppVersion.current(), "#f1c6c3");
+        var version = caption("VERSÃO " + AppVersion.current(), "#ffa2b6");
         StackPane.setAlignment(version, Pos.TOP_RIGHT);
         StackPane.setMargin(version, new Insets(29, 30, 0, 0));
 
@@ -65,7 +65,7 @@ final class OpeningAnimation {
 
         var name = new Label("Regor");
         name.getStyleClass().addAll("auth-brand-name", "startup-name");
-        name.setStyle("-fx-font-family: 'System'; -fx-font-size: 78px; -fx-font-weight: bold; -fx-text-fill: #fffefc;");
+        name.setStyle("-fx-font-family: 'Plus Jakarta Sans', 'System'; -fx-font-size: 74px; -fx-font-weight: 800; -fx-text-fill: #fffefc;");
         var wordmark = new VBox(name);
         wordmark.setAlignment(Pos.CENTER);
         wordmark.setOpacity(1);
@@ -77,7 +77,7 @@ final class OpeningAnimation {
         identity.setTranslateY(-14);
 
         // This is an activity indicator, not a percentage of backend readiness.
-        var pulse = new Rectangle(PULSE_WIDTH, 3, Color.web("#f5b4ab"));
+        var pulse = new Rectangle(PULSE_WIDTH, 3, Color.web("#f43f5e"));
         pulse.setArcWidth(3);
         pulse.setArcHeight(3);
         pulse.setTranslateX(-PULSE_WIDTH);
@@ -104,8 +104,8 @@ final class OpeningAnimation {
 
         var root = new StackPane(surface);
         root.getStyleClass().addAll("auth-root", "startup-root");
-        root.setStyle("-fx-background-color: #171316;");
-        var scene = new Scene(root, WIDTH, HEIGHT, Color.web("#790811"));
+        root.setStyle("-fx-background-color: #0e0a0d;");
+        var scene = new Scene(root, WIDTH, HEIGHT, Color.web("#0e0a0d"));
         scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
         window.setScene(scene);
 

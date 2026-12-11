@@ -1,16 +1,18 @@
 package app.regor.desktop;
 
+import java.awt.Desktop;
+import java.net.URI;
+import java.util.concurrent.CompletableFuture;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-
-import java.awt.Desktop;
-import java.net.URI;
-import java.util.concurrent.CompletableFuture;
 
 final class SupportView extends VBox {
     private static final String RELEASES = "https://github.com/Regor-App/03-projeto-livre/releases";
@@ -22,35 +24,41 @@ final class SupportView extends VBox {
     private final Button copy = button("Copiar diagnóstico", false);
 
     SupportView(ApiClient api) {
-        super(18);
+        super(16);
         this.api = api;
-        setMaxWidth(700);
+        setMaxWidth(960);
 
         var title = label("Ajuda e diagnóstico", "page-title");
-        var subtitle = label("Encontre informações da instalação e verifique a comunicação com o backend.", "page-lead");
+        var subtitle = label("Consulte detalhes técnicos da instalação e valide a comunicação com o backend.", "page-lead");
 
         check.setOnAction(event -> checkConnection());
         var connection = card("Conexão com o backend",
-            label("O teste consulta somente o endpoint de saúde da API. Ele não confirma o acesso ao banco de dados nem a sessão de login.", "page-lead"),
+            "M3 10 H7 L9.5 4 L12.5 16 L15 10 H18",
+            label("O teste consulta somente o endpoint público de saúde da API. Ele não verifica o banco de dados nem expõe credenciais da conta.", "page-lead"),
             check, feedback);
         feedback.info("Conexão ainda não verificada nesta tela.");
 
         report.setEditable(false);
         report.setWrapText(true);
         report.setPrefRowCount(7);
+        report.getStyleClass().add("code-area");
         report.setAccessibleText("Relatório técnico sem dados da conta");
         report.setText(ConnectionDiagnostic.report(ConnectionDiagnostic.Result.notChecked()));
         copy.setOnAction(event -> copyReport());
         var system = card("Informações da instalação",
-            label("Revise o relatório antes de compartilhá-lo. Ele não inclui e-mail, senha, token, chave, URL da API ou caminhos de arquivos.", "page-lead"),
+            "M4 3 H16 V17 H4 Z M7 7 H13 M7 10 H13 M7 13 H11",
+            label("Revise o relatório antes de compartilhá-lo. Ele omite e-mail, senha, tokens, chaves, URL da API e caminhos locais.", "page-lead"),
             report, copy, copyFeedback);
 
-        var releases = button("Consultar releases", false);
+        var releases = button("Consultar releases no GitHub", false);
         releases.setOnAction(event -> openReleases(releases));
         var updates = card("Atualizações e soluções",
-            label("Use o Regor Launcher para instalar uma versão mais recente. Para atualizar o próprio launcher, baixe novamente o instalador na página de releases.", "page-lead"),
-            releases, label("Se o backend não responder, feche o aplicativo e inicie novamente pelo launcher. Para erros de login, confira a internet e a confirmação do e-mail.", "page-lead"));
-        getChildren().addAll(title, subtitle, connection, system, updates);
+            "M10 3 V13 M6 9 L10 13 L14 9 M4 17 H16",
+            label("Use o Regor Launcher para instalar uma versão mais recente. Para atualizar o próprio launcher, baixe o instalador atualizado na página oficial de releases.", "page-lead"),
+            releases,
+            label("Se o backend não responder, feche o aplicativo e inicie novamente pelo launcher. Para erros de login, confira sua conexão e a confirmação do e-mail.", "profile-count"));
+
+        getChildren().addAll(new VBox(4, title, subtitle), connection, system, updates);
     }
 
     private void checkConnection() {
@@ -117,8 +125,10 @@ final class SupportView extends VBox {
         return button;
     }
 
-    private static VBox card(String title, javafx.scene.Node... children) {
-        var box = new VBox(12, label(title, "section-title"));
+    private static VBox card(String title, String svgPath, Node... children) {
+        var header = new HBox(12, RegorUi.iconBox(svgPath, 38), label(title, "section-title"));
+        header.setAlignment(Pos.CENTER_LEFT);
+        var box = new VBox(12, header);
         box.getChildren().addAll(children);
         box.getStyleClass().add("profile-form");
         return box;

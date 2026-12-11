@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.0 — sistema visual Midnight Rose
+
+- Novo sistema visual baseado em tokens semânticos para os temas escuro e claro, tipografia Plus Jakarta Sans empacotada localmente e alternância rápida de tema no cabeçalho.
+- Componentes compartilhados com ícones vetoriais SVG, avatares circulares por iniciais, pílulas de status e estados vazios ilustrados em Amigos, Descobrir, Notificações e Mensagens.
+- Hero renovado com duas ações e grade 2×2 no Início, cartão unificado em Descobrir, barra de envio aprimorada em Mensagens, onboarding em cartão elevado e diagnóstico técnico monoespaçado.
+- Preserva integralmente a arte original de login e cadastro, autenticação Supabase/Google, banco de dados, bloqueios, denúncias e escolhas de privacidade.
+
 ## 1.16.1 — interface de autenticação original
 
 - Login e cadastro com o fundo, as ilustrações e a identidade visual do projeto 01-sistema-login.

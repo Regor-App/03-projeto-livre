@@ -28,6 +28,7 @@ public final class RegorApplication extends Application {
     private long generation;
 
     @Override public void start(Stage stage) {
+        RegorFonts.load();
         stage.setTitle("Regor");
         stage.getIcons().add(RegorLogo.ORIGINAL);
         if (java.util.prefs.Preferences.userNodeForPackage(RegorApplication.class)

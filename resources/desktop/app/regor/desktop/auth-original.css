@@ -1,17 +1,17 @@
-/* Visual identity from Regor-App/01-sistema-login (JavaFX).
+/* Visual identity from Regor-App/01-sistema-login (JavaFX), elevated with Plus Jakarta Sans.
  * Scoped to AuthView: startup, onboarding and dashboard retain their own styles. */
 .auth-root.auth-page {
-    -ivory: #FBF6F4;
-    -wine: #3A1218;
-    -red: #C4413A;
-    -brown: #3A1218;
-    -blush: #FBE6E2;
-    -line: #F0C6BC;
-    -fx-base: #FBF6F4;
+    -ivory: #FCF7F5;
+    -wine: #341016;
+    -red: #C83E3B;
+    -brown: #341016;
+    -blush: #FCE8E4;
+    -line: #EBC3B9;
+    -fx-base: #FCF7F5;
     -fx-control-inner-background: white;
-    -fx-focus-color: #C4413A;
+    -fx-focus-color: #C83E3B;
     -fx-faint-focus-color: transparent;
-    -fx-font-family: "Noto Sans";
+    -fx-font-family: "Plus Jakarta Sans", "System";
     -fx-font-size: 14px;
     -fx-padding: 28;
     -fx-background-color: #E9A296;
@@ -19,22 +19,22 @@
     -fx-background-size: cover;
     -fx-background-position: center;
 }
-.auth-page:compact { -fx-padding: 12; }
+.auth-page:compact { -fx-padding: 14; }
 .auth-page .auth-original-shadow {
-    -fx-background-color: #FBF6F4;
+    -fx-background-color: #FCF7F5;
     -fx-background-radius: 28;
-    -fx-effect: dropshadow(gaussian, rgba(90,20,24,0.35), 40, 0.1, 0, 16);
+    -fx-effect: dropshadow(gaussian, rgba(72, 14, 20, 0.36), 44, 0.08, 0, 18);
 }
-.auth-page .auth-original-card { -fx-background-color: #FBF6F4; }
-.auth-page .auth-original-column { -fx-padding: 30 36 24 36; }
-.auth-page:compact .auth-original-column { -fx-padding: 24 22 22 22; }
+.auth-page .auth-original-card { -fx-background-color: #FCF7F5; }
+.auth-page .auth-original-column { -fx-padding: 32 40 26 40; }
+.auth-page:compact .auth-original-column { -fx-padding: 24 24 22 24; }
 .auth-page .auth-original-logo {
     -fx-font-size: 26px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #3A1218;
+    -fx-font-weight: 800;
+    -fx-text-fill: #341016;
 }
 .auth-page .auth-brand {
-    -fx-background-color: #FBE6E2;
+    -fx-background-color: #FCE8E4;
     -fx-background-image: url("auth-art/ilustracao-login.png");
     -fx-background-size: cover;
     -fx-background-position: center;
@@ -44,112 +44,124 @@
     -fx-background-image: url("auth-art/ilustracao-cadastro.png");
 }
 .auth-page .auth-scroll, .auth-page .auth-scroll > .viewport {
-    -fx-background-color: #FBF6F4;
+    -fx-background-color: #FCF7F5;
     -fx-border-color: transparent;
     -fx-padding: 0;
 }
 .auth-page .auth-form { -fx-padding: 0; }
 .auth-page .auth-title {
-    -fx-font-family: "Noto Sans";
-    -fx-font-size: 36px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #3A1218;
+    -fx-font-family: "Plus Jakarta Sans", "System";
+    -fx-font-size: 35px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #341016;
 }
 .auth-page .auth-lead, .auth-page .auth-hint {
-    -fx-text-fill: #6B5D60;
-    -fx-font-size: 13px;
+    -fx-text-fill: #69575B;
+    -fx-font-size: 13.5px;
 }
 .auth-page .auth-field-label {
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #5E666B;
+    -fx-font-weight: 700;
+    -fx-text-fill: #4E4346;
 }
 .auth-page .text-field {
-    -fx-pref-height: 44;
-    -fx-min-height: 44;
+    -fx-pref-height: 46;
+    -fx-min-height: 46;
     -fx-font-size: 14px;
-    -fx-text-fill: #3A1218;
-    -fx-prompt-text-fill: #9A9095;
-    -fx-background-color: #F0C6BC, white;
+    -fx-text-fill: #341016;
+    -fx-prompt-text-fill: #988B8F;
+    -fx-background-color: #EBC3B9, #FFFFFF;
     -fx-background-insets: 0, 1.5;
-    -fx-background-radius: 12, 10.5;
+    -fx-background-radius: 13, 11.5;
     -fx-border-color: transparent;
     -fx-border-width: 0;
     -fx-padding: 0 16;
     -fx-highlight-fill: #F8D3C9;
-    -fx-highlight-text-fill: #3A1218;
+    -fx-highlight-text-fill: #341016;
 }
 .auth-page .auth-password .text-field { -fx-padding: 0 48 0 16; }
-.auth-page .text-field:hover { -fx-background-color: #E7AFA3, white; }
+.auth-page .text-field:hover { -fx-background-color: #DFAA9E, #FFFFFF; }
 .auth-page .text-field:focused {
-    -fx-background-color: rgba(196,65,58,0.14), #C4413A, white;
+    -fx-background-color: rgba(200, 62, 59, 0.16), #C83E3B, #FFFFFF;
     -fx-background-insets: -4, 0, 1.5;
-    -fx-background-radius: 15, 12, 10.5;
+    -fx-background-radius: 16, 13, 11.5;
     -fx-border-color: transparent;
     -fx-border-width: 0;
 }
-.auth-page .auth-field-icon { -fx-stroke: #5E666B; -fx-stroke-width: 1.8; }
+.auth-page .auth-field-icon { -fx-stroke: #5E5256; -fx-stroke-width: 1.8; }
 .auth-page .auth-reveal {
     -fx-background-color: transparent;
     -fx-background-radius: 10;
     -fx-padding: 8 12;
 }
 .auth-page .auth-reveal:hover, .auth-page .auth-reveal:selected {
-    -fx-background-color: rgba(196,65,58,0.08);
+    -fx-background-color: rgba(200, 62, 59, 0.10);
 }
 .auth-page .auth-form .hyperlink {
-    -fx-text-fill: #C4413A;
+    -fx-text-fill: #C83E3B;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-weight: 700;
     -fx-underline: false;
 }
 .auth-page .auth-form .hyperlink:hover { -fx-underline: true; }
-.auth-page .auth-form .check-box { -fx-text-fill: #6B5D60; -fx-font-size: 12.5px; }
+.auth-page .auth-form .check-box { -fx-text-fill: #5B4C50; -fx-font-size: 13px; -fx-font-weight: 600; }
 .auth-page .auth-form .check-box .box {
     -fx-background-color: white;
-    -fx-border-color: #E7AFA3;
-    -fx-border-radius: 4;
-    -fx-background-radius: 4;
+    -fx-border-color: #DFAA9E;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
 }
 .auth-page .auth-form .check-box:selected .box {
-    -fx-background-color: #C4413A;
-    -fx-border-color: #C4413A;
+    -fx-background-color: #C83E3B;
+    -fx-border-color: #C83E3B;
 }
 .auth-page .auth-primary, .auth-page .auth-google {
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-min-height: 44;
-    -fx-pref-height: 46;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-padding: 10 16;
+    -fx-font-weight: 700;
+    -fx-min-height: 46;
+    -fx-pref-height: 48;
+    -fx-background-radius: 13;
+    -fx-border-radius: 13;
+    -fx-padding: 10 18;
     -fx-cursor: hand;
 }
 .auth-page .auth-primary {
-    -fx-background-color: #C4413A;
+    -fx-background-color: linear-gradient(to bottom, #D64944, #BF3935);
     -fx-text-fill: white;
-    -fx-effect: dropshadow(gaussian, rgba(196,65,58,0.35), 16, 0, 0, 6);
+    -fx-effect: dropshadow(gaussian, rgba(196, 65, 58, 0.34), 16, 0, 0, 6);
 }
-.auth-page .auth-primary:hover { -fx-background-color: #A8332D; }
+.auth-page .auth-primary:hover { -fx-background-color: linear-gradient(to bottom, #C43E39, #A62F2B); }
 .auth-page .auth-google {
     -fx-background-color: white;
-    -fx-border-color: #F0C6BC;
+    -fx-border-color: #EBC3B9;
     -fx-border-width: 1.5;
-    -fx-text-fill: #3A1218;
+    -fx-text-fill: #341016;
     -fx-font-size: 14px;
 }
-.auth-page .auth-google:hover { -fx-background-color: #FFFDFC; -fx-border-color: #E7AFA3; }
+.auth-page .auth-google:hover { -fx-background-color: #FFFDFC; -fx-border-color: #DFAA9E; }
 .auth-page .auth-primary:focused, .auth-page .auth-google:focused {
-    -fx-border-color: #3A1218;
-    -fx-border-radius: 12;
-    -fx-border-width: 1.5;
+    -fx-border-color: #341016;
+    -fx-border-radius: 13;
+    -fx-border-width: 2;
 }
-.auth-page .auth-divider .separator .line { -fx-border-color: #F0C6BC transparent transparent transparent; }
+.auth-page .auth-divider .separator .line { -fx-border-color: #EBC3B9 transparent transparent transparent; }
 .auth-page .auth-status {
-    -fx-background-color: #FBE6E2;
+    -fx-background-color: #FCE8E4;
+    -fx-border-color: #F2C5BC;
+    -fx-border-radius: 12;
     -fx-background-radius: 12;
-    -fx-text-fill: #A8332D;
+    -fx-text-fill: #9D2D29;
     -fx-font-size: 13px;
-    -fx-padding: 9 12;
+    -fx-font-weight: 600;
+    -fx-padding: 10 13;
 }
-.auth-page .auth-check { -fx-text-fill: #6B5D60; -fx-font-size: 12px; }
+.auth-page .auth-check {
+    -fx-background-color: rgba(235, 195, 185, 0.25);
+    -fx-background-radius: 99;
+    -fx-padding: 5 12;
+    -fx-text-fill: #5B4C50;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+.auth-page .auth-check:hover { -fx-background-color: rgba(235, 195, 185, 0.45); }
