@@ -3,7 +3,7 @@
 ## 1.19.0 — comunidades compartilhadas
 
 - Catálogo compartilhado no Supabase, busca por tema, filtro de comunidades inscritas, participação e saída persistentes.
-- Avisos administrativos para membros, sem expor lista de participantes ou habilitar novas conversas.
+- Criação de comunidades por qualquer conta e envio de avisos por membros, com fila de revisão e acompanhamento de status. Criador inscrito após aprovação. Sem expor lista de participantes ou habilitar novas conversas.
 - RLS e funções invocadoras, testes de isolamento com contas fictícias revertidos e testes unitários de respostas do cliente.
 - Publicações pessoais continuam temporárias. Aplicar a migração antes de distribuir o JAR.
 

@@ -1,13 +1,13 @@
 # Comunidades compartilhadas
 
-O catálogo inicial contém Programação, Ciências, Design e Estudos e projetos. O usuário autenticado pode pesquisar, participar e sair. A inscrição fica no Supabase e é preservada em outros dispositivos. Os avisos de cada comunidade são exibidos somente a membros, sem divulgar nomes, perfis, lista de membros ou dados de contato. A administração controla o catálogo e os avisos pelo SQL Editor, com acesso privilegiado.
+Qualquer conta autenticada pode criar uma comunidade, participar ou sair de um grupo e enviar avisos nas comunidades de que participa. Novos espaços e avisos passam por revisão antes de aparecerem aos demais usuários. A seção Minhas solicitações exibe o status de cada envio. O criador entra automaticamente na comunidade aprovada.
 
-A migração 20261211214550_add_shared_study_communities cria três tabelas com RLS e funções SQL invocadoras. Clientes não podem criar ou editar avisos nem alterar inscrições de terceiros. O feed apresenta até 50 avisos, o catálogo até 100 comunidades ativas. Não existe chat em grupo nem conteúdo publicado por usuários.
+O catálogo inicial contém Programação, Ciências, Design e Estudos e projetos. A participação é persistente, privada e não revela a identidade dos demais membros. Não há chat em grupo. Limites: 10 envios por dia por conta, título de 80 caracteres, descrição de 500 e aviso de 2.000.
 
 ## Administração
 
-Administradores autorizados podem criar temas e publicar avisos de estudo sem dados pessoais, usando as tabelas study_communities e study_community_notices no painel. Para retirar uma comunidade do catálogo, marque active=false. O acesso aos avisos é imediatamente bloqueado pelo servidor.
+A revisão deve ser feita por administradores autorizados, no SQL Editor do Supabase. Avaliar relevância, dados pessoais, segurança e adequação ao espaço de estudo antes de aprovar. A tabela study_community_submissions contém a fila pendente; o procedimento privado regor_moderation.review_community_submission(uuid, boolean) aprova ou recusa, registrando data e estado. Na aprovação de um aviso, a associação do autor ao grupo é novamente verificada. Não conceder acesso de revisão a clientes. A administração pode desativar comunidades e retirar avisos inadequados.
 
 ## Validação
 
-Com duas contas fictícias, verifique catálogo, ingresso repetido, aviso após ingresso, isolamento das inscrições, tentativa de saída por outra conta e perda de acesso após saída. A migração foi aplicada e essas verificações passaram em transação revertida no projeto Regor. Testar manualmente o JavaFX em cada plataforma antes de distribuição ampla.
+Aplicar as duas migrações de comunidades antes da distribuição. Testes com duas contas fictícias, em transações revertidas, confirmaram participação, isolamento, envio pendente, rejeição de avisos de não membros, bloqueio de aprovação por clientes e visibilidade após aprovação. A revisão manual deve ser operada antes de oferecer a funcionalidade amplamente. Validar a interface JavaFX nas plataformas de destino.

@@ -15,6 +15,7 @@ final class SupabaseCommunities {
     private final SupabaseAuth.Session session;
     record Community(String slug, String title, String description, boolean joined) {}
     record Notice(UUID id, String title, String body, OffsetDateTime publishedAt) {}
+    record Submission(UUID id, String kind, String title, String status, OffsetDateTime createdAt) {}
 
     SupabaseCommunities(SupabaseAuth auth, SupabaseAuth.Session session) {
         this.auth = auth;
@@ -31,6 +32,42 @@ final class SupabaseCommunities {
         return call("study_community_membership", Map.of("target_slug", slug, "join_group", join)).thenAccept(body -> {
             if (!"true".equals(body.strip())) throw new IllegalStateException("Comunidade indisponível.");
         });
+    }
+
+    CompletableFuture<Void> submit(String kind, String slug, String title, String body) {
+        var args = new java.util.HashMap<String, Object>();
+        args.put("submission_kind", kind);
+        args.put("target_slug", slug);
+        args.put("submission_title", title);
+        args.put("submission_body", body);
+        return call("study_submit_content", args).thenAccept(response -> {
+            if (!"true".equals(response.strip())) throw new IllegalStateException("Não foi possível enviar.");
+        });
+    }
+
+    CompletableFuture<List<Submission>> submissions() {
+        return call("study_my_submissions", null).thenApply(SupabaseCommunities::parseSubmissions);
+    }
+
+    static List<Submission> parseSubmissions(String body) {
+        try {
+            var rows = JSON.readTree(body);
+            if (rows == null || !rows.isArray()) throw new IllegalArgumentException();
+            var result = new ArrayList<Submission>();
+            for (var row : rows) {
+                String kind = row.path("kind").asText();
+                String status = row.path("status").asText();
+                if (!row.path("id").isTextual() || !row.path("title").isTextual()
+                    || !row.path("created_at").isTextual()
+                    || !List.of("community", "notice").contains(kind)
+                    || !List.of("pending", "approved", "rejected").contains(status)) throw new IllegalArgumentException();
+                result.add(new Submission(UUID.fromString(row.path("id").asText()), kind,
+                    row.path("title").asText(), status, OffsetDateTime.parse(row.path("created_at").asText())));
+            }
+            return List.copyOf(result);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Solicitações inválidas.", ex);
+        }
     }
 
     private CompletableFuture<String> call(String rpc, Map<String, ?> args) {

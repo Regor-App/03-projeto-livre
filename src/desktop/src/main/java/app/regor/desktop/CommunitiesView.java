@@ -6,6 +6,9 @@ import java.util.List;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -23,6 +26,8 @@ final class CommunitiesView extends VBox {
     private final TextField search = new TextField();
     private final CheckBox joinedOnly = new CheckBox("Minhas comunidades");
     private final Button refresh = new Button("Atualizar");
+    private final Button create = new Button("Criar comunidade");
+    private final Button submissions = new Button("Minhas solicitações");
     private List<SupabaseCommunities.Community> items = List.of();
     private boolean busy;
     private String selected;
@@ -35,15 +40,19 @@ final class CommunitiesView extends VBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         refresh.getStyleClass().add("secondary-button");
         refresh.setOnAction(e -> reload());
+        create.getStyleClass().add("profile-save");
+        create.setOnAction(e -> compose(null));
+        submissions.getStyleClass().add("secondary-button");
+        submissions.setOnAction(e -> showSubmissions());
         var heading = new HBox(12, label("Comunidades", "page-title"), spacer, refresh);
         heading.setAlignment(Pos.CENTER_LEFT);
         search.setPromptText("Buscar por tema...");
         search.setPrefColumnCount(24);
         search.textProperty().addListener((obs, old, value) -> render());
         joinedOnly.selectedProperty().addListener((obs, old, value) -> render());
-        var filters = new FlowPane(12, 10, search, joinedOnly);
+        var filters = new FlowPane(12, 10, search, joinedOnly, create, submissions);
         filters.setAlignment(Pos.CENTER_LEFT);
-        getChildren().addAll(new VBox(6, heading, label("Espaços de estudo compartilhados e avisos da administração.", "page-lead")),
+        getChildren().addAll(new VBox(6, heading, label("Espaços de estudo compartilhados. Crie comunidades e envie avisos para revisão.", "page-lead")),
             filters, status, catalog, notices);
         reload();
     }
@@ -51,6 +60,8 @@ final class CommunitiesView extends VBox {
     private void busy(boolean value) {
         busy = value;
         refresh.setDisable(value);
+        create.setDisable(value);
+        submissions.setDisable(value);
         catalog.setDisable(value);
         search.setDisable(value);
         joinedOnly.setDisable(value);
@@ -88,7 +99,8 @@ final class CommunitiesView extends VBox {
             var action = button(item.joined() ? "Sair" : "Participar", () -> change(item),
                 item.joined() ? "secondary-button" : "profile-save");
             var controls = new FlowPane(8, 8, action);
-            if (item.joined()) controls.getChildren().add(button("Ver avisos", () -> open(item), "secondary-button"));
+            if (item.joined()) controls.getChildren().addAll(button("Ver avisos", () -> open(item), "secondary-button"),
+                button("Publicar aviso", () -> compose(item), "secondary-button"));
             var header = new HBox(10, label(item.title(), "section-title"));
             header.setAlignment(Pos.CENTER_LEFT);
             if (item.joined()) header.getChildren().add(RegorUi.badge("PARTICIPANDO", "pill-rose"));
@@ -133,6 +145,79 @@ final class CommunitiesView extends VBox {
             for (var notice : result) {
                 var card = new VBox(8, label(notice.title(), "section-title"), label(notice.body(), "page-lead"),
                     label(notice.publishedAt().atZoneSameInstant(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")), "profile-count"));
+                card.getStyleClass().add("profile-form");
+                notices.getChildren().add(card);
+            }
+        }));
+    }
+
+    private void compose(SupabaseCommunities.Community community) {
+        if (busy) return;
+        boolean creating = community == null;
+        var dialog = new Dialog<ButtonType>();
+        dialog.setTitle(creating ? "Criar comunidade" : "Publicar aviso");
+        dialog.setHeaderText(creating ? "Novo espaço de estudo" : community.title());
+        dialog.initOwner(getScene().getWindow());
+        RegorDialogs.style(dialog, getScene().getWindow());
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        var title = new TextField();
+        title.setPromptText("Título (até 80 caracteres)");
+        var body = new TextArea();
+        body.setPromptText(creating ? "Descrição da comunidade" : "Escreva seu aviso");
+        body.setWrapText(true);
+        body.setPrefRowCount(5);
+        int max = creating ? 500 : 2000;
+        var count = label("0 / " + max, "profile-count");
+        var ok = dialog.getDialogPane().lookupButton(ButtonType.OK);
+        Runnable validate = () -> {
+            int n = body.getText().strip().codePointCount(0, body.getText().strip().length());
+            int t = title.getText().strip().codePointCount(0, title.getText().strip().length());
+            count.setText(n + " / " + max);
+            ok.setDisable(t < 1 || t > 80 || n < 1 || n > max);
+        };
+        title.textProperty().addListener((o, old, value) -> validate.run());
+        body.textProperty().addListener((o, old, value) -> validate.run());
+        validate.run();
+        dialog.getDialogPane().setContent(new VBox(10, title, body, count,
+            label("O conteúdo será analisado antes de aparecer para os membros. Não inclua dados pessoais.", "page-lead")));
+        if (dialog.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        busy(true);
+        status.loading("Enviando para revisão…");
+        api.submit(creating ? "community" : "notice", creating ? null : community.slug(),
+            title.getText().strip(), body.getText().strip()).whenComplete((unused, error) -> Platform.runLater(() -> {
+                busy(false);
+                if (error != null) {
+                    status.error("Não foi possível enviar. Verifique sua participação e o limite diário.");
+                    return;
+                }
+                showSubmissions();
+            }));
+    }
+
+    private void showSubmissions() {
+        if (busy) return;
+        selected = null;
+        notices.getChildren().clear();
+        busy(true);
+        status.loading("Carregando solicitações…");
+        api.submissions().whenComplete((result, error) -> Platform.runLater(() -> {
+            busy(false);
+            if (error != null) {
+                status.error("Não foi possível carregar suas solicitações.");
+                return;
+            }
+            status.clear();
+            notices.getChildren().add(label("Minhas solicitações", "section-title"));
+            if (result.isEmpty()) notices.getChildren().add(label("Nenhuma solicitação enviada.", "page-lead"));
+            for (var item : result) {
+                String state = switch (item.status()) {
+                    case "approved" -> "APROVADA";
+                    case "rejected" -> "RECUSADA";
+                    default -> "EM REVISÃO";
+                };
+                var card = new VBox(8, label(item.title(), "section-title"),
+                    label(item.kind().equals("community") ? "Criação de comunidade" : "Publicação de aviso", "page-lead"),
+                    RegorUi.badge(state, "pill-rose"));
                 card.getStyleClass().add("profile-form");
                 notices.getChildren().add(card);
             }
