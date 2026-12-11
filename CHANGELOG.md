@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19.0 — comunidades compartilhadas
+
+- Catálogo compartilhado no Supabase, busca por tema, filtro de comunidades inscritas, participação e saída persistentes.
+- Avisos administrativos para membros, sem expor lista de participantes ou habilitar novas conversas.
+- RLS e funções invocadoras, testes de isolamento com contas fictícias revertidos e testes unitários de respostas do cliente.
+- Publicações pessoais continuam temporárias. Aplicar a migração antes de distribuir o JAR.
+
 ## 1.18.0 — espaço pessoal e preparação da entrega
 
 - Telas de temas de estudo e rascunhos pessoais, com criação, edição, exclusão e limites de conteúdo. Dados temporários e isolados por sessão; sem publicação ou grupos compartilhados.

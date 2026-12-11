@@ -105,7 +105,7 @@ public final class DashboardView {
         sidebar.getChildren().addAll(brand, label("NAVEGAÇÃO", "sidebar-section"), home,
             discoverPage, friendsPage, notificationsPage, messagesPage,
             nav("Comunidades", "M2 3 H8 V9 H2 Z M12 3 H18 V9 H12 Z M2 13 H8 V19 H2 Z M12 13 H18 V19 H12 Z",
-                () -> showScrollable(new StudyWorkspaceView(studyWorkspace, false))),
+                () -> showScrollable(new CommunitiesView(new SupabaseCommunities(auth, session)))),
             nav("Publicações", "M3 3 H17 V17 H3 Z M6 7 H14 M6 10 H14 M6 13 H11",
                 () -> showScrollable(new StudyWorkspaceView(studyWorkspace, true))),
             label("CONTA", "sidebar-section"), profile,

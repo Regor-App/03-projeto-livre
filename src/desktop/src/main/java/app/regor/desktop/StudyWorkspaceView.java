@@ -27,7 +27,7 @@ final class StudyWorkspaceView extends VBox {
             label(publications ? "Organize seus rascunhos pessoais."
                 : "Explore temas para seus estudos e projetos.", "page-lead")));
         var notice = new VBox(7, RegorUi.badge("ESPAÇO PESSOAL", "pill-rose"),
-            label("Este espaço é local e temporário. Não há grupos compartilhados ou publicação para outras contas. Rascunhos são apagados ao sair da sessão.", "page-lead"));
+            label("Este espaço é local e temporário. Seus rascunhos não são publicados para outras contas e são apagados ao sair da sessão.", "page-lead"));
         notice.getStyleClass().add("profile-form");
         getChildren().add(notice);
 
