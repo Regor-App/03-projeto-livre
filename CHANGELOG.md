@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.18.0 — espaço pessoal e preparação da entrega
+
+- Telas de temas de estudo e rascunhos pessoais, com criação, edição, exclusão e limites de conteúdo. Dados temporários e isolados por sessão; sem publicação ou grupos compartilhados.
+- Corrige a troca automática de destinatário ao atualizar contatos, evitando transportar o texto digitado para outra conversa.
+- Documenta o escopo acadêmico e as validações pendentes. Não altera permissões do Supabase nem ativa interações adicionais.
+- Testes unitários de rascunhos incluídos; validação visual e multiplataforma ainda necessária.
+
 ## 1.17.0 — sistema visual Midnight Rose
 
 - Novo sistema visual baseado em tokens semânticos para os temas escuro e claro, tipografia Plus Jakarta Sans empacotada localmente e alternância rápida de tema no cabeçalho.

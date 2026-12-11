@@ -166,16 +166,22 @@ O painel apresenta um novo perfil por vez. Like (ou arrastar para a direita) env
 
 Em **Descobrir**, busque perfis visíveis e envie uma solicitação. Ambos os perfis precisam permitir descoberta para criar a solicitação. Ao preencher o primeiro perfil, a opção de aparecer em Descobrir vem marcada e pode ser desmarcada antes de salvar; as escolhas de perfis existentes são preservadas. O banco mantém o padrão restritivo para clientes que não enviam uma escolha explícita. Na aba **Amigos**, consulte as recebidas, enviadas e aceitas, aceite ou recuse solicitações, cancele envios ou remova amizades. Uma recusa impede novos envios para o mesmo par nesta versão. A lista mostra somente os relacionamentos da conta autenticada; e-mails não são retornados. A migração de amizades deve ser aplicada antes de disponibilizar a versão 1.9.0. Bloqueios e denúncias estão disponíveis nos cartões de perfis; a seção Usuários bloqueados em Amigos permite desbloquear. Bloquear encerra amizades e solicitações existentes, impede novas interações e oculta ambos os perfis na descoberta, inclusive em versões anteriores. Desbloquear não restaura amizades. Denúncias por categoria são privadas, limitadas a 20 por dia e a uma pendente por par; não geram punição automática. A revisão é responsabilidade de administradores autorizados pelo painel do Supabase (tabela user_reports); não existe painel de moderação dentro do Regor. A central de notificações apresenta solicitações recebidas e amizades aceitas, com marcação individual ou coletiva de leitura. A contagem no cabeçalho é atualizada a cada 30 segundos durante a sessão. Avisos de vínculos cancelados, recusados, removidos ou bloqueados são retirados; não há notificações do sistema operacional nem push. Aplique as migrações e valide com contas de teste antes da distribuição ampla.
 
+## Espaço pessoal de estudo e publicações
+
+As telas Comunidades e Publicações oferecem temas de estudo e rascunhos pessoais com edição e exclusão, limitados a 30 por sessão e 1.000 caracteres por texto. O conteúdo fica somente em memória, não é sincronizado, não é enviado a outras contas e é descartado ao sair. Não existe feed público ou participação em grupos nesta versão. A expansão depende de moderação, autorização e testes de isolamento no servidor.
+
 ## Próximas etapas
 
 - [x] Validar a conexão ao PostgreSQL hospedado e criar a primeira migração.
 - [x] Implementar entrada com e-mail e Google e edição do nome no próprio perfil.
 - [x] Implementar edição da bio do próprio perfil (até 160 caracteres).
 - [x] Implementar solicitações e gerenciamento de amizades.
-- [ ] Implementar comunidades e publicações.
+- [x] Implementar espaço pessoal de temas e rascunhos temporários, sem publicação externa.
+- [ ] Implementar comunidades compartilhadas e feed com moderação e permissões no servidor.
 - [x] Implementar bloqueio e registro de denúncias.
 - [x] Implementar central de notificações de amizades.
-- [ ] Implementar mensagens e painel de moderação.
+- [x] Implementar mensagens textuais no piloto fechado e fila administrativa de denúncias.
+- [ ] Validar o piloto e implementar painel gráfico de moderação.
 - [x] Preparar empacotamento multiplataforma e launcher de atualizações.
 - [ ] Validar os JARs nos sistemas de destino antes da entrega.
 

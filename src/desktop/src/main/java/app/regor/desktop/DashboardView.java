@@ -53,11 +53,13 @@ public final class DashboardView {
     private BorderPane layout;
     private javafx.scene.image.ImageView brandMark;
     private SupabaseAuth.Session session;
+    private StudyWorkspace studyWorkspace;
     private Runnable onLogout;
     private boolean darkTheme;
 
     void show(Stage stage, SupabaseAuth.Session session, Runnable onLogout) {
         this.session = session;
+        this.studyWorkspace = new StudyWorkspace();
         this.onLogout = onLogout;
         var auth = SupabaseAuth.fromEnvironment();
         profiles = new SupabaseProfiles(auth, session);
@@ -103,7 +105,9 @@ public final class DashboardView {
         sidebar.getChildren().addAll(brand, label("NAVEGAÇÃO", "sidebar-section"), home,
             discoverPage, friendsPage, notificationsPage, messagesPage,
             nav("Comunidades", "M2 3 H8 V9 H2 Z M12 3 H18 V9 H12 Z M2 13 H8 V19 H2 Z M12 13 H18 V19 H12 Z",
-                () -> showUnavailable("Comunidades")),
+                () -> showScrollable(new StudyWorkspaceView(studyWorkspace, false))),
+            nav("Publicações", "M3 3 H17 V17 H3 Z M6 7 H14 M6 10 H14 M6 13 H11",
+                () -> showScrollable(new StudyWorkspaceView(studyWorkspace, true))),
             label("CONTA", "sidebar-section"), profile,
             nav("Minhas fotos", "M2 3 H18 V17 H2 Z M5 14 L9 9 L12 12 L14 10 L18 15 M7 7 H7.2",
                 () -> showScrollable(new PhotosView(discovery))),
@@ -354,23 +358,6 @@ public final class DashboardView {
         box.getStyleClass().addAll("profile-form", "home-card");
         box.setMaxWidth(Double.MAX_VALUE);
         return box;
-    }
-
-    private void showUnavailable(String name) {
-        var symbol = RegorUi.iconBox("M2 3 H8 V9 H2 Z M12 3 H18 V9 H12 Z M2 13 H8 V19 H2 Z M12 13 H18 V19 H12 Z", 56);
-        var pill = RegorUi.badge("EM BREVE", "pill-rose");
-        var back = new Button("Voltar ao início");
-        back.getStyleClass().add("profile-save");
-        back.setOnAction(event -> select(home));
-        var card = new VBox(14, new HBox(12, symbol, pill), label(name, "section-title"),
-            label("Espaços temáticos moderados para grupos de estudo e projetos colaborativos estão em desenvolvimento para próximas versões do Regor.", "page-lead"),
-            back);
-        ((HBox) card.getChildren().getFirst()).setAlignment(Pos.CENTER_LEFT);
-        card.getStyleClass().add("profile-form");
-        var page = new VBox(18, new VBox(4, label(name, "page-title"),
-            label("Recursos planejados para interação segura em grupo.", "page-lead")), card);
-        page.setMaxWidth(960);
-        showScrollable(page);
     }
 
     private void showSettings() {

@@ -237,6 +237,7 @@ final class MessagesView extends VBox {
             var selected = items.stream().filter(c -> c.id().equals(active)).findFirst();
             if (selected.isEmpty() && !items.isEmpty()) {
                 selected = java.util.Optional.of(items.getFirst());
+                draft.clear(); // Never transfer a draft to a different recipient.
                 active = items.getFirst().id();
             }
             if (selected.isPresent()) contacts.getSelectionModel().select(selected.get());
