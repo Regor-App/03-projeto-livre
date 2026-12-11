@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.16.1 — interface de autenticação original
+
+- Login e cadastro com o fundo, as ilustrações e a identidade visual do projeto 01-sistema-login.
+- Formulário em cartão de duas colunas, navegação entre login e cadastro por links e adaptação para janelas menores.
+- Preserva autenticação Supabase e Google, recuperação de senha, confirmação de e-mail, sessão e onboarding; sem alterações de permissões ou banco de dados.
+- Testes de CI aprovados para a integração; conferência visual manual pendente.
+
 ## 1.16.0 — mensagens (piloto fechado)
 
 - Tela JavaFX com contatos autorizados, histórico recente, envio textual, contagens não lidas e confirmação de leitura.
