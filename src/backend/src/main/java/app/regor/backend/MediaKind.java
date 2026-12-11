@@ -1,5 +1,7 @@
 package app.regor.backend;
 
+import app.regor.backend.ApiExceptions.BadRequestException;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 

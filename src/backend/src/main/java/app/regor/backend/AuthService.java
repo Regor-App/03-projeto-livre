@@ -1,5 +1,10 @@
 package app.regor.backend;
 
+import app.regor.backend.ApiExceptions.TooManyRequestsException;
+import app.regor.backend.ApiExceptions.UnprocessableException;
+import app.regor.backend.ApiExceptions.ServiceUnavailableException;
+import app.regor.backend.ApiExceptions.UnauthorizedException;
+
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;

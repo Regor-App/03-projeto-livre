@@ -1,5 +1,7 @@
 package app.regor.backend;
 
+import app.regor.backend.ApiExceptions.ForbiddenException;
+
 import java.sql.ResultSet;
 import java.time.OffsetDateTime;
 import java.util.List;

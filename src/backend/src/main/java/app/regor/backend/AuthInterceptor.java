@@ -1,5 +1,7 @@
 package app.regor.backend;
 
+import app.regor.backend.ApiExceptions.UnauthorizedException;
+
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;

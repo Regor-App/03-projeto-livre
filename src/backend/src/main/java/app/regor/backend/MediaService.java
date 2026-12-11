@@ -1,5 +1,9 @@
 package app.regor.backend;
 
+import app.regor.backend.ApiExceptions.BadRequestException;
+import app.regor.backend.ApiExceptions.ServiceUnavailableException;
+import app.regor.backend.ApiExceptions.ApiException;
+
 import java.io.IOException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
