@@ -1,5 +1,7 @@
 package app.regor.backend;
 
+import app.regor.backend.ApiExceptions.BadRequestException;
+
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 

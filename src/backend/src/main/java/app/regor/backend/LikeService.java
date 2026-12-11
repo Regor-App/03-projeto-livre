@@ -1,5 +1,7 @@
 package app.regor.backend;
 
+import app.regor.backend.ApiExceptions.NotFoundException;
+
 import java.util.List;
 import java.util.UUID;
 
