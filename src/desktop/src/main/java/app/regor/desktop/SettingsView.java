@@ -11,9 +11,9 @@ final class SettingsView extends VBox {
     SettingsView(String email, Preferences preferences, Consumer<Boolean> theme,
                  Consumer<Boolean> hideEmail, Runnable editProfile, Runnable changePassword, Runnable logout, Runnable help) {
         super(18);
-        setMaxWidth(680);
+        setMaxWidth(920);
         var appearance = new CheckBox("Tema escuro no painel");
-        appearance.setSelected(preferences.getBoolean("dark-dashboard", false));
+        appearance.setSelected(preferences.getBoolean("dark-dashboard", true));
         appearance.selectedProperty().addListener((obs, old, value) -> {
             preferences.putBoolean("dark-dashboard", value);
             theme.accept(value);
@@ -22,7 +22,7 @@ final class SettingsView extends VBox {
         reduceMotion.setSelected(preferences.getBoolean("skip-opening-animation", false));
         reduceMotion.selectedProperty().addListener((obs, old, value) -> preferences.putBoolean("skip-opening-animation", value));
         var appearanceCard = card("Aparência", appearance,
-            label("A preferência fica salva neste computador. A tela de login mantém seu tema original.", "page-lead"),
+            label("A preferência fica salva neste computador. A tela de login utiliza a identidade escura do Regor.", "page-lead"),
             reduceMotion, label("A alteração da animação vale na próxima abertura do aplicativo.", "page-lead"));
 
         var hide = new CheckBox("Ocultar meu e-mail no cabeçalho");

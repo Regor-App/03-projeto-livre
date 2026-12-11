@@ -17,11 +17,14 @@ final class FriendsView extends VBox {
     private final InlineStatus status = new InlineStatus();
     private final Button refreshButton = new Button("Atualizar");
     private long generation;
+    private List<SupabaseFriends.Person> loaded = List.of();
+    private SupabaseFriends.State active = SupabaseFriends.State.FRIEND;
+    private final java.util.Map<SupabaseFriends.State,javafx.scene.control.ToggleButton> tabs = new java.util.LinkedHashMap<>();
 
     FriendsView(SupabaseFriends friends) {
         super(16);
         this.friends = friends;
-        setMaxWidth(660);
+        setMaxWidth(1000);
         VBox.setVgrow(this, Priority.ALWAYS);
         var title = new Label("Amigos");
         title.getStyleClass().add("page-title");
@@ -39,7 +42,19 @@ final class FriendsView extends VBox {
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
-        getChildren().addAll(heading, subtitle, status, scroll);
+        var filters = new javafx.scene.layout.FlowPane(8,8);
+        var group = new javafx.scene.control.ToggleGroup();
+        for (var state : List.of(SupabaseFriends.State.FRIEND,SupabaseFriends.State.INCOMING,
+                SupabaseFriends.State.OUTGOING,SupabaseFriends.State.BLOCKED)) {
+            var tab = new javafx.scene.control.ToggleButton(tabName(state));
+            tab.getStyleClass().add("section-tab");
+            tab.setToggleGroup(group);
+            tab.setOnAction(event -> { active=state; tab.setSelected(true); render(); });
+            tabs.put(state,tab);
+            filters.getChildren().add(tab);
+        }
+        tabs.get(active).setSelected(true);
+        getChildren().addAll(heading, subtitle, filters, status, scroll);
         refresh();
     }
 
@@ -47,6 +62,8 @@ final class FriendsView extends VBox {
         long load = ++generation;
         refreshButton.setDisable(true);
         results.getChildren().clear();
+        loaded = List.of();
+        tabs.values().forEach(tab->tab.setDisable(true));
         status.loading("Carregando amizades…");
         friends.connections().thenCombine(friends.blocked(), (connections, blocked) -> {
             var all = new java.util.ArrayList<>(connections);
@@ -55,16 +72,32 @@ final class FriendsView extends VBox {
         }).whenComplete((people, error) -> Platform.runLater(() -> {
             if (load != generation) return;
             refreshButton.setDisable(false);
+            tabs.values().forEach(tab->tab.setDisable(error != null));
             if (error != null) {
                 status.error(FriendCard.message(error));
                 return;
             }
             status.info(people.isEmpty() ? "Nenhuma amizade ou solicitação no momento." : "Amizades e solicitações atualizadas.");
-            section("Recebidas", SupabaseFriends.State.INCOMING, people);
-            section("Enviadas", SupabaseFriends.State.OUTGOING, people);
-            section("Meus amigos", SupabaseFriends.State.FRIEND, people);
-            section("Usuários bloqueados", SupabaseFriends.State.BLOCKED, people);
+            loaded = List.copyOf(people);
+            render();
         }));
+    }
+
+    private static String tabName(SupabaseFriends.State state) {
+        return switch(state) {
+            case FRIEND -> "Amigos";
+            case INCOMING -> "Recebidas";
+            case OUTGOING -> "Enviadas";
+            case BLOCKED -> "Bloqueados";
+            default -> "Outros";
+        };
+    }
+
+    private void render() {
+        results.getChildren().clear();
+        tabs.forEach((state,tab)->tab.setText(tabName(state)+" · "+loaded.stream()
+            .filter(person->person.state()==state).count()));
+        section(tabName(active),active,loaded);
     }
 
     private void section(String title, SupabaseFriends.State state, List<SupabaseFriends.Person> people) {
@@ -75,7 +108,9 @@ final class FriendsView extends VBox {
         if (group.isEmpty()) {
             var empty = new Label("Nenhum registro.");
             empty.getStyleClass().add("page-lead");
-            section.getChildren().add(empty);
+            var placeholder = new VBox(10, empty);
+            placeholder.getStyleClass().add("empty-panel");
+            section.getChildren().add(placeholder);
         } else {
             for (var person : group) section.getChildren().add(FriendCard.create(friends, person, this::refresh));
         }

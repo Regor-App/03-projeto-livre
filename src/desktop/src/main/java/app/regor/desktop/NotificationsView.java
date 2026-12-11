@@ -25,7 +25,7 @@ final class NotificationsView extends VBox {
         this.notifications = notifications;
         this.updateCount = updateCount;
         this.openFriends = openFriends;
-        setMaxWidth(660);
+        setMaxWidth(1000);
         VBox.setVgrow(this, Priority.ALWAYS);
         var title = new Label("Notificações");
         title.getStyleClass().add("page-title");
@@ -91,7 +91,8 @@ final class NotificationsView extends VBox {
             actions.getChildren().add(read);
         }
         var card = new VBox(8, title, date, actions);
-        card.getStyleClass().add("discover-card");
+        card.getStyleClass().addAll("discover-card", "notice-card");
+        if (!notice.read()) card.getStyleClass().add("notice-unread");
         return card;
     }
 

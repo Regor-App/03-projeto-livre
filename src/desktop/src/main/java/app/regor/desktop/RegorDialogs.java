@@ -11,7 +11,8 @@ final class RegorDialogs {
         pane.getStylesheets().add(RegorDialogs.class.getResource("dashboard.css").toExternalForm());
         pane.getStyleClass().addAll("dashboard", "regor-dialog");
         if (owner != null && owner.getScene() != null
-                && owner.getScene().getRoot().getStyleClass().contains("dark-dashboard")) {
+                && owner.getScene().getRoot().getStyleClass().stream().anyMatch(
+                    style -> style.equals("dark-dashboard") || style.equals("auth-root") || style.equals("onboarding-root"))) {
             pane.getStyleClass().add("dark-dashboard");
         }
     }

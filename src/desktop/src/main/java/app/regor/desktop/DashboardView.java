@@ -37,6 +37,7 @@ public final class DashboardView {
     private final Preferences preferences = Preferences.userNodeForPackage(DashboardView.class);
     private final Label account = label("", "header-account");
     private BorderPane layout;
+    private javafx.scene.image.ImageView brandMark;
     private SupabaseAuth.Session session;
     private Runnable onLogout;
 
@@ -49,10 +50,11 @@ public final class DashboardView {
         friends = new SupabaseFriends(auth, session);
         discovery = new SupabaseDiscovery(auth, session);
         notifications = new SupabaseNotifications(auth, session);
-        var brandMark = RegorLogo.dark(76);
-        var brand = new HBox(brandMark);
+        brandMark = RegorLogo.transparentMark(56, false);
+        var wordmark = label("Regor", "dashboard-logo");
+        var brand = new HBox(10, brandMark, wordmark);
         brand.setAccessibleText("Regor");
-        brand.setAlignment(Pos.CENTER);
+        brand.setAlignment(Pos.CENTER_LEFT);
         brand.getStyleClass().add("sidebar-brand");
         VBox sidebar = new VBox(8);
         sidebar.getStyleClass().add("sidebar");
@@ -60,7 +62,7 @@ public final class DashboardView {
         sidebar.setMinWidth(198);
 
         home = nav("Início", "M2 9 L10 2 L18 9 V18 H12 V12 H8 V18 H2 Z", this::showHome);
-        profile = nav("Perfil", "M10 10 A4 4 0 1 0 10 2 A4 4 0 1 0 10 10 M2 18 Q2 12 10 12 Q18 12 18 18", this::showProfile);
+        profile = nav("Meu perfil", "M10 10 A4 4 0 1 0 10 2 A4 4 0 1 0 10 10 M2 18 Q2 12 10 12 Q18 12 18 18", this::showProfile);
         settings = nav("Configurações", "M10 2 V5 M10 15 V18 M2 10 H5 M15 10 H18 M4 4 L6 6 M14 14 L16 16 M4 16 L6 14 M14 6 L16 4 M14 10 A4 4 0 1 0 6 10 A4 4 0 1 0 14 10", this::showSettings);
         help = nav("Ajuda", "M18 10 A8 8 0 1 1 2 10 A8 8 0 1 1 18 10 M7 7 Q7 4 10 4 Q15 4 13 8 L10 11 V12 M10 15 V16", this::showHelp);
         var spacer = new Region();
@@ -102,7 +104,8 @@ public final class DashboardView {
         sidebarToggle.getStyleClass().add("sidebar-toggle");
         sidebarToggle.setGraphic(icon("M2 3 H18 V17 H2 Z M7 3 V17 M10 7 H15 M10 10 H15 M10 13 H15"));
         notificationButton = new Button("Notificações");
-        notificationButton.getStyleClass().add("secondary-button");
+        notificationButton.getStyleClass().addAll("secondary-button", "header-notification");
+        notificationButton.setGraphic(icon("M3 15 H17 L15 12 V7 A5 5 0 0 0 5 7 V12 Z M8 18 H12"));
         notificationButton.setOnAction(event -> select(notificationsPage));
         var header = new HBox(12, sidebarToggle, pageName, headerSpace, notificationButton, account);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -122,10 +125,10 @@ public final class DashboardView {
         sidebarScroll.setMinWidth(198);
         layout.setLeft(sidebarScroll);
         sidebarScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        applyTheme(preferences.getBoolean("dark-dashboard", false));
+        applyTheme(preferences.getBoolean("dark-dashboard", true));
         select(home);
 
-        var scene = new Scene(layout, 1100, 720);
+        var scene = new Scene(layout, 1240, 800);
         scene.getStylesheets().add(getClass().getResource("dashboard.css").toExternalForm());
         registerShortcut(scene, KeyCode.DIGIT1, home);
         registerShortcut(scene, KeyCode.DIGIT2, profile);
@@ -146,8 +149,11 @@ public final class DashboardView {
             } else {
                 sidebar.getStyleClass().remove("compact-sidebar");
             }
-            brandMark.setFitWidth(compact ? 42 : 76);
-            brandMark.setFitHeight(compact ? 42 : 76);
+            brandMark.setFitWidth(compact ? 42 : 56);
+            brandMark.setFitHeight(compact ? 42 : 56);
+            wordmark.setVisible(!compact);
+            wordmark.setManaged(!compact);
+            brand.setAlignment(compact ? Pos.CENTER : Pos.CENTER_LEFT);
             for (var child : sidebar.getChildren()) {
                 if (child instanceof ButtonBase button) {
                     button.setContentDisplay(compact ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT);
@@ -258,25 +264,41 @@ public final class DashboardView {
     }
 
     private void showHome() {
-        var heading = label("Bem-vindo ao Regor", "page-title");
-        var description = label("Organize seu perfil e encontre tudo o que está disponível no aplicativo.", "page-lead");
-        var banner = new VBox(9, label("REGOR", "hero-kicker"),
-            label("Seu espaço, do seu jeito.", "hero-title"),
-            label("Gerencie suas informações e escolha o que deseja compartilhar.", "hero-copy"));
-        banner.getStyleClass().add("home-hero");
+        var heading = label("Início", "page-title");
+        var description = label("Seu perfil, suas amizades e suas preferências.", "page-lead");
+        var identity = new VBox(12, label("REGOR", "hero-kicker"),
+            label("Um espaço para suas conexões.", "hero-title"),
+            label("Escolha o que compartilhar e gerencie sua experiência.", "hero-copy"));
         var edit = new Button("Editar meu perfil");
-        edit.getStyleClass().add("profile-save");
+        edit.getStyleClass().add("hero-action");
         edit.setOnAction(event -> select(profile));
-        var accountCard = new VBox(12, label("Meu perfil", "section-title"),
-            label("Atualize seu nome, sua bio e as preferências de visibilidade.", "page-lead"), edit);
-        accountCard.getStyleClass().add("profile-form");
-        var note = new VBox(8, label("Em desenvolvimento", "section-title"),
-            label("Encontre perfis visíveis em Descobrir e gerencie solicitações em Amigos. Mensagens e comunidades ainda estão em desenvolvimento.", "page-lead"));
-        note.getStyleClass().add("profile-form");
-        var configure = new Button("Abrir configurações");
-        configure.getStyleClass().add("secondary-button");
-        configure.setOnAction(event -> select(settings));
-        showScrollable(new VBox(18, heading, description, banner, accountCard, configure, note));
+        identity.getChildren().add(edit);
+        var hero = new HBox(22, identity, RegorLogo.transparentMark(120, true));
+        HBox.setHgrow(identity, Priority.ALWAYS);
+        hero.setAlignment(Pos.CENTER_LEFT);
+        hero.getStyleClass().add("home-hero");
+        var cards = new FlowPane(14,14);
+        cards.getChildren().addAll(
+            homeCard("Amigos", "Gerencie amizades e solicitações.", "M8 9 A3 3 0 1 0 8 3 A3 3 0 1 0 8 9 M1 18 Q1 11 8 11 Q15 11 15 18", () -> select(friendsPage)),
+            homeCard("Notificações", "Consulte seus avisos.", "M3 15 H17 L15 12 V7 A5 5 0 0 0 5 7 V12 Z M8 18 H12", () -> select(notificationsPage)),
+            homeCard("Configurações", "Controle aparência e privacidade.", "M2 5 H18 M2 10 H18 M2 15 H18 M6 3 V7 M14 8 V12 M8 13 V17", () -> select(settings)));
+        var panel = new VBox(22, heading, description, hero, label("Acesso rápido", "section-title"), cards);
+        panel.setMaxWidth(1000);
+        showScrollable(panel);
+    }
+
+    private VBox homeCard(String title, String description, String path, Runnable action) {
+        var symbol = new StackPane(icon(path));
+        symbol.getStyleClass().add("home-symbol");
+        symbol.setMaxSize(44,44);
+        symbol.setMinSize(44,44);
+        var open = new Button("Abrir  →");
+        open.getStyleClass().add("secondary-button");
+        open.setOnAction(event -> action.run());
+        var box = new VBox(12, symbol, label(title, "section-title"), label(description, "page-lead"), open);
+        box.getStyleClass().addAll("profile-form", "home-card");
+        box.setPrefWidth(255);
+        return box;
     }
 
     private void showUnavailable(String name) {
@@ -314,6 +336,7 @@ public final class DashboardView {
     }
 
     private void applyTheme(boolean dark) {
+        if (brandMark != null) brandMark.setImage(RegorLogo.transparentMark(56, dark).getImage());
         if (dark && !layout.getStyleClass().contains("dark-dashboard")) {
             layout.getStyleClass().add("dark-dashboard");
         } else if (!dark) {

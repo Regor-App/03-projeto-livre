@@ -18,13 +18,16 @@ import javafx.stage.FileChooser;
 
 final class PhotosView extends VBox {
     private final SupabaseDiscovery discovery;
-    private final VBox slots=new VBox(10);
+    private final javafx.scene.layout.TilePane slots=new javafx.scene.layout.TilePane(14,14);
     private final InlineStatus status=new InlineStatus();
 
     PhotosView(SupabaseDiscovery discovery) {
         super(16);
         this.discovery=discovery;
-        setMaxWidth(660);
+        slots.setPrefColumns(3);
+        slots.setPrefTileWidth(230);
+        slots.setTileAlignment(Pos.TOP_CENTER);
+        setMaxWidth(940);
         var title=new Label("Minhas fotos");
         title.getStyleClass().add("page-title");
         var lead=new Label("Adicione até cinco fotos. A primeira posição é a principal. Só compartilhe imagens que você tem autorização para publicar, sem informações pessoais ou localização.");
@@ -56,13 +59,13 @@ final class PhotosView extends VBox {
         }));
     }
 
-    private HBox row(int slot,SupabaseDiscovery.Photo photo) {
+    private VBox row(int slot,SupabaseDiscovery.Photo photo) {
         var preview=new ImageView();
-        preview.setFitWidth(84);
-        preview.setFitHeight(84);
+        preview.setFitWidth(180);
+        preview.setFitHeight(150);
         preview.setPreserveRatio(true);
         if(photo!=null) try {
-            preview.setImage(new Image(new ByteArrayInputStream(PhotoCodec.validated(photo.jpeg())),84,84,true,true));
+            preview.setImage(new Image(new ByteArrayInputStream(PhotoCodec.validated(photo.jpeg())),180,150,true,true));
         } catch(Exception ignored) {}
         var title=new Label(slot==1?"Foto principal":"Foto "+slot);
         title.getStyleClass().add("discover-name");
@@ -76,9 +79,19 @@ final class PhotosView extends VBox {
         var actions=new HBox(8,change,remove);
         var details=new VBox(6,title,actions);
         HBox.setHgrow(details,Priority.ALWAYS);
-        var row=new HBox(12,preview,details);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("discover-card");
+        var frame=new javafx.scene.layout.StackPane(preview);
+        frame.getStyleClass().add("gallery-frame");
+        frame.setMinHeight(150);
+        frame.setPrefHeight(150);
+        if(photo==null){
+            var placeholder=new Label("Sem foto");
+            placeholder.getStyleClass().add("page-lead");
+            frame.getChildren().add(placeholder);
+        }
+        var row=new VBox(12,frame,details);
+        row.setPrefWidth(230);
+        row.setAlignment(Pos.TOP_LEFT);
+        row.getStyleClass().addAll("discover-card","gallery-card");
         return row;
     }
 

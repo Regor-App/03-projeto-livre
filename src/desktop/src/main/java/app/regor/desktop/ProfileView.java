@@ -29,6 +29,7 @@ final class ProfileView extends VBox {
     ProfileView(SupabaseProfiles profiles, SupabaseOnboarding onboarding) {
         super(16);
         this.profiles = profiles;
+        setMaxWidth(920);
         var title = new Label("Meu perfil");
         title.getStyleClass().add("page-title");
         var label = new Label("Nome de exibição");
@@ -69,7 +70,7 @@ final class ProfileView extends VBox {
         var actions = new javafx.scene.layout.FlowPane(10, 8, save, reset, retry);
         var form = new VBox(12, nameHeader, name, bioHeader, bio, hint, new javafx.scene.control.Separator(), privacyTitle, visibility, actions, status);
         form.getStyleClass().add("profile-form");
-        form.setMaxWidth(620);
+        form.setMaxWidth(900);
 
         save.getStyleClass().add("profile-save");
         save.setOnAction(event -> saveProfile());
@@ -98,7 +99,19 @@ final class ProfileView extends VBox {
         age.getStyleClass().add("page-lead");
         age.setVisible(false);
         age.managedProperty().bind(age.visibleProperty());
-        getChildren().addAll(title, subtitle, age, form);
+        var profileIcon = new javafx.scene.layout.StackPane(RegorLogo.transparentMark(60, true));
+        profileIcon.getStyleClass().add("profile-symbol");
+        profileIcon.setMinSize(86,86);
+        profileIcon.setMaxSize(86,86);
+        var display = new Label();
+        display.getStyleClass().add("section-title");
+        display.textProperty().bind(javafx.beans.binding.Bindings.when(name.textProperty().isEmpty())
+            .then("Seu perfil").otherwise(name.textProperty()));
+        display.setWrapText(true);
+        var header = new HBox(16, profileIcon, new VBox(6, display, age));
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("profile-form");
+        getChildren().addAll(title, subtitle, header, form);
         onboarding.ownAge().whenComplete((years,error)->Platform.runLater(()->{
             if(error==null && years.isPresent()){
                 age.setText("Sua idade: "+years.getAsInt()+" anos (informação privada)");
