@@ -40,7 +40,6 @@ final class AuthView extends BorderPane {
     private final Label lead = label("", "auth-lead");
     private final Label status = label("", "auth-status");
     private final Label passwordHint = label("Use pelo menos 8 caracteres.", "auth-hint");
-    private final TextField name = new TextField();
     private final TextField email = new TextField();
     private final PasswordField password = new PasswordField();
     private final TextField visiblePassword = new TextField();
@@ -53,7 +52,6 @@ final class AuthView extends BorderPane {
     private final ToggleButton registerTab = new ToggleButton("Criar conta");
     private final Button submit = new Button();
     private final Button google = new Button("Entrar com Google");
-    private final VBox nameField = field("Nome de exibição", name, "M3 15 Q3 9 9 9 Q15 9 15 15 Z M12 4 A3 3 0 1 1 6 4 A3 3 0 1 1 12 4");
     private final VBox fields = new VBox(12);
     private final Preferences preferences = Preferences.userNodeForPackage(AuthView.class);
 
@@ -86,10 +84,8 @@ final class AuthView extends BorderPane {
         loginTab.setOnAction(event -> selectMode(false));
         registerTab.setOnAction(event -> selectMode(true));
 
-        name.setPromptText("Como podemos chamar você?");
         email.setPromptText("nome@exemplo.com");
-        fields.getChildren().addAll(nameField,
-            field("E-mail", email, "M1 3 H17 V15 H1 Z M1 4 L9 10 L17 4"),
+        fields.getChildren().addAll(field("E-mail", email, "M1 3 H17 V15 H1 Z M1 4 L9 10 L17 4"),
             passwordField(), passwordHint);
         String savedEmail = preferences.get("remembered-email", "");
         email.setText(savedEmail);
@@ -158,7 +154,6 @@ final class AuthView extends BorderPane {
         status.setMaxWidth(Double.MAX_VALUE);
         status.managedProperty().bind(status.visibleProperty());
         status.visibleProperty().bind(status.textProperty().isNotEmpty());
-        nameField.managedProperty().bind(nameField.visibleProperty());
         passwordHint.managedProperty().bind(passwordHint.visibleProperty());
 
         var canvas = new StackPane(signIn);
@@ -220,7 +215,6 @@ final class AuthView extends BorderPane {
         (registration ? registerTab : loginTab).setSelected(true);
         title.setText(registration ? "Crie sua conta" : "Bem-vindo de volta");
         lead.setText(registration ? "Preencha seus dados para começar." : "Acesse sua conta para continuar no Regor.");
-        nameField.setVisible(registration);
         passwordHint.setVisible(registration);
         loginOptions.setVisible(!registration);
         submit.setText(registration ? "Criar minha conta" : "Entrar");
@@ -237,7 +231,6 @@ final class AuthView extends BorderPane {
         if (busy || disposed) return;
         String address = email.getText().strip();
         String secret = password.getText();
-        String displayName = name.getText().strip();
         if (!AuthValidation.isEmail(address)) {
             status.setText("Informe um e-mail válido.");
             email.requestFocus();
@@ -246,11 +239,6 @@ final class AuthView extends BorderPane {
         if (secret.isEmpty()) {
             status.setText("Informe sua senha.");
             (reveal.isSelected() ? visiblePassword : password).requestFocus();
-            return;
-        }
-        if (registering && (!AuthValidation.isDisplayName(displayName))) {
-            status.setText("Informe um nome de exibição de 1 a 60 caracteres.");
-            name.requestFocus();
             return;
         }
         if (registering && !AuthValidation.isNewPassword(secret)) {
@@ -262,7 +250,7 @@ final class AuthView extends BorderPane {
         reveal.setSelected(false);
         password.clear();
         if (registering) {
-            submitRegistration(displayName, address, secret);
+            submitRegistration("Novo usuário", address, secret);
         } else {
             status.setText("Entrando…");
             SupabaseAuth.signInWithPassword(address, secret)

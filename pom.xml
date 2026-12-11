@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>app.regor</groupId>
     <artifactId>regor</artifactId>
-    <version>1.12.0</version>
+    <version>1.13.0</version>
     <packaging>pom</packaging>
     <modules>
         <module>src/backend</module>

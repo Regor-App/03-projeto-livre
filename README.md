@@ -150,6 +150,10 @@ Aplique a migração da bio ao Supabase antes de distribuir um JAR que usa esse 
 
 Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente `--workdir database/scripts` ao rodá-los na raiz.
 
+## Criação inicial do perfil
+
+Depois da autenticação por e-mail ou Google, contas sem perfil passam pelo assistente de oito etapas: nome, aniversário, gênero opcional, objetivo de amizade/estudo/comunidades, hábitos, interesses, fotos opcionais e revisão. A data de nascimento e demais preferências ficam em uma tabela privada; apenas a idade calculada é exibida ao titular. Não há coleta de localização ou filtro por distância. O perfil começa oculto, inclusive as fotos; a visibilidade é uma escolha separada. A conclusão grava perfil, preferências e fotos em uma transação. Contas com perfil existente seguem diretamente ao painel, sem alteração de seus dados. Aplicar a migração antes de distribuir e validar cadastro por e-mail e Google manualmente.
+
 ## Descobrir por cartões
 
 O painel apresenta um novo perfil por vez. Like (ou arrastar para a direita) envia uma solicitação de amizade; ignorar (ou arrastar para a esquerda) avança sem notificar a outra pessoa. Os ignorados podem ser revisitados. Use as setas para navegar pelas fotos e as opções do cartão para bloquear ou denunciar. Em Minhas fotos, adicione, substitua ou remova até cinco imagens; a primeira posição tem prioridade. O cliente reduz e recodifica as imagens JPEG sem preservar metadados. O acesso às fotos depende da visibilidade dos dois perfis e dos bloqueios. Não há armazenamento público de imagens nem correspondência romântica; a função é voltada à descoberta de amizades. Aplique a migração de descoberta antes da distribuição. A revisão de conteúdo e a validação visual em cada sistema continuam pendentes.

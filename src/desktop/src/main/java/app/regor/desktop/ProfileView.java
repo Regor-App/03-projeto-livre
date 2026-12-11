@@ -26,7 +26,7 @@ final class ProfileView extends VBox {
     private boolean saving;
     private final InlineStatus status = new InlineStatus();
 
-    ProfileView(SupabaseProfiles profiles) {
+    ProfileView(SupabaseProfiles profiles, SupabaseOnboarding onboarding) {
         super(16);
         this.profiles = profiles;
         var title = new Label("Meu perfil");
@@ -94,7 +94,17 @@ final class ProfileView extends VBox {
         var subtitle = new Label("Edite suas informações e escolha o que deseja compartilhar.");
         subtitle.getStyleClass().add("page-lead");
         subtitle.setWrapText(true);
-        getChildren().addAll(title, subtitle, form);
+        var age=new Label();
+        age.getStyleClass().add("page-lead");
+        age.setVisible(false);
+        age.managedProperty().bind(age.visibleProperty());
+        getChildren().addAll(title, subtitle, age, form);
+        onboarding.ownAge().whenComplete((years,error)->Platform.runLater(()->{
+            if(error==null && years.isPresent()){
+                age.setText("Sua idade: "+years.getAsInt()+" anos (informação privada)");
+                age.setVisible(true);
+            }
+        }));
         loadProfile();
     }
 

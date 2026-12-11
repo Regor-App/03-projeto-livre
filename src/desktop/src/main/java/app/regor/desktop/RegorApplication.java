@@ -132,11 +132,58 @@ public final class RegorApplication extends Application {
     private void showDashboard(Stage stage, SupabaseAuth.Session session, boolean keep, String notice) {
         activeSession = session;
         persist = keep;
-        new DashboardView().show(stage, session, () -> logout(stage));
         if (renewal != null) renewal.stop();
         renewal = new Timeline(new KeyFrame(Duration.seconds(30), event -> renew(stage)));
         renewal.setCycleCount(Animation.INDEFINITE);
         renewal.play();
+        checkProfile(stage,session,notice);
+    }
+
+    private void checkProfile(Stage stage, SupabaseAuth.Session session, String notice) {
+        showLoading(stage,"Carregando seu perfil…");
+        long attempt=generation;
+        try {
+            var client=SupabaseAuth.fromEnvironment();
+            new SupabaseProfiles(client,session).load().whenComplete((profile,error)->Platform.runLater(()->{
+                if(stopped||attempt!=generation||activeSession!=session)return;
+                if(error!=null){showProfileRetry(stage,session,notice);return;}
+                if(profile.isPresent()){openDashboard(stage,session,notice);return;}
+                var wizard=new OnboardingView(new SupabaseOnboarding(client,session),
+                    ()->openDashboard(stage,session,notice),()->logout(stage));
+                var wrapper=new javafx.scene.layout.StackPane(wizard);
+                wrapper.setPadding(new javafx.geometry.Insets(24));
+                wrapper.getStyleClass().add("dashboard");
+                var scroll=new javafx.scene.control.ScrollPane(wrapper);
+                scroll.setFitToWidth(true);
+                scroll.setFitToHeight(true);
+                scroll.getStyleClass().add("dashboard-scroll");
+                var scene=new Scene(scroll,850,720);
+                scene.getStylesheets().add(getClass().getResource("dashboard.css").toExternalForm());
+                stage.setScene(scene);
+                stage.setMinWidth(420);
+                stage.setMinHeight(480);
+                stage.show();
+                OpeningAnimation.center(stage);
+            }));
+        } catch(RuntimeException error){showProfileRetry(stage,session,notice);}
+    }
+
+    private void showProfileRetry(Stage stage, SupabaseAuth.Session session, String notice) {
+        var retry=new javafx.scene.control.Button("Tentar novamente");
+        var exit=new javafx.scene.control.Button("Sair da conta");
+        var message=new Label("Não foi possível verificar seu perfil. Confira a conexão.");
+        message.setWrapText(true);
+        retry.setOnAction(event->checkProfile(stage,session,notice));
+        exit.setOnAction(event->logout(stage));
+        var box=new VBox(16,message,retry,exit);
+        box.setAlignment(Pos.CENTER);
+        box.getStyleClass().add("auth-root");
+        stage.setScene(authScene(box));
+    }
+
+    private void openDashboard(Stage stage,SupabaseAuth.Session session,String notice) {
+        if(stopped||activeSession!=session)return;
+        new DashboardView().show(stage,session,()->logout(stage));
         if (!notice.isBlank()) {
             var dialog = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             dialog.initOwner(stage);

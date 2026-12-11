@@ -25,6 +25,7 @@ public final class DashboardView {
     private final ToggleGroup navigation = new ToggleGroup();
     private final Label pageName = label("Início", "header-page");
     private SupabaseProfiles profiles;
+    private SupabaseOnboarding onboarding;
     private SupabaseFriends friends;
     private SupabaseDiscovery discovery;
     private SupabaseNotifications notifications;
@@ -44,6 +45,7 @@ public final class DashboardView {
         this.onLogout = onLogout;
         var auth = SupabaseAuth.fromEnvironment();
         profiles = new SupabaseProfiles(auth, session);
+        onboarding = new SupabaseOnboarding(auth, session);
         friends = new SupabaseFriends(auth, session);
         discovery = new SupabaseDiscovery(auth, session);
         notifications = new SupabaseNotifications(auth, session);
@@ -361,7 +363,7 @@ public final class DashboardView {
     }
 
     private void showProfile() {
-        currentProfile = new ProfileView(profiles);
+        currentProfile = new ProfileView(profiles, onboarding);
         showScrollable(currentProfile);
     }
 

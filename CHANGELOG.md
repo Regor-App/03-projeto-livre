@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.0 — criação inicial do perfil
+
+- Assistente de oito etapas após autenticação de contas sem perfil, com progresso, voltar, validação e revisão. Nome, aniversário, gênero opcional, objetivos de amizade/estudo/comunidades, hábitos, interesses e até cinco fotos opcionais.
+- Perfil inicialmente oculto; aniversário e preferências privados, idade calculada exibida apenas ao próprio titular. Não coleta localização nem filtra pessoas por distância. Fotos passam por recodificação e não são divulgadas automaticamente.
+- Conclusão atômica no banco, preservando perfis existentes. Recuperação de erro na verificação inicial e testes de idade. Migração necessária; validação manual da interface pendente.
+
 ## 1.12.0 — descoberta por cartões
 
 - Um perfil por vez, carrossel de até cinco fotos, botões Like e Ignorar e gestos de arrastar horizontalmente. Like usa o fluxo de solicitação de amizade; ignorados são privados e podem ser revisitados.
