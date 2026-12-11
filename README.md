@@ -168,7 +168,7 @@ Em **Descobrir**, busque perfis visíveis e envie uma solicitação. Ambos os pe
 
 ## Espaço pessoal de estudo e publicações
 
-As telas Comunidades e Publicações oferecem temas de estudo e rascunhos pessoais com edição e exclusão, limitados a 30 por sessão e 1.000 caracteres por texto. O conteúdo fica somente em memória, não é sincronizado, não é enviado a outras contas e é descartado ao sair. Não existe feed público ou participação em grupos nesta versão. A expansão depende de moderação, autorização e testes de isolamento no servidor.
+A tela Publicações oferece rascunhos pessoais com edição e exclusão, limitados a 30 por sessão e 1.000 caracteres por texto. O conteúdo fica somente em memória e é descartado ao sair. Em Comunidades, consulte o catálogo compartilhado, entre ou saia de grupos, filtre suas inscrições e leia avisos aprovados. Qualquer conta pode solicitar a criação de comunidades e enviar avisos nos grupos em que participa; a revisão precede a exibição coletiva. A participação persiste no Supabase e é visível apenas ao titular. Consulte [o guia de comunidades](docs/communities.md).
 
 ## Próximas etapas
 
@@ -177,7 +177,8 @@ As telas Comunidades e Publicações oferecem temas de estudo e rascunhos pessoa
 - [x] Implementar edição da bio do próprio perfil (até 160 caracteres).
 - [x] Implementar solicitações e gerenciamento de amizades.
 - [x] Implementar espaço pessoal de temas e rascunhos temporários, sem publicação externa.
-- [ ] Implementar comunidades compartilhadas e feed com moderação e permissões no servidor.
+- [x] Implementar comunidades compartilhadas de estudo, inscrições privadas, criação por usuários e avisos sujeitos a revisão.
+- [ ] Implementar feed de publicações de usuários com moderação e permissões no servidor.
 - [x] Implementar bloqueio e registro de denúncias.
 - [x] Implementar central de notificações de amizades.
 - [x] Implementar mensagens textuais no piloto fechado e fila administrativa de denúncias.

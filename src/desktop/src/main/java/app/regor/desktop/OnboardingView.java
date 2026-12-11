@@ -2,8 +2,6 @@ package app.regor.desktop;
 
 import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +18,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
@@ -34,7 +33,6 @@ import javafx.stage.FileChooser;
 
 final class OnboardingView extends VBox {
     private static final int STEPS = 8;
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private final SupabaseOnboarding api;
     private final Runnable completed, logout;
     private final TextField name = new TextField();
@@ -83,10 +81,26 @@ final class OnboardingView extends VBox {
         panel.setMaxWidth(Double.MAX_VALUE);
         name.setPromptText("Nome de exibição");
         birthday.setPromptText("DD/MM/AAAA");
+        birthday.setAccessibleText("Data de nascimento: digite oito números, dia, mês e ano.");
+        birthday.setTextFormatter(new TextFormatter<String>(change -> {
+            if (!change.isContentChange()) return change;
+            var edit = BirthDateInput.edit(change.getControlText(), change.getRangeStart(),
+                change.getRangeEnd(), change.getText(), change.getControlCaretPosition());
+            if (edit == null) return null;
+            change.setRange(0, change.getControlText().length());
+            change.setText(edit.text());
+            change.selectRange(edit.caret(), edit.caret());
+            return change;
+        }));
+        name.textProperty().addListener((obs, old, value) -> { if (step == 0 && !busy) status.clear(); });
+        birthday.textProperty().addListener((obs, old, value) -> { if (step == 1 && !busy) status.clear(); });
+        name.setOnAction(event -> { if (step == 0) advance(); });
+        birthday.setOnAction(event -> { if (step == 1) advance(); });
         singleChoices(gender,genderChoices,new Option("not_specified","Prefiro não informar"),new Option("woman","Mulher"),
             new Option("man","Homem"),new Option("nonbinary","Não binário"),new Option("other","Outro"));
         singleChoices(goal,goalChoices,new Option("friendship","Novas amizades"),new Option("study","Colegas de estudo"),
             new Option("communities","Comunidades e projetos"),new Option("undecided","Ainda não sei"));
+        goal.selectToggle(goal.getToggles().getLast());
         previews.setHgap(12);
         previews.setVgap(12);
         for(int i=0;i<3;i++){
@@ -211,12 +225,13 @@ final class OnboardingView extends VBox {
         panel.getChildren().clear();
         back.setDisable(step==0);
         skip.setVisible(step>=2 && step<=6);
+        skip.setManaged(skip.isVisible());
         skip.setDisable(busy);
         updateNext();
         scroll.setVvalue(0);
         switch(step) {
             case 0 -> screen("Qual é o seu nome?","Use um nome de exibição. Não é necessário informar seu nome completo.",name);
-            case 1 -> screen("Quando é seu aniversário?","A data é privada e será usada apenas para calcular sua idade no seu perfil.",birthday);
+            case 1 -> screen("Quando é seu aniversário?","Digite apenas os números. As barras aparecem automaticamente. A data fica privada e é usada para calcular a idade e verificar a elegibilidade.",birthday);
             case 2 -> screen("Como você se identifica?","Opcional. Esta informação fica privada.",genderChoices);
             case 3 -> screen("O que você está procurando?","Escolha o que deseja encontrar no Regor.",goalChoices);
             case 4 -> screen("Vamos falar sobre seus hábitos, "+name.getText().strip(),"Selecione as atividades que fazem parte da sua rotina.",
@@ -231,7 +246,7 @@ final class OnboardingView extends VBox {
                 screen("Adicione suas fotos recentes","Até cinco imagens opcionais. Use somente fotos que você tem autorização para compartilhar.",previews,photoCount);
             }
             case 7 -> {
-                int years=SupabaseOnboarding.age(LocalDate.parse(birthday.getText().strip(),DATE),LocalDate.now());
+                int years=SupabaseOnboarding.age(BirthDateInput.parse(birthday.getText()),LocalDate.now());
                 var summary=new Label(name.getText().strip()+" · "+years+" anos\n"+option(goal).label()
                     +"\n"+selected(interests).size()+" interesses · "+photos.size()+" fotos");
                 summary.setWrapText(true);
@@ -239,6 +254,10 @@ final class OnboardingView extends VBox {
                 screen("Tudo pronto para começar?","Revise suas informações. O perfil começa oculto em Descobrir. Você pode decidir compartilhar depois, nas configurações do perfil.",summary);
             }
             default -> throw new IllegalStateException();
+        }
+        if(step==0 || step==1){
+            var field=step==0?name:birthday;
+            Platform.runLater(()->{if(field.getScene()!=null && panel.getChildren().contains(field)){field.requestFocus();field.positionCaret(field.getLength());}});
         }
     }
 
@@ -253,11 +272,16 @@ final class OnboardingView extends VBox {
         try {
             if(step==0 && !AuthValidation.isDisplayName(name.getText().strip()))
                 throw new IllegalArgumentException("Use um nome com 1 a 60 caracteres.");
-            if(step==1)SupabaseOnboarding.age(LocalDate.parse(birthday.getText().strip(),DATE),LocalDate.now());
+            if(step==1)SupabaseOnboarding.age(BirthDateInput.parse(birthday.getText()),LocalDate.now());
             if(step<STEPS-1){step++;render();return;}
+            // Validate before disabling controls, including on a retry after a failed save.
+            var birth=BirthDateInput.parse(birthday.getText());
+            SupabaseOnboarding.age(birth,LocalDate.now());
+            if(!AuthValidation.isDisplayName(name.getText().strip()))
+                throw new IllegalArgumentException("Use um nome com 1 a 60 caracteres.");
             setBusy(true);
             status.loading("Criando seu perfil…");
-            api.finish(name.getText().strip(),LocalDate.parse(birthday.getText().strip(),DATE),
+            api.finish(name.getText().strip(),birth,
                 option(gender).code(),option(goal).code(),selected(habits),selected(interests),List.copyOf(photos))
                 .whenComplete((unused,error)->Platform.runLater(()->{
                     setBusy(false);
@@ -265,15 +289,20 @@ final class OnboardingView extends VBox {
                     else status.error(FriendCard.message(error));
                 }));
         } catch(java.time.DateTimeException error) {
-            status.error("Informe uma data válida no formato DD/MM/AAAA.");
+            setBusy(false);
+            status.error("Informe uma data válida com oito números (DDMMAAAA).");
         } catch(IllegalArgumentException error) {
+            setBusy(false);
             status.error(error.getMessage());
+        } catch(RuntimeException error) {
+            setBusy(false);
+            status.error("Não foi possível continuar. Tente novamente.");
         }
     }
 
     private void choosePhoto(int slot) {
         if(busy)return;
-        if(slot>=photos.size() && photos.size()>=5){status.info("Você já selecionou cinco fotos.");return;}
+        if(slot<0 || slot>photos.size() || slot>=5)return;
         var chooser=new FileChooser();
         chooser.setTitle("Selecionar imagem");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Imagens JPEG e PNG","*.jpg","*.jpeg","*.png","*.JPG","*.JPEG","*.PNG"));
@@ -319,6 +348,7 @@ final class OnboardingView extends VBox {
             var add=new Button(i<photos.size()?"↻":"+");
             add.getStyleClass().add("onboarding-photo-action");
             add.setAccessibleText((i<photos.size()?"Substituir":"Adicionar")+" foto "+(i+1));
+            add.setDisable(i>photos.size());
             add.setOnAction(event->choosePhoto(index));
             StackPane.setAlignment(add,Pos.TOP_RIGHT);
             StackPane.setMargin(add,new Insets(6));

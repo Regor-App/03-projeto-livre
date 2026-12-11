@@ -19,4 +19,4 @@
 
 ## Fora do escopo da versão
 
-Feed compartilhado, comunidades reais, painel gráfico de moderação e expansão do piloto de mensagens. Não considerar os JARs validados apenas porque foram gerados. Não há alteração ou migração de banco nesta atualização.
+Feed de publicações de usuários, painel gráfico de moderação e expansão do piloto de mensagens. Comunidades de estudo compartilhadas foram adicionadas na versão 1.19.0; consulte [communities.md](communities.md). Não considerar os JARs validados apenas porque foram gerados. Não há alteração ou migração de banco nesta atualização.
