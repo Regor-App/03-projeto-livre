@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.0 — redesign da interface
+
+- Sistema visual unificado com superfícies escuras, detalhes em vinho, controles arredondados, foco de teclado e tema claro preservado; tema escuro por padrão em instalações sem preferência.
+- Nova composição do início, marca sem fundo, navegação, cabeçalho, login, abertura e onboarding. Amigos organizados por abas e contagens reais; notificações não lidas destacadas.
+- Cabeçalho de perfil e galeria de fotos próprias. Configurações, ajuda e diálogos usam os estilos compartilhados.
+- Sem alterações em autenticação, permissões ou esquema de dados. Recursos não implementados nos conceitos visuais não são simulados. Validação visual manual pendente.
+
 ## 1.13.2 — redesign do onboarding
 
 - Tema escuro próprio, progresso e voltar no topo, conteúdo rolável e navegação fixa no rodapé. Opções em chips selecionáveis, interesses agrupados e contadores.
