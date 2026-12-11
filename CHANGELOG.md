@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 — amizades
+
+- Solicitações em Descobrir e página Amigos com recebidas, enviadas e aceitas; aceitar, recusar, cancelar e remover.
+- Visibilidade opt-in para ambos os perfis ao enviar; pares únicos, limite de 30 solicitações pendentes enviadas e recusa persistente contra novos envios para o mesmo par.
+- RPCs autenticadas com verificação do participante; tabela com RLS e sem acesso direto para clientes. Nenhum e-mail é retornado.
+- Testes unitários para estados, ações disponíveis e respostas inválidas. Aplicar a migração de amizades e validar com contas de teste antes da distribuição.
+- Bloqueio e denúncia ainda serão implementados; esta versão não inclui mensagens.
+
 ## 1.8.1 — correção da transição após confirmação
 
 - Diálogo OTP entrega uma sessão explícita somente após fechar, evitando a corrida entre a janela modal e a troca de cena.

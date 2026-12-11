@@ -2,7 +2,7 @@
 
 Regor é um projeto acadêmico de uma aplicação social desktop voltada à criação de conexões, amizades e comunidades. A proposta é reunir diferentes formas de interação em um ambiente único, com foco em privacidade, segurança e simplicidade de uso.
 
-O núcleo acadêmico inclui cadastro por e-mail, login por e-mail ou Google, recuperação de senha, edição de perfil, configurações de aparência e privacidade, busca de perfis com visibilidade habilitada e distribuição por launcher.
+O núcleo acadêmico inclui cadastro por e-mail, login por e-mail ou Google, recuperação de senha, edição de perfil, configurações de aparência e privacidade, busca de perfis com visibilidade habilitada, amizades com confirmação mútua e distribuição por launcher.
 
 ## Instalação
 
@@ -146,12 +146,17 @@ Aplique a migração da bio ao Supabase antes de distribuir um JAR que usa esse 
 
 Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente `--workdir database/scripts` ao rodá-los na raiz.
 
+## Amizades
+
+Em **Descobrir**, busque perfis visíveis e envie uma solicitação. Ambos os perfis precisam permitir descoberta para criar a solicitação. Na aba **Amigos**, consulte as recebidas, enviadas e aceitas, aceite ou recuse solicitações, cancele envios ou remova amizades. Uma recusa impede novos envios para o mesmo par nesta versão. A lista mostra somente os relacionamentos da conta autenticada; e-mails não são retornados. A migração de amizades deve ser aplicada antes de disponibilizar a versão 1.9.0. Bloqueio, denúncia e notificações permanecem pendentes; valide com contas de teste antes de disponibilizar interações amplamente.
+
 ## Próximas etapas
 
 - [x] Validar a conexão ao PostgreSQL hospedado e criar a primeira migração.
 - [x] Implementar entrada com e-mail e Google e edição do nome no próprio perfil.
 - [x] Implementar edição da bio do próprio perfil (até 160 caracteres).
-- [ ] Implementar amizades, comunidades e publicações.
+- [x] Implementar solicitações e gerenciamento de amizades.
+- [ ] Implementar comunidades e publicações.
 - [ ] Implementar mensagens, notificações e ferramentas de bloqueio e denúncia.
 - [x] Preparar empacotamento multiplataforma e launcher de atualizações.
 - [ ] Validar os JARs nos sistemas de destino antes da entrega.

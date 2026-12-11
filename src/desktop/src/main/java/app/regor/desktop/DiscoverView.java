@@ -1,6 +1,5 @@
 package app.regor.desktop;
 
-import java.util.concurrent.CompletionException;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
@@ -13,7 +12,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 final class DiscoverView extends VBox {
-    private final SupabaseProfiles profiles;
+    private final SupabaseFriends friends;
+    private long generation;
     private final TextField search = new TextField();
     private final Button find = new Button("Buscar");
     private final InlineStatus status = new InlineStatus();
@@ -21,9 +21,9 @@ final class DiscoverView extends VBox {
     private final VBox results = new VBox(10);
     private final ScrollPane scroll = new ScrollPane(results);
 
-    DiscoverView(SupabaseProfiles profiles) {
+    DiscoverView(SupabaseFriends friends) {
         super(16);
-        this.profiles = profiles;
+        this.friends = friends;
         setMaxWidth(660);
         VBox.setVgrow(this, Priority.ALWAYS);
 
@@ -49,7 +49,7 @@ final class DiscoverView extends VBox {
         scroll.managedProperty().bind(scroll.visibleProperty());
         scroll.visibleProperty().bind(Bindings.isNotEmpty(results.getChildren()));
         VBox.setVgrow(scroll, Priority.ALWAYS);
-        var subtitle = new Label("Pesquise perfis que optaram por aparecer nesta área.");
+        var subtitle = new Label("Pesquise perfis visíveis. Para enviar solicitações, habilite também a visibilidade do seu perfil.");
         subtitle.getStyleClass().add("page-lead");
         subtitle.setWrapText(true);
         getChildren().addAll(title, subtitle, searchBar, status, scroll);
@@ -57,9 +57,7 @@ final class DiscoverView extends VBox {
     }
 
     private void findProfiles() {
-        if (find.isDisabled()) {
-            return;
-        }
+        long load = ++generation;
         String query = search.getText().strip();
         results.getChildren().clear();
         if (query.codePointCount(0, query.length()) > SupabaseProfiles.MAX_NAME_LENGTH) {
@@ -71,15 +69,14 @@ final class DiscoverView extends VBox {
         search.setDisable(true);
         find.setText("Buscando…");
         status.loading("Carregando resultados…");
-        profiles.discover(query).whenComplete((found, error) -> Platform.runLater(() -> {
+        friends.search(query).whenComplete((found, error) -> Platform.runLater(() -> {
+            if (load != generation) return;
             find.setDisable(false);
             clear.setDisable(false);
             search.setDisable(false);
             find.setText("Buscar");
             if (error != null) {
-                Throwable cause = error instanceof CompletionException ? error.getCause() : error;
-                status.error(cause instanceof IllegalStateException
-                    ? cause.getMessage() : "Confira sua conexão e tente buscar novamente.");
+                status.error(FriendCard.message(error));
                 return;
             }
             if (found.isEmpty()) {
@@ -90,24 +87,10 @@ final class DiscoverView extends VBox {
             }
             status.info(found.size() == 1 ? "1 perfil encontrado" : found.size() + " perfis encontrados");
             for (var profile : found) {
-                results.getChildren().add(profileCard(profile));
+                results.getChildren().add(FriendCard.create(friends, profile, this::findProfiles));
             }
             scroll.setVvalue(0);
         }));
     }
 
-    private static VBox profileCard(SupabaseProfiles.DiscoveredProfile profile) {
-        var name = new Label(profile.displayName());
-        name.setWrapText(true);
-        name.getStyleClass().add("discover-name");
-        var card = new VBox(4, name);
-        card.getStyleClass().add("discover-card");
-        if (!profile.bio().isBlank()) {
-            var bio = new Label(profile.bio());
-            bio.setWrapText(true);
-            bio.getStyleClass().add("discover-bio");
-            card.getChildren().add(bio);
-        }
-        return card;
-    }
 }
