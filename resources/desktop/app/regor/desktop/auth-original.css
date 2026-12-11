@@ -1,0 +1,155 @@
+/* Visual identity from Regor-App/01-sistema-login (JavaFX).
+ * Scoped to AuthView: startup, onboarding and dashboard retain their own styles. */
+.auth-root.auth-page {
+    -ivory: #FBF6F4;
+    -wine: #3A1218;
+    -red: #C4413A;
+    -brown: #3A1218;
+    -blush: #FBE6E2;
+    -line: #F0C6BC;
+    -fx-base: #FBF6F4;
+    -fx-control-inner-background: white;
+    -fx-focus-color: #C4413A;
+    -fx-faint-focus-color: transparent;
+    -fx-font-family: "Noto Sans";
+    -fx-font-size: 14px;
+    -fx-padding: 28;
+    -fx-background-color: #E9A296;
+    -fx-background-image: url("auth-art/fundo.png");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+}
+.auth-page:compact { -fx-padding: 12; }
+.auth-page .auth-original-shadow {
+    -fx-background-color: #FBF6F4;
+    -fx-background-radius: 28;
+    -fx-effect: dropshadow(gaussian, rgba(90,20,24,0.35), 40, 0.1, 0, 16);
+}
+.auth-page .auth-original-card { -fx-background-color: #FBF6F4; }
+.auth-page .auth-original-column { -fx-padding: 30 36 24 36; }
+.auth-page:compact .auth-original-column { -fx-padding: 24 22 22 22; }
+.auth-page .auth-original-logo {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3A1218;
+}
+.auth-page .auth-brand {
+    -fx-background-color: #FBE6E2;
+    -fx-background-image: url("auth-art/ilustracao-login.png");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+.auth-page:registration .auth-brand {
+    -fx-background-image: url("auth-art/ilustracao-cadastro.png");
+}
+.auth-page .auth-scroll, .auth-page .auth-scroll > .viewport {
+    -fx-background-color: #FBF6F4;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+.auth-page .auth-form { -fx-padding: 0; }
+.auth-page .auth-title {
+    -fx-font-family: "Noto Sans";
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3A1218;
+}
+.auth-page .auth-lead, .auth-page .auth-hint {
+    -fx-text-fill: #6B5D60;
+    -fx-font-size: 13px;
+}
+.auth-page .auth-field-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5E666B;
+}
+.auth-page .text-field {
+    -fx-pref-height: 44;
+    -fx-min-height: 44;
+    -fx-font-size: 14px;
+    -fx-text-fill: #3A1218;
+    -fx-prompt-text-fill: #9A9095;
+    -fx-background-color: #F0C6BC, white;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 12, 10.5;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0 16;
+    -fx-highlight-fill: #F8D3C9;
+    -fx-highlight-text-fill: #3A1218;
+}
+.auth-page .auth-password .text-field { -fx-padding: 0 48 0 16; }
+.auth-page .text-field:hover { -fx-background-color: #E7AFA3, white; }
+.auth-page .text-field:focused {
+    -fx-background-color: rgba(196,65,58,0.14), #C4413A, white;
+    -fx-background-insets: -4, 0, 1.5;
+    -fx-background-radius: 15, 12, 10.5;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+.auth-page .auth-field-icon { -fx-stroke: #5E666B; -fx-stroke-width: 1.8; }
+.auth-page .auth-reveal {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-padding: 8 12;
+}
+.auth-page .auth-reveal:hover, .auth-page .auth-reveal:selected {
+    -fx-background-color: rgba(196,65,58,0.08);
+}
+.auth-page .auth-form .hyperlink {
+    -fx-text-fill: #C4413A;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-underline: false;
+}
+.auth-page .auth-form .hyperlink:hover { -fx-underline: true; }
+.auth-page .auth-form .check-box { -fx-text-fill: #6B5D60; -fx-font-size: 12.5px; }
+.auth-page .auth-form .check-box .box {
+    -fx-background-color: white;
+    -fx-border-color: #E7AFA3;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.auth-page .auth-form .check-box:selected .box {
+    -fx-background-color: #C4413A;
+    -fx-border-color: #C4413A;
+}
+.auth-page .auth-primary, .auth-page .auth-google {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-min-height: 44;
+    -fx-pref-height: 46;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 10 16;
+    -fx-cursor: hand;
+}
+.auth-page .auth-primary {
+    -fx-background-color: #C4413A;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(196,65,58,0.35), 16, 0, 0, 6);
+}
+.auth-page .auth-primary:hover { -fx-background-color: #A8332D; }
+.auth-page .auth-google {
+    -fx-background-color: white;
+    -fx-border-color: #F0C6BC;
+    -fx-border-width: 1.5;
+    -fx-text-fill: #3A1218;
+    -fx-font-size: 14px;
+}
+.auth-page .auth-google:hover { -fx-background-color: #FFFDFC; -fx-border-color: #E7AFA3; }
+.auth-page .auth-primary:focused, .auth-page .auth-google:focused {
+    -fx-border-color: #3A1218;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+}
+.auth-page .auth-divider .separator .line { -fx-border-color: #F0C6BC transparent transparent transparent; }
+.auth-page .auth-status {
+    -fx-background-color: #FBE6E2;
+    -fx-background-radius: 12;
+    -fx-text-fill: #A8332D;
+    -fx-font-size: 13px;
+    -fx-padding: 9 12;
+}
+.auth-page .auth-check { -fx-text-fill: #6B5D60; -fx-font-size: 12px; }
