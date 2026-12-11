@@ -84,7 +84,7 @@ public final class DashboardView {
             nav("Descobrir", "M8 2 A6 6 0 1 0 8 14 A6 6 0 1 0 8 2 M12 12 L18 18",
                 () -> showContent(new DiscoverView(friends, discovery))),
             friendsPage, notificationsPage,
-            nav("Mensagens", "M2 3 H18 V14 H9 L4 18 V14 H2 Z", () -> showUnavailable("Mensagens")),
+            nav("Mensagens", "M2 3 H18 V14 H9 L4 18 V14 H2 Z", () -> showContent(new MessagesView(new SupabaseMessages(auth, session), friends))),
             nav("Comunidades", "M2 3 H8 V9 H2 Z M12 3 H18 V9 H12 Z M2 13 H8 V19 H2 Z M12 13 H18 V19 H12 Z",
                 () -> showUnavailable("Comunidades")),
             label("CONTA", "sidebar-section"), profile,
