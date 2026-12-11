@@ -39,3 +39,12 @@
 .onboarding .status-error .label { -fx-text-fill: #ffc3cf; }
 .onboarding .progress-indicator { -fx-progress-color: #e6a4b1; }
 .onboarding .button:focused, .onboarding .toggle-button:focused { -fx-border-color: #e6a4b1; -fx-border-width: 2; -fx-border-radius: 999; }
+
+.onboarding-root, .onboarding { -fx-background-color: #171316; }
+.onboarding-group { -fx-background-color: #241c21; -fx-background-radius: 16; -fx-border-color: #44323b; -fx-border-radius: 16; -fx-padding: 17; }
+.onboarding-chip { -fx-background-color: #30252b; -fx-border-color: #59404c; }
+.onboarding-chip:selected { -fx-background-color: #6b2b3d; -fx-border-color: #b66a80; }
+.onboarding-next { -fx-background-color: #b63750; -fx-text-fill: white; }
+.onboarding-next:hover { -fx-background-color: #ce4d65; }
+.onboarding-photo { -fx-background-color: #20191e; -fx-border-color: #59404c; }
+.onboarding-progress > .bar { -fx-background-color: #d05a70; }

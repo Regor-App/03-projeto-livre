@@ -127,7 +127,7 @@ final class AuthView extends BorderPane {
         HBox.setHgrow(divider.getChildren().getFirst(), Priority.ALWAYS);
         HBox.setHgrow(divider.getChildren().getLast(), Priority.ALWAYS);
 
-        var compactIdentity = new HBox(10, RegorLogo.dark(44), label("Regor", "auth-compact-brand"));
+        var compactIdentity = new HBox(10, RegorLogo.transparentMark(44, true), label("Regor", "auth-compact-brand"));
         compactIdentity.setAlignment(Pos.CENTER_LEFT);
         compactIdentity.getStyleClass().add("auth-compact");
         compactIdentity.visibleProperty().bind(widthProperty().lessThan(780));
@@ -167,13 +167,13 @@ final class AuthView extends BorderPane {
         var brand = brandPanel();
         brand.visibleProperty().bind(compactIdentity.visibleProperty().not());
         brand.managedProperty().bind(brand.visibleProperty());
-        setLeft(brand);
+        setRight(brand);
         selectMode(false);
         Platform.runLater(email::requestFocus);
     }
 
     private StackPane brandPanel() {
-        var identity = new VBox(12, RegorLogo.light(150), label("Regor", "auth-brand-name"));
+        var identity = new VBox(12, RegorLogo.transparentMark(156, true), label("Regor", "auth-brand-name"));
         identity.setAlignment(Pos.CENTER);
         identity.getStyleClass().add("auth-identity");
 

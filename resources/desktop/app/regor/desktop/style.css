@@ -183,3 +183,33 @@
 .auth-google { -fx-border-color: -line; }
 .auth-primary:disabled, .auth-google:disabled { -fx-opacity: 0.65; }
 .auth-root .auth-status { -fx-padding: 12; -fx-text-fill: -wine; }
+
+/* Regor — authentication */
+.auth-root {
+ -ivory: #171316; -wine: #efb2c1; -red: #b63750; -brown: #f8edf2; -blush: #30232b; -line: #5b414f;
+ -fx-background-color: -ivory; -fx-base: #30252b; -fx-control-inner-background: #21191f;
+ -fx-font-family: "System"; -fx-focus-color: #e7a2b1; -fx-faint-focus-color: transparent;
+}
+.auth-brand { -fx-background-color: radial-gradient(center 35% 35%, radius 85%, #532437, #2a1b24 64%, #1c161a); }
+.auth-root .auth-brand-name { -fx-font-family: "System"; -fx-font-size: 56px; -fx-text-fill: #fff3f7; }
+.auth-root .auth-compact-brand { -fx-font-family: "System"; -fx-text-fill: #f8edf2; }
+.auth-root .auth-title { -fx-font-size: 33px; -fx-text-fill: #f8edf2; }
+.auth-root .auth-lead, .auth-root .auth-hint { -fx-text-fill: #c9b6c0; }
+.auth-form { -fx-padding: 30 32; }
+.auth-tabs { -fx-background-color: #292128; -fx-background-radius: 99; }
+.auth-tabs .toggle-button { -fx-text-fill: #c9b6c0; -fx-background-radius: 99; -fx-border-radius: 99; }
+.auth-tabs .toggle-button:selected { -fx-background-color: #542b3b; -fx-border-color: #925267; -fx-text-fill: #fff2f6; }
+.auth-root .text-field { -fx-background-color: #241c22; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: -line; -fx-text-fill: #f8edf2; -fx-prompt-text-fill: #ac98a4; }
+.auth-root .text-field:focused { -fx-border-color: #e7a2b1; }
+.auth-field-icon { -fx-stroke: #c8a1b2; }
+.auth-form .hyperlink { -fx-text-fill: #efb2c1; }
+.auth-primary, .auth-google { -fx-background-radius: 99; -fx-border-radius: 99; -fx-min-height: 49; -fx-background-insets: 0; }
+.auth-primary { -fx-background-color: #b63750; -fx-text-fill: white; }
+.auth-primary:hover { -fx-background-color: #ce4d65; }
+.auth-google { -fx-background-color: #2d232b; -fx-border-color: #5b414f; -fx-text-fill: #f8edf2; }
+.auth-google:hover { -fx-background-color: #3b2c36; }
+.auth-primary:focused, .auth-google:focused, .auth-tabs .toggle-button:focused { -fx-border-color: #e7a2b1; -fx-border-radius: 99; }
+.auth-root .auth-status { -fx-background-color: #30232b; -fx-text-fill: #ffd0da; }
+.auth-form .check-box .box { -fx-background-color: #2d232b; -fx-border-color: #70515e; }
+.auth-form .check-box:selected .box { -fx-background-color: #b63750; -fx-border-color: #b63750; }
+.auth-check { -fx-text-fill: #c9b6c0; }

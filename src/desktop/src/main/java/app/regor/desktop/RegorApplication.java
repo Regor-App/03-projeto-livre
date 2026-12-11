@@ -83,7 +83,7 @@ public final class RegorApplication extends Application {
         closeAuth();
         var label = new Label(message);
         label.getStyleClass().add("auth-hint");
-        var box = new VBox(20, RegorLogo.loadingMark(156), label);
+        var box = new VBox(20, RegorLogo.transparentMark(156, true), label);
         box.setAlignment(Pos.CENTER);
         box.getStyleClass().add("auth-root");
         stage.setTitle("Regor " + AppVersion.current());

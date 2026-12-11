@@ -157,3 +157,66 @@
 .swipe-photo { -fx-background-color: #e8dfe0; -fx-background-radius: 12; -fx-cursor: hand; }
 .swipe-decision { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #741823; -fx-padding: 12; -fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 8; }
 .dark-dashboard .swipe-photo { -fx-background-color: #31272b; }
+
+/* Regor — shared desktop design */
+.dashboard { -fx-font-family: "System"; -fx-font-size: 14px; -fx-background-color: #f7f3f3; -fx-accent: #a52e45; -fx-focus-color: #a52e45; -fx-faint-focus-color: transparent; }
+.dark-dashboard { -fx-background-color: #171316; -fx-base: #30262b; -fx-control-inner-background: #201a1e; -fx-accent: #d05a70; -fx-focus-color: #e7a2b1; -fx-faint-focus-color: transparent; }
+.sidebar { -fx-padding: 22 13; -fx-spacing: 5; }
+.sidebar-brand { -fx-padding: 6 9 24 9; }
+.dashboard .dashboard-logo { -fx-font-family: "System"; -fx-font-size: 25px; -fx-font-weight: bold; }
+.dark-dashboard .dashboard-logo { -fx-text-fill: #fbf4f6; }
+.dark-dashboard .sidebar { -fx-background-color: #21191e; -fx-border-color: transparent #382a32 transparent transparent; }
+.dark-dashboard .sidebar-scroll, .dark-dashboard .sidebar-scroll > .viewport { -fx-background-color: #21191e; }
+.navigation-button, .logout-button { -fx-background-radius: 12; -fx-padding: 12 12; -fx-font-size: 14px; }
+.dark-dashboard .navigation-button:selected { -fx-background-color: #612637; -fx-text-fill: #fff4f6; -fx-border-color: #925064; -fx-border-radius: 12; }
+.dark-dashboard .navigation-button:hover { -fx-background-color: #392830; }
+.dark-dashboard .navigation-button:selected:hover { -fx-background-color: #713043; }
+.dashboard-header { -fx-padding: 15 24; }
+.dark-dashboard .dashboard-header { -fx-background-color: #1c161a; -fx-border-color: transparent transparent #382a32 transparent; }
+.dashboard-content { -fx-padding: 26 28; }
+.dashboard .page-title { -fx-font-size: 32px; -fx-font-weight: bold; }
+.dashboard .section-title { -fx-font-size: 19px; }
+.dashboard .header-account { -fx-padding: 10 14; -fx-background-radius: 99; }
+.dark-dashboard .header-account { -fx-background-color: #30252c; }
+.profile-form, .discover-card { -fx-padding: 18; -fx-background-radius: 18; -fx-border-radius: 18; }
+.dark-dashboard .profile-form, .dark-dashboard .discover-card { -fx-background-color: #241c21; -fx-border-color: #44323b; }
+.profile-save, .hero-action { -fx-background-color: #a52e45; -fx-background-radius: 99; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 20; -fx-cursor: hand; -fx-border-radius: 99; -fx-background-insets: 0; }
+.profile-save:hover { -fx-background-color: #89263a; }
+.dark-dashboard .profile-save { -fx-background-color: #b63750; }
+.dark-dashboard .profile-save:hover { -fx-background-color: #cc4b62; }
+.secondary-button, .section-tab { -fx-background-color: #f1e7e9; -fx-background-radius: 99; -fx-border-color: #e2cfd5; -fx-border-radius: 99; -fx-text-fill: #743245; -fx-font-weight: bold; -fx-padding: 10 16; -fx-background-insets: 0; -fx-cursor: hand; }
+.dark-dashboard .secondary-button, .dark-dashboard .section-tab { -fx-background-color: #30252b; -fx-border-color: #59404c; -fx-text-fill: #ead6de; }
+.dark-dashboard .secondary-button:hover, .dark-dashboard .section-tab:hover { -fx-background-color: #45313b; }
+.section-tab:selected { -fx-background-color: #a52e45; -fx-border-color: #a52e45; -fx-text-fill: white; }
+.dark-dashboard .section-tab:selected { -fx-background-color: #6b2b3d; -fx-border-color: #b66a80; -fx-text-fill: #fff4f7; }
+.dashboard .button:disabled, .dashboard .toggle-button:disabled { -fx-opacity: 0.5; }
+.dashboard .text-field, .dashboard .text-area { -fx-background-radius: 13; -fx-border-radius: 13; -fx-padding: 12 15; }
+.dashboard .text-area .content { -fx-background-radius: 11; }
+.dark-dashboard .text-field, .dark-dashboard .text-area, .dark-dashboard .text-area .content { -fx-background-color: #1d171b; }
+.dashboard .check-box .box { -fx-background-radius: 5; -fx-border-radius: 5; }
+.dark-dashboard .check-box .box { -fx-background-color: #30262c; -fx-border-color: #70515e; }
+.dark-dashboard .check-box:selected .box { -fx-background-color: #b63750; -fx-border-color: #b63750; }
+.dashboard .button:focused, .dashboard .toggle-button:focused { -fx-border-width: 2; -fx-border-color: #a52e45; -fx-border-radius: 12; }
+.dark-dashboard .button:focused, .dark-dashboard .toggle-button:focused { -fx-border-color: #e7a2b1; }
+.dashboard .secondary-button:focused, .dashboard .profile-save:focused, .dashboard .section-tab:focused { -fx-border-radius: 99; }
+.dashboard .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 9; }
+.dashboard .scroll-bar:vertical .thumb { -fx-background-color: #bda7b0; -fx-background-radius: 99; }
+.dark-dashboard .scroll-bar:vertical .thumb { -fx-background-color: #5b4652; }
+.home-hero { -fx-background-color: linear-gradient(to right, #542334, #32232c); -fx-background-radius: 22; -fx-padding: 28; }
+.dashboard .hero-title { -fx-font-size: 29px; }
+.hero-action { -fx-background-color: #f6e9ed; -fx-text-fill: #542334; }
+.hero-action:hover { -fx-background-color: white; }
+.home-symbol, .profile-symbol { -fx-background-color: #693246; -fx-background-radius: 14; }
+.home-symbol .navigation-icon { -fx-stroke: #fff0f4; }
+.home-card { -fx-min-height: 176; }
+.empty-panel { -fx-background-color: #f1e7e9; -fx-background-radius: 16; -fx-padding: 26; }
+.dark-dashboard .empty-panel { -fx-background-color: #241c21; }
+.notice-unread { -fx-border-color: #b45b70; -fx-border-width: 1.5; }
+.dark-dashboard .notice-unread { -fx-background-color: #36232d; -fx-border-color: #ac5970; }
+.gallery-card { -fx-padding: 12; }
+.gallery-frame { -fx-background-color: #eee5e8; -fx-background-radius: 13; }
+.dark-dashboard .gallery-frame { -fx-background-color: #171316; }
+.dark-dashboard .swipe-photo { -fx-background-color: #20191e; }
+.dark-dashboard .combo-box-base { -fx-background-color: #30252c; -fx-background-radius: 10; }
+.dark-dashboard .list-cell { -fx-background-color: #241c21; -fx-text-fill: #f9eef2; }
+.dark-dashboard .list-cell:selected { -fx-background-color: #693246; }

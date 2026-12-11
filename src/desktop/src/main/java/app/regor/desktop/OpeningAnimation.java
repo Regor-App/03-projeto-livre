@@ -41,7 +41,7 @@ final class OpeningAnimation {
         var surface = new StackPane();
         surface.setMaxSize(WIDTH, HEIGHT);
         surface.setStyle("""
-            -fx-background-color: radial-gradient(center 48% 22%, radius 94%, #96121e, #790811 58%, #51060d);
+            -fx-background-color: radial-gradient(center 48% 22%, radius 94%, #52212d, #25191e 58%, #171316);
             -fx-background-radius: 24;
             -fx-border-color: rgba(255, 246, 241, 0.20);
             -fx-border-radius: 24;
@@ -58,14 +58,14 @@ final class OpeningAnimation {
         StackPane.setAlignment(version, Pos.TOP_RIGHT);
         StackPane.setMargin(version, new Insets(29, 30, 0, 0));
 
-        var mark = RegorLogo.light(98);
+        var mark = RegorLogo.transparentMark(98, true);
         mark.setOpacity(1);
         mark.setScaleX(0.88);
         mark.setScaleY(0.88);
 
         var name = new Label("Regor");
         name.getStyleClass().addAll("auth-brand-name", "startup-name");
-        name.setStyle("-fx-font-family: 'Georgia'; -fx-font-size: 78px; -fx-font-weight: bold; -fx-text-fill: #fffefc;");
+        name.setStyle("-fx-font-family: 'System'; -fx-font-size: 78px; -fx-font-weight: bold; -fx-text-fill: #fffefc;");
         var wordmark = new VBox(name);
         wordmark.setAlignment(Pos.CENTER);
         wordmark.setOpacity(1);
@@ -104,7 +104,7 @@ final class OpeningAnimation {
 
         var root = new StackPane(surface);
         root.getStyleClass().addAll("auth-root", "startup-root");
-        root.setStyle("-fx-background-color: #790811;");
+        root.setStyle("-fx-background-color: #171316;");
         var scene = new Scene(root, WIDTH, HEIGHT, Color.web("#790811"));
         scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
         window.setScene(scene);

@@ -29,7 +29,22 @@ final class RegorLogo {
 
     // The original JPEG has a white background. Convert its grayscale
     // luminance to opacity so the loading mark blends into the scene.
-    static ImageView loadingMark(double size) {
+    private static Image blackMark, whiteMark;
+
+    static ImageView loadingMark(double size) { return transparentMark(size, false); }
+
+    static ImageView transparentMark(double size, boolean light) {
+        Image cached = light ? whiteMark : blackMark;
+        if (cached == null) {
+            cached = buildMark(light);
+            if (light) whiteMark = cached; else blackMark = cached;
+        }
+        var view = dark(size);
+        view.setImage(cached);
+        return view;
+    }
+
+    private static Image buildMark(boolean light) {
         int width = (int) ORIGINAL.getWidth();
         int height = (int) ORIGINAL.getHeight();
         var transparent = new javafx.scene.image.WritableImage(width, height);
@@ -41,12 +56,11 @@ final class RegorLogo {
                 double luminance = 0.2126 * pixel.getRed()
                     + 0.7152 * pixel.getGreen() + 0.0722 * pixel.getBlue();
                 double opacity = Math.max(0, Math.min(1, (0.97 - luminance) / 0.87));
-                writer.setColor(x, y, new Color(0, 0, 0, opacity));
+                double shade = light ? 1 : 0;
+                writer.setColor(x, y, new Color(shade, shade, shade, opacity));
             }
         }
-        var view = dark(size);
-        view.setImage(transparent);
-        return view;
+        return transparent;
     }
 
     static Group light(double size) {
