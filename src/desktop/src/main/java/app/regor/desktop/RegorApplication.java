@@ -148,14 +148,9 @@ public final class RegorApplication extends Application {
                 var wizard=new OnboardingView(new SupabaseOnboarding(client,session),
                     ()->openDashboard(stage,session,notice),()->logout(stage));
                 var wrapper=new javafx.scene.layout.StackPane(wizard);
-                wrapper.setPadding(new javafx.geometry.Insets(24));
-                wrapper.getStyleClass().add("dashboard");
-                var scroll=new javafx.scene.control.ScrollPane(wrapper);
-                scroll.setFitToWidth(true);
-                scroll.setFitToHeight(true);
-                scroll.getStyleClass().add("dashboard-scroll");
-                var scene=new Scene(scroll,850,720);
-                scene.getStylesheets().add(getClass().getResource("dashboard.css").toExternalForm());
+                wrapper.getStyleClass().add("onboarding-root");
+                var scene=new Scene(wrapper,850,720);
+                scene.getStylesheets().add(getClass().getResource("onboarding.css").toExternalForm());
                 stage.setScene(scene);
                 stage.setMinWidth(420);
                 stage.setMinHeight(480);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.2 — redesign do onboarding
+
+- Tema escuro próprio, progresso e voltar no topo, conteúdo rolável e navegação fixa no rodapé. Opções em chips selecionáveis, interesses agrupados e contadores.
+- Etapas opcionais podem ser puladas; fotos em grade com cinco posições, prévias, adição, substituição e remoção. Mantém as categorias de amizade e os campos privados existentes.
+- Sem alterações no banco, sem localização ou novas categorias de dados. Validação visual em JavaFX pendente.
+
 ## 1.13.1 — tela de verificação de sessão
 
 - Remove o indicador circular das telas de espera da sessão, aumenta a marca de 76 para 156 pixels e elimina o fundo branco da logo JPEG por transparência, mantendo o fundo original da interface e o texto de status.
