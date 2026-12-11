@@ -26,6 +26,7 @@ public final class DashboardView {
     private final Label pageName = label("Início", "header-page");
     private SupabaseProfiles profiles;
     private SupabaseFriends friends;
+    private SupabaseDiscovery discovery;
     private SupabaseNotifications notifications;
     private ToggleButton friendsPage, notificationsPage;
     private Button notificationButton;
@@ -44,6 +45,7 @@ public final class DashboardView {
         var auth = SupabaseAuth.fromEnvironment();
         profiles = new SupabaseProfiles(auth, session);
         friends = new SupabaseFriends(auth, session);
+        discovery = new SupabaseDiscovery(auth, session);
         notifications = new SupabaseNotifications(auth, session);
         var brandMark = RegorLogo.dark(76);
         var brand = new HBox(brandMark);
@@ -76,12 +78,14 @@ public final class DashboardView {
             () -> showContent(new NotificationsView(notifications, this::refreshNotificationCount, () -> select(friendsPage))));
         sidebar.getChildren().addAll(brand, label("NAVEGAÇÃO", "sidebar-section"), home,
             nav("Descobrir", "M8 2 A6 6 0 1 0 8 14 A6 6 0 1 0 8 2 M12 12 L18 18",
-                () -> showContent(new DiscoverView(friends))),
+                () -> showContent(new DiscoverView(friends, discovery))),
             friendsPage, notificationsPage,
             nav("Mensagens", "M2 3 H18 V14 H9 L4 18 V14 H2 Z", () -> showUnavailable("Mensagens")),
             nav("Comunidades", "M2 3 H8 V9 H2 Z M12 3 H18 V9 H12 Z M2 13 H8 V19 H2 Z M12 13 H18 V19 H12 Z",
                 () -> showUnavailable("Comunidades")),
             label("CONTA", "sidebar-section"), profile,
+            nav("Minhas fotos", "M2 3 H18 V17 H2 Z M5 14 L9 9 L12 12 L14 10 L18 15 M7 7 H7.2",
+                () -> showScrollable(new PhotosView(discovery))),
             settings, help,
             spacer, logout, label("Versão " + AppVersion.current(), "sidebar-version"));
 

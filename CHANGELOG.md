@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0 — descoberta por cartões
+
+- Um perfil por vez, carrossel de até cinco fotos, botões Like e Ignorar e gestos de arrastar horizontalmente. Like usa o fluxo de solicitação de amizade; ignorados são privados e podem ser revisitados.
+- Gerenciamento de fotos em Minhas fotos, com confirmação de compartilhamento, recodificação JPEG e limite de tamanho. Fotos não são públicas e respeitam visibilidade e bloqueios.
+- Mantém denúncia e bloqueio no cartão; perfis com vínculo existente são gerenciados em Amigos. Novas RPCs com acesso restrito ao usuário autenticado.
+- Aplicar migração e validar a interface, os formatos de imagem e o fluxo de compartilhamento. Moderação de conteúdo ainda depende de revisão administrativa. Mensagens privadas ficam para versão posterior.
+
 ## 1.11.1 — sessão persistente
 
 - Opção Manter conectado, independente de lembrar o e-mail. Restauração de sessão verificada pelo Supabase ao iniciar e renovação durante o uso.
