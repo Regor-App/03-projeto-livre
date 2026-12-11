@@ -2,6 +2,8 @@
 
 ## 1.19.0 — comunidades compartilhadas
 
+- Onboarding: data de nascimento com máscara automática, entrada numérica, colagem e edição; validação estrita de datas, foco e Enter nas etapas iniciais. Objetivo inicial neutro, seleção de fotos sequencial e recuperação de falhas sem bloquear a navegação.
+
 - Catálogo compartilhado no Supabase, busca por tema, filtro de comunidades inscritas, participação e saída persistentes.
 - Criação de comunidades por qualquer conta e envio de avisos por membros, com fila de revisão e acompanhamento de status. Criador inscrito após aprovação. Sem expor lista de participantes ou habilitar novas conversas.
 - RLS e funções invocadoras, testes de isolamento com contas fictícias revertidos e testes unitários de respostas do cliente.
