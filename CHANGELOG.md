@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.1 — tela de verificação de sessão
+
+- Remove o indicador circular das telas de espera da sessão, aumenta a marca de 76 para 156 pixels e elimina o fundo branco da logo JPEG por transparência, mantendo o fundo original da interface e o texto de status.
+- Sem alteração na lógica de autenticação, restauração de sessão ou onboarding. Validação visual manual pendente.
+
 ## 1.13.0 — criação inicial do perfil
 
 - Assistente de oito etapas após autenticação de contas sem perfil, com progresso, voltar, validação e revisão. Nome, aniversário, gênero opcional, objetivos de amizade/estudo/comunidades, hábitos, interesses e até cinco fotos opcionais.

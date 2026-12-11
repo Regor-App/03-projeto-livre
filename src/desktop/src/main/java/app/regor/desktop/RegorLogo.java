@@ -27,6 +27,28 @@ final class RegorLogo {
         return view;
     }
 
+    // The original JPEG has a white background. Convert its grayscale
+    // luminance to opacity so the loading mark blends into the scene.
+    static ImageView loadingMark(double size) {
+        int width = (int) ORIGINAL.getWidth();
+        int height = (int) ORIGINAL.getHeight();
+        var transparent = new javafx.scene.image.WritableImage(width, height);
+        var reader = ORIGINAL.getPixelReader();
+        var writer = transparent.getPixelWriter();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                var pixel = reader.getColor(x, y);
+                double luminance = 0.2126 * pixel.getRed()
+                    + 0.7152 * pixel.getGreen() + 0.0722 * pixel.getBlue();
+                double opacity = Math.max(0, Math.min(1, (0.97 - luminance) / 0.87));
+                writer.setColor(x, y, new Color(0, 0, 0, opacity));
+            }
+        }
+        var view = dark(size);
+        view.setImage(transparent);
+        return view;
+    }
+
     static Group light(double size) {
         var mark = dark(size);
         var white = new Rectangle(mark.getLayoutBounds().getWidth(), mark.getLayoutBounds().getHeight());

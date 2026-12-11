@@ -12,7 +12,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -82,11 +81,9 @@ public final class RegorApplication extends Application {
 
     private void showLoading(Stage stage, String message) {
         closeAuth();
-        var progress = new ProgressIndicator();
-        progress.setMaxSize(42, 42);
         var label = new Label(message);
         label.getStyleClass().add("auth-hint");
-        var box = new VBox(18, RegorLogo.dark(76), progress, label);
+        var box = new VBox(20, RegorLogo.loadingMark(156), label);
         box.setAlignment(Pos.CENTER);
         box.getStyleClass().add("auth-root");
         stage.setTitle("Regor " + AppVersion.current());
