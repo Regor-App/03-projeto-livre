@@ -148,7 +148,7 @@ Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente
 
 ## Amizades
 
-Em **Descobrir**, busque perfis visíveis e envie uma solicitação. Ambos os perfis precisam permitir descoberta para criar a solicitação. Na aba **Amigos**, consulte as recebidas, enviadas e aceitas, aceite ou recuse solicitações, cancele envios ou remova amizades. Uma recusa impede novos envios para o mesmo par nesta versão. A lista mostra somente os relacionamentos da conta autenticada; e-mails não são retornados. A migração de amizades deve ser aplicada antes de disponibilizar a versão 1.9.0. Bloqueio, denúncia e notificações permanecem pendentes; valide com contas de teste antes de disponibilizar interações amplamente.
+Em **Descobrir**, busque perfis visíveis e envie uma solicitação. Ambos os perfis precisam permitir descoberta para criar a solicitação. Ao preencher o primeiro perfil, a opção de aparecer em Descobrir vem marcada e pode ser desmarcada antes de salvar; as escolhas de perfis existentes são preservadas. O banco mantém o padrão restritivo para clientes que não enviam uma escolha explícita. Na aba **Amigos**, consulte as recebidas, enviadas e aceitas, aceite ou recuse solicitações, cancele envios ou remova amizades. Uma recusa impede novos envios para o mesmo par nesta versão. A lista mostra somente os relacionamentos da conta autenticada; e-mails não são retornados. A migração de amizades deve ser aplicada antes de disponibilizar a versão 1.9.0. Bloqueio, denúncia e notificações permanecem pendentes; valide com contas de teste antes de disponibilizar interações amplamente.
 
 ## Próximas etapas
 

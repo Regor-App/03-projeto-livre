@@ -175,9 +175,7 @@ final class AuthView extends BorderPane {
     }
 
     private StackPane brandPanel() {
-        var tagline = label("Seu espaço para conexões.", "auth-brand-tagline");
-        tagline.setWrapText(true);
-        var identity = new VBox(12, RegorLogo.light(150), label("Regor", "auth-brand-name"), tagline);
+        var identity = new VBox(12, RegorLogo.light(150), label("Regor", "auth-brand-name"));
         identity.setAlignment(Pos.CENTER);
         identity.getStyleClass().add("auth-identity");
 

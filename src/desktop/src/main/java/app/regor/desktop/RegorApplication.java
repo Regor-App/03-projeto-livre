@@ -17,11 +17,13 @@ public final class RegorApplication extends Application {
                 .getBoolean("skip-opening-animation", false)) {
             showAuth(stage);
             stage.show();
+            OpeningAnimation.center(stage);
             return;
         }
         opening = new OpeningAnimation(() -> {
             showAuth(stage);
             stage.show();
+            OpeningAnimation.center(stage);
             opening = null;
         });
         opening.show();

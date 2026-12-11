@@ -49,7 +49,7 @@ final class DiscoverView extends VBox {
         scroll.managedProperty().bind(scroll.visibleProperty());
         scroll.visibleProperty().bind(Bindings.isNotEmpty(results.getChildren()));
         VBox.setVgrow(scroll, Priority.ALWAYS);
-        var subtitle = new Label("Pesquise perfis visíveis. Para enviar solicitações, habilite também a visibilidade do seu perfil.");
+        var subtitle = new Label("Encontre perfis visíveis e envie solicitações. Você pode gerenciar sua visibilidade em Meu perfil.");
         subtitle.getStyleClass().add("page-lead");
         subtitle.setWrapText(true);
         getChildren().addAll(title, subtitle, searchBar, status, scroll);

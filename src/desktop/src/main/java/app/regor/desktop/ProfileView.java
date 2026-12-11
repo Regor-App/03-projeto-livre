@@ -57,7 +57,7 @@ final class ProfileView extends VBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         var bioHeader = new HBox(8, bioLabel, spacer, count);
         bioHeader.setAlignment(Pos.CENTER_LEFT);
-        var visibilityHelp = new Label("Ao ativar esta opção, seu nome e sua bio ficam visíveis na área Descobrir. Desative e salve para ocultá-los dessa área.");
+        var visibilityHelp = new Label("Seu nome de exibição e sua bio aparecem em Descobrir para outras contas quando esta opção está marcada. Desmarque antes de salvar para manter o perfil oculto.");
         visibilityHelp.getStyleClass().add("profile-count");
         visibilityHelp.setWrapText(true);
         var visibility = new VBox(4, discoverable, visibilityHelp);
@@ -108,10 +108,10 @@ final class ProfileView extends VBox {
                 retry.setVisible(true);
                 return;
             }
-            original = current.orElse(new SupabaseProfiles.Profile("", "", false));
+            original = current.orElse(new SupabaseProfiles.Profile("", "", true));
             setProfile(original);
             if (current.isPresent()) status.clear();
-            else status.info("Escolha um nome de exibição para começar.");
+            else status.info("Escolha um nome de exibição e revise a visibilidade antes de salvar.");
             setEditing(true);
         }));
     }

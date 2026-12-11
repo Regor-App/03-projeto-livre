@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1 — identidade visual e visibilidade inicial
+
+- Opção de aparecer em Descobrir inicialmente marcada ao preencher o primeiro perfil; escolha revisável antes de salvar. Perfis existentes preservam a preferência registrada, e o padrão restritivo do banco permanece como proteção para clientes que não enviam uma escolha explícita.
+- Marca maior no menu lateral expandido e compacto, abertura sem textos abaixo da marca, título Regor refinado e centralização geométrica da janela de abertura e login inicial na área útil da tela principal.
+- Remove o slogan do painel de login. Validação visual manual permanece necessária.
+
 ## 1.9.0 — amizades
 
 - Solicitações em Descobrir e página Amigos com recebidas, enviadas e aceitas; aceitar, recusar, cancelar e remover.
