@@ -220,3 +220,16 @@
 .dark-dashboard .combo-box-base { -fx-background-color: #30252c; -fx-background-radius: 10; }
 .dark-dashboard .list-cell { -fx-background-color: #241c21; -fx-text-fill: #f9eef2; }
 .dark-dashboard .list-cell:selected { -fx-background-color: #693246; }
+
+/* Messages: readable, restrained conversation workspace. */
+.chat-contacts { -fx-background-color: #fffefd; -fx-background-radius: 16; -fx-border-color: #e2cfd5; -fx-border-radius: 16; -fx-padding: 6; }
+.chat-contacts .list-cell { -fx-padding: 13 10; -fx-background-radius: 10; }
+.chat-contacts .list-cell:selected { -fx-background-color: #f1dce3; -fx-text-fill: #743245; }
+.dark-dashboard .chat-contacts { -fx-background-color: #241c21; -fx-border-color: #44323b; }
+.dark-dashboard .chat-contacts .list-cell:selected { -fx-background-color: #693246; -fx-text-fill: #fff4f7; }
+.chat-bubble { -fx-padding: 12 15; -fx-background-radius: 16; -fx-max-width: 450; }
+.chat-own { -fx-background-color: #f1dce3; }
+.chat-other { -fx-background-color: #f2efef; }
+.dark-dashboard .chat-own { -fx-background-color: #542b3b; }
+.dark-dashboard .chat-other { -fx-background-color: #30252b; }
+.chat-composer { -fx-padding: 12 0 0 0; }

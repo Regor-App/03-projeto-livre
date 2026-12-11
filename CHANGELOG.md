@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.16.0 — mensagens (piloto fechado)
+
+- Tela JavaFX com contatos autorizados, histórico recente, envio textual, contagens não lidas e confirmação de leitura.
+- Bloqueio e denúncia de conta integrados; autorização temporária, amizade ativa e faixa etária compatível verificadas no servidor. Nenhum contato real é aprovado automaticamente.
+- Tabelas privadas, acesso por RPCs com identidade da sessão, limites de envio e testes de isolamento. Sem anexos ou descoberta de contatos por mensagens.
+- Atualização manual; notificações gerais e ativação de conversas reais dependem de processo de moderação e verificação por adultos responsáveis. Não há criptografia de ponta a ponta.
+
 ## 1.15.0 — moderação administrativa
 
 - Fila privada de denúncias pendentes no Supabase, com revisão ou descarte por administradores autorizados e histórico de mudanças de estado.
