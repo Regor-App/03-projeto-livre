@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.0 — distribuição independente e schema inicial
+
+- Builds independentes para Spring Boot e JavaFX; um JAR por programa.
+- Desktop único com módulos OpenJFX para Windows x64, macOS Intel/Apple Silicon e Linux x64.
+- Schema inicial único em db/schema.sql, sem dados iniciais; mantém políticas e RPCs existentes.
+- CI verifica os JARs e aplica o schema duas vezes em PostgreSQL descartável.
+- O servidor passa a ser iniciado separadamente. Consulte o README para configuração e limitações.
+
 ## 1.18.0 — espaço pessoal e preparação da entrega
 
 - Telas de temas de estudo e rascunhos pessoais, com criação, edição, exclusão e limites de conteúdo. Dados temporários e isolados por sessão; sem publicação ou grupos compartilhados.
@@ -57,14 +65,14 @@
 
 - Assistente de oito etapas após autenticação de contas sem perfil, com progresso, voltar, validação e revisão. Nome, aniversário, gênero opcional, objetivos de amizade/estudo/comunidades, hábitos, interesses e até cinco fotos opcionais.
 - Perfil inicialmente oculto; aniversário e preferências privados, idade calculada exibida apenas ao próprio titular. Não coleta localização nem filtra pessoas por distância. Fotos passam por recodificação e não são divulgadas automaticamente.
-- Conclusão atômica no banco, preservando perfis existentes. Recuperação de erro na verificação inicial e testes de idade. Migração necessária; validação manual da interface pendente.
+- Conclusão atômica no banco, preservando perfis existentes. Recuperação de erro na verificação inicial e testes de idade. schema inicial necessária; validação manual da interface pendente.
 
 ## 1.12.0 — descoberta por cartões
 
 - Um perfil por vez, carrossel de até cinco fotos, botões Like e Ignorar e gestos de arrastar horizontalmente. Like usa o fluxo de solicitação de amizade; ignorados são privados e podem ser revisitados.
 - Gerenciamento de fotos em Minhas fotos, com confirmação de compartilhamento, recodificação JPEG e limite de tamanho. Fotos não são públicas e respeitam visibilidade e bloqueios.
 - Mantém denúncia e bloqueio no cartão; perfis com vínculo existente são gerenciados em Amigos. Novas RPCs com acesso restrito ao usuário autenticado.
-- Aplicar migração e validar a interface, os formatos de imagem e o fluxo de compartilhamento. Moderação de conteúdo ainda depende de revisão administrativa. Mensagens privadas ficam para versão posterior.
+- Aplicar schema inicial e validar a interface, os formatos de imagem e o fluxo de compartilhamento. Moderação de conteúdo ainda depende de revisão administrativa. Mensagens privadas ficam para versão posterior.
 
 ## 1.11.1 — sessão persistente
 
@@ -78,7 +86,7 @@
 - Central de notificações de solicitações recebidas e amizades aceitas, com marcação individual ou coletiva de leitura e atalho para Amigos.
 - Contagem de não lidas no cabeçalho, atualizada a cada 30 segundos enquanto o painel está ativo. Atualização manual da lista; sem push externo.
 - Geração por trigger confiável no banco, incluindo solicitações pendentes existentes. Avisos associados a vínculos cancelados, recusados, removidos ou bloqueados são excluídos.
-- RPCs autenticadas e restritas ao destinatário; sem acesso direto à tabela. Testes de leitura e validação de respostas. Aplicar migração antes da distribuição.
+- RPCs autenticadas e restritas ao destinatário; sem acesso direto à tabela. Testes de leitura e validação de respostas. Aplicar schema inicial antes da distribuição.
 
 ## 1.10.0 — segurança e privacidade
 
@@ -86,7 +94,7 @@
 - Bloqueios interrompem amizades e solicitações, impedem novas interações e ocultam perfis de ambas as partes, incluindo a descoberta legada. Desbloquear não restaura vínculos.
 - Denúncias por categoria com limite de 20 em 24 horas e uma pendente por par, sem acesso por outros usuários nem penalidade automática. Revisão administrativa pelo Supabase; painel de moderação pendente.
 - RPCs autenticadas com checagem do ator, bloqueio concorrente por par, tabelas restritas com RLS e funções privilegiadas no schema privado. Atualiza descoberta legada para SECURITY INVOKER.
-- Aplicar migração, validar com contas de teste e conferir interface JavaFX.
+- Aplicar schema inicial, validar com contas de teste e conferir interface JavaFX.
 
 ## 1.9.1 — identidade visual e visibilidade inicial
 
@@ -99,7 +107,7 @@
 - Solicitações em Descobrir e página Amigos com recebidas, enviadas e aceitas; aceitar, recusar, cancelar e remover.
 - Visibilidade opt-in para ambos os perfis ao enviar; pares únicos, limite de 30 solicitações pendentes enviadas e recusa persistente contra novos envios para o mesmo par.
 - RPCs autenticadas com verificação do participante; tabela com RLS e sem acesso direto para clientes. Nenhum e-mail é retornado.
-- Testes unitários para estados, ações disponíveis e respostas inválidas. Aplicar a migração de amizades e validar com contas de teste antes da distribuição.
+- Testes unitários para estados, ações disponíveis e respostas inválidas. Aplicar a schema inicial de amizades e validar com contas de teste antes da distribuição.
 - Bloqueio e denúncia ainda serão implementados; esta versão não inclui mensagens.
 
 ## 1.8.1 — correção da transição após confirmação
@@ -276,4 +284,4 @@ Validação: executar CI, testar os dois temas, verificar persistência local ap
 - Verificar layout em janelas pequenas e nos sistemas Windows, macOS Intel/Apple Silicon e Linux.
 - Após CI verde na main, publicar a tag `v0.6.0` conforme `docs/releases.md`.
 
-A distribuição existente via launcher e manifesto permanece inalterada. Nenhuma migração de banco é necessária para esta alteração.
+A distribuição existente via launcher e manifesto permanece inalterada. Nenhuma schema inicial de banco é necessária para esta alteração.

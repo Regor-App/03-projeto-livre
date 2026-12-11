@@ -2,15 +2,13 @@
 
 Regor é um projeto acadêmico de uma aplicação social desktop voltada à criação de conexões, amizades e comunidades. A proposta é reunir diferentes formas de interação em um ambiente único, com foco em privacidade, segurança e simplicidade de uso.
 
-O núcleo acadêmico inclui cadastro por e-mail, login por e-mail ou Google, recuperação de senha, edição de perfil, configurações de aparência e privacidade, busca de perfis com visibilidade habilitada, amizades com confirmação mútua e distribuição por launcher.
+O núcleo acadêmico inclui cadastro por e-mail, login por e-mail ou Google, recuperação de senha, edição de perfil, configurações de aparência e privacidade, busca de perfis com visibilidade habilitada, amizades com confirmação mútua e distribuição por JAR.
 
 ## Instalação
 
-Baixe o instalador ou o pacote correspondente ao seu sistema em [Releases](https://github.com/Regor-App/03-projeto-livre/releases). É necessário Java 21 e conexão à internet. Os pacotes suportados são Windows x64, macOS Intel, macOS Apple Silicon e Linux x64. O pacote da plataforma inicia automaticamente o backend local e a interface; não é necessário iniciar o Spring Boot manualmente.
+Baixe os dois artefatos em [Releases](https://github.com/Regor-App/03-projeto-livre/releases): `Regor.jar` (desktop) e `regor-backend.jar` (servidor). Requerem JDK 21 compatível; o mesmo desktop funciona em Windows x64, macOS Intel/Apple Silicon e Linux x64. O backend pode ser executado localmente ou hospedado em outro computador. Não é iniciado automaticamente pelo desktop. O cliente usa a URL da API configurada ou http://localhost:8080.
 
-O launcher permite escolher releases anteriores com manifesto de integridade, baixar apenas o JAR ou instalar e abrir o pacote compatível com seu sistema. Para obter a interface nova do launcher, baixe novamente `RegorLauncher.jar`.
-
-A versão disponível para download depende da última release publicada. Consulte [o changelog](CHANGELOG.md) para acompanhar o código em desenvolvimento.
+Consulte [o changelog](CHANGELOG.md) e o [guia de releases](docs/releases.md).
 
 ## Sessão persistente
 
@@ -58,17 +56,17 @@ Regor/
 ├── .gitignore
 ├── src/
 │   ├── backend/
-│   ├── desktop/
-│   └── launcher/
+│   └── desktop/
 ├── resources/
 │   ├── icons/
 │   ├── images/
 │   ├── backend/
 │   └── desktop/
+├── db/
+│   └── schema.sql
 ├── database/
 │   ├── DER/
-│   ├── DL/
-│   └── scripts/
+│   └── DL/
 ├── docs/
 │   ├── uml/
 │   ├── ui-ux/
@@ -90,7 +88,8 @@ Requisitos: JDK 21 e Maven 3.9 ou superior. Verifique com `java -version` e `mvn
 ```bash
 git clone https://github.com/Regor-App/03-projeto-livre.git
 cd 03-projeto-livre
-mvn clean verify
+mvn -f src/backend/pom.xml clean verify
+mvn -f src/desktop/pom.xml clean verify
 ```
 
 Inicie o backend em um terminal:
@@ -107,26 +106,33 @@ Em outro terminal, execute a interface:
 mvn -f src/desktop/pom.xml javafx:run
 ```
 
-Clique em **Verificar conexão** na tela inicial. O perfil padrão `standalone` permite testar essa etapa sem um banco configurado. O launcher usa esse perfil e não precisa de chave privada do Supabase. Os serviços adicionais do backend são ativados apenas com o perfil `database`, que requer configuração de banco e credenciais do servidor. A rota de cadastro é única em cada modo.
+Clique em **Verificar conexão** na tela inicial. O perfil padrão `standalone` permite testar essa etapa sem um banco configurado. Esse perfil não precisa de chave privada do Supabase. Os serviços adicionais do backend são ativados apenas com o perfil `database`, que requer configuração de banco e credenciais do servidor. A rota de cadastro é única em cada modo.
 
-## Gerar o JAR
+## Builds independentes
 
-Na raiz do repositório:
+Na raiz do repositório (ou no diretório de cada projeto, omitindo `-f`):
 
 ```bash
-mvn clean package
+mvn -f src/backend/pom.xml clean verify
+mvn -f src/desktop/pom.xml clean verify
+```
+
+Os arquivos finais são `src/backend/target/regor-backend.jar` e `src/desktop/target/Regor.jar`. Execute em terminais separados, configurando as variáveis públicas do Supabase no ambiente de ambos, se necessário:
+
+```bash
+java -jar src/backend/target/regor-backend.jar
 java -jar src/desktop/target/Regor.jar
 ```
 
-O Maven também gera `src/backend/target/regor-backend.jar`. O JAR desktop inclui as dependências do JavaFX da plataforma usada na compilação. Gere e teste o arquivo no mesmo sistema operacional e arquitetura do computador de destino (por exemplo, Windows x64). O destinatário precisa de Java 21 compatível; o JAR não inclui o próprio JDK.
+O desktop contém os módulos OpenJFX das quatro plataformas. Como as bibliotecas nativas das arquiteturas macOS têm nomes iguais, elas permanecem em JARs de dependências internos separados; na inicialização, somente os três módulos JavaFX compatíveis com o JDK são extraídos temporariamente. Nenhum backend ou segundo aplicativo é incluído. O JDK e as bibliotecas de sistema exigidas pelo JavaFX (como GTK no Linux) não são incorporados. Windows ARM64 e Linux ARM64 não fazem parte do conjunto de plataformas suportadas.
 
-Para conectar a um backend publicado, utilize a URL HTTPS do serviço, sem barra final:
+Para apontar o cliente para um backend hospedado:
 
 ```bash
 java -Dregor.api.url=https://SEU-BACKEND.onrender.com -jar src/desktop/target/Regor.jar
 ```
 
-A URL também pode ser definida pela variável `REGOR_API_URL`. Antes da entrega definitiva, a URL real poderá ser configurada como padrão no código, para dispensar parâmetros adicionais.
+A variável `REGOR_API_URL` também é aceita.
 
 ## Banco de dados e hospedagem
 
@@ -144,15 +150,13 @@ No ambiente do backend (IDE, terminal ou Render), configure as variáveis abaixo
 
 O Dockerfile pode ser usado em um serviço web Docker no Render. Configure as variáveis no painel do serviço. Não publique senhas, chaves privadas ou arquivos `.env`.
 
-O desktop usa `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` para entrar no Supabase e acessar o perfil da conta conectada. Na aba **Perfil**, cada pessoa pode editar seu nome de exibição e incluir, editar ou apagar uma bio opcional de até 160 caracteres. As migrações em `database/scripts/supabase/migrations/` criam a tabela e limitam o acesso de cada usuário ao próprio perfil.
+O desktop usa `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` para entrar no Supabase e acessar o perfil da conta conectada. Na aba **Perfil**, cada pessoa pode editar seu nome de exibição e incluir, editar ou apagar uma bio opcional de até 160 caracteres. O arquivo único [db/schema.sql](db/schema.sql) contém o schema inicial, incluindo tabelas, funções RPC, RLS e permissões. Execute-o como proprietário do banco no SQL Editor de um projeto Supabase novo (PostgreSQL 15+). Não execute sobre um banco existente sem comparar o schema e fazer backup; não é um script de atualização de instalações antigas. O Supabase gerencia `auth.users` e seus papéis. A aplicação backend usa uma conexão JDBC confiável, exclusivamente no servidor.
 
-Aplique a migração da bio ao Supabase antes de distribuir um JAR que usa esse campo.
-
-Execute os comandos da CLI do Supabase na pasta `database/scripts` ou acrescente `--workdir database/scripts` ao rodá-los na raiz.
+Para recursos de mídia do backend, configure separadamente um bucket privado (nome padrão `media`) e as credenciais de servidor. A chave privada nunca deve ser empacotada no cliente. As releases podem incorporar somente a URL e a chave pública publishable; variáveis de ambiente têm precedência.
 
 ## Criação inicial do perfil
 
-Depois da autenticação por e-mail ou Google, contas sem perfil passam pelo assistente de oito etapas: nome, aniversário, gênero opcional, objetivo de amizade/estudo/comunidades, hábitos, interesses, fotos opcionais e revisão. A data de nascimento e demais preferências ficam em uma tabela privada; apenas a idade calculada é exibida ao titular. Não há coleta de localização ou filtro por distância. O perfil começa oculto, inclusive as fotos; a visibilidade é uma escolha separada. A conclusão grava perfil, preferências e fotos em uma transação. Contas com perfil existente seguem diretamente ao painel, sem alteração de seus dados. Aplicar a migração antes de distribuir e validar cadastro por e-mail e Google manualmente.
+Depois da autenticação por e-mail ou Google, contas sem perfil passam pelo assistente de oito etapas: nome, aniversário, gênero opcional, objetivo de amizade/estudo/comunidades, hábitos, interesses, fotos opcionais e revisão. A data de nascimento e demais preferências ficam em uma tabela privada; apenas a idade calculada é exibida ao titular. Não há coleta de localização ou filtro por distância. O perfil começa oculto, inclusive as fotos; a visibilidade é uma escolha separada. A conclusão grava perfil, preferências e fotos em uma transação. Contas com perfil existente seguem diretamente ao painel, sem alteração de seus dados. Validar cadastro por e-mail e Google manualmente com o schema configurado.
 
 ## Moderação de denúncias
 
@@ -160,11 +164,11 @@ Administradores autorizados podem consultar denúncias pendentes e registrar dec
 
 ## Descobrir por cartões
 
-O painel apresenta um novo perfil por vez. Like (ou arrastar para a direita) envia uma solicitação de amizade; ignorar (ou arrastar para a esquerda) avança sem notificar a outra pessoa. Os ignorados podem ser revisitados. Use as setas para navegar pelas fotos e as opções do cartão para bloquear ou denunciar. Em Minhas fotos, adicione, substitua ou remova até cinco imagens; a primeira posição tem prioridade. O cliente reduz e recodifica as imagens JPEG sem preservar metadados. O acesso às fotos depende da visibilidade dos dois perfis e dos bloqueios. Não há armazenamento público de imagens nem correspondência romântica; a função é voltada à descoberta de amizades. Aplique a migração de descoberta antes da distribuição. A revisão de conteúdo e a validação visual em cada sistema continuam pendentes.
+O painel apresenta um novo perfil por vez. Like (ou arrastar para a direita) envia uma solicitação de amizade; ignorar (ou arrastar para a esquerda) avança sem notificar a outra pessoa. Os ignorados podem ser revisitados. Use as setas para navegar pelas fotos e as opções do cartão para bloquear ou denunciar. Em Minhas fotos, adicione, substitua ou remova até cinco imagens; a primeira posição tem prioridade. O cliente reduz e recodifica as imagens JPEG sem preservar metadados. O acesso às fotos depende da visibilidade dos dois perfis e dos bloqueios. Não há armazenamento público de imagens nem correspondência romântica; a função é voltada à descoberta de amizades. Configure o schema antes da distribuição. A revisão de conteúdo e a validação visual em cada sistema continuam pendentes.
 
 ## Amizades
 
-Em **Descobrir**, busque perfis visíveis e envie uma solicitação. Ambos os perfis precisam permitir descoberta para criar a solicitação. Ao preencher o primeiro perfil, a opção de aparecer em Descobrir vem marcada e pode ser desmarcada antes de salvar; as escolhas de perfis existentes são preservadas. O banco mantém o padrão restritivo para clientes que não enviam uma escolha explícita. Na aba **Amigos**, consulte as recebidas, enviadas e aceitas, aceite ou recuse solicitações, cancele envios ou remova amizades. Uma recusa impede novos envios para o mesmo par nesta versão. A lista mostra somente os relacionamentos da conta autenticada; e-mails não são retornados. A migração de amizades deve ser aplicada antes de disponibilizar a versão 1.9.0. Bloqueios e denúncias estão disponíveis nos cartões de perfis; a seção Usuários bloqueados em Amigos permite desbloquear. Bloquear encerra amizades e solicitações existentes, impede novas interações e oculta ambos os perfis na descoberta, inclusive em versões anteriores. Desbloquear não restaura amizades. Denúncias por categoria são privadas, limitadas a 20 por dia e a uma pendente por par; não geram punição automática. A revisão é responsabilidade de administradores autorizados pelo painel do Supabase (tabela user_reports); não existe painel de moderação dentro do Regor. A central de notificações apresenta solicitações recebidas e amizades aceitas, com marcação individual ou coletiva de leitura. A contagem no cabeçalho é atualizada a cada 30 segundos durante a sessão. Avisos de vínculos cancelados, recusados, removidos ou bloqueados são retirados; não há notificações do sistema operacional nem push. Aplique as migrações e valide com contas de teste antes da distribuição ampla.
+Em **Descobrir**, busque perfis visíveis e envie uma solicitação. Ambos os perfis precisam permitir descoberta para criar a solicitação. Ao preencher o primeiro perfil, a opção de aparecer em Descobrir vem marcada e pode ser desmarcada antes de salvar; as escolhas de perfis existentes são preservadas. O banco mantém o padrão restritivo para clientes que não enviam uma escolha explícita. Na aba **Amigos**, consulte as recebidas, enviadas e aceitas, aceite ou recuse solicitações, cancele envios ou remova amizades. Uma recusa impede novos envios para o mesmo par nesta versão. A lista mostra somente os relacionamentos da conta autenticada; e-mails não são retornados.  Bloqueios e denúncias estão disponíveis nos cartões de perfis; a seção Usuários bloqueados em Amigos permite desbloquear. Bloquear encerra amizades e solicitações existentes, impede novas interações e oculta ambos os perfis na descoberta, inclusive em versões anteriores. Desbloquear não restaura amizades. Denúncias por categoria são privadas, limitadas a 20 por dia e a uma pendente por par; não geram punição automática. A revisão é responsabilidade de administradores autorizados pelo painel do Supabase (tabela user_reports); não existe painel de moderação dentro do Regor. A central de notificações apresenta solicitações recebidas e amizades aceitas, com marcação individual ou coletiva de leitura. A contagem no cabeçalho é atualizada a cada 30 segundos durante a sessão. Avisos de vínculos cancelados, recusados, removidos ou bloqueados são retirados; não há notificações do sistema operacional nem push. Valide com contas de teste antes da distribuição ampla.
 
 ## Espaço pessoal de estudo e publicações
 
@@ -172,7 +176,7 @@ As telas Comunidades e Publicações oferecem temas de estudo e rascunhos pessoa
 
 ## Próximas etapas
 
-- [x] Validar a conexão ao PostgreSQL hospedado e criar a primeira migração.
+- [x] Validar a conexão ao PostgreSQL hospedado e criar o schema inicial.
 - [x] Implementar entrada com e-mail e Google e edição do nome no próprio perfil.
 - [x] Implementar edição da bio do próprio perfil (até 160 caracteres).
 - [x] Implementar solicitações e gerenciamento de amizades.
@@ -182,14 +186,14 @@ As telas Comunidades e Publicações oferecem temas de estudo e rascunhos pessoa
 - [x] Implementar central de notificações de amizades.
 - [x] Implementar mensagens textuais no piloto fechado e fila administrativa de denúncias.
 - [ ] Validar o piloto e implementar painel gráfico de moderação.
-- [x] Preparar empacotamento multiplataforma e launcher de atualizações.
+- [x] Preparar empacotamento multiplataforma com dois JARs independentes.
 - [ ] Validar os JARs nos sistemas de destino antes da entrega.
 
 A proteção de dados pessoais, a moderação, a segurança das contas e a separação adequada de permissões devem acompanhar o desenvolvimento das funcionalidades sociais.
 
 ## Distribuição automatizada
 
-Veja [o guia de releases](docs/releases.md) para gerar e publicar o launcher e os pacotes multiplataforma.
+Veja [o guia de releases](docs/releases.md) para gerar e publicar os dois JARs independentes.
 
 ## Confirmação por código
 
