@@ -64,6 +64,22 @@ final class SupabaseAuth {
         return exchange("password", Map.of("email", email, "password", password));
     }
 
+    Session refresh(String token) {
+        return exchange("refresh_token", Map.of("refresh_token", token));
+    }
+
+    void revoke(Session session) {
+        try {
+            HTTP.send(request("/auth/v1/logout?scope=local")
+                .header("Authorization", "Bearer " + session.accessToken())
+                .POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.discarding());
+        } catch (IOException ignored) {
+            // The local credential is already cleared; a network failure must not restore it.
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     Session exchangeCode(String code, String verifier) {
         return exchange("pkce", Map.of("auth_code", code, "code_verifier", verifier));
     }
@@ -136,6 +152,10 @@ final class SupabaseAuth {
                 .build();
             var response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
+                if (path.endsWith("grant_type=refresh_token")
+                        && (response.statusCode() == 400 || response.statusCode() == 401)) {
+                    throw new SessionExpiredException();
+                }
                 throw signInError(response.statusCode(), response.body());
             }
             return verifyUser(JSON.readTree(response.body()));
@@ -168,7 +188,10 @@ final class SupabaseAuth {
             throw new IllegalStateException("A conta autenticada não pôde ser confirmada.");
         }
         try {
-            return new Session(UUID.fromString(id), email, token);
+            String refreshToken = login.path("refresh_token").asText("");
+            long expiresIn = Math.max(1, login.path("expires_in").asLong(3600));
+            return new Session(UUID.fromString(id), email, token, refreshToken,
+                java.time.Instant.now().plusSeconds(Math.min(expiresIn, 86400)));
         } catch (IllegalArgumentException error) {
             throw new IllegalStateException("A conta autenticada não pôde ser confirmada.");
         }
@@ -195,10 +218,39 @@ final class SupabaseAuth {
         });
     }
 
-    record Session(UUID userId, String email, String accessToken) {
-        @Override
-        public String toString() {
-            return "Sessão Supabase";
+    static final class SessionExpiredException extends IllegalStateException {
+        SessionExpiredException() { super("Sua sessão expirou. Entre novamente."); }
+    }
+
+    static final class Session {
+        private final UUID userId;
+        private final String email;
+        private volatile Credentials credentials;
+
+        Session(UUID userId, String email, String accessToken, String refreshToken, java.time.Instant expiresAt) {
+            this.userId = userId;
+            this.email = email;
+            credentials = new Credentials(accessToken, refreshToken, expiresAt);
+        }
+
+        UUID userId() { return userId; }
+        String email() { return email; }
+        String accessToken() { return credentials.accessToken(); }
+        String refreshToken() { return credentials.refreshToken(); }
+
+        boolean needsRefresh(java.time.Instant now) {
+            return !credentials.refreshToken().isBlank() && !credentials.expiresAt().isAfter(now.plusSeconds(120));
+        }
+
+        void replaceWith(Session renewed) {
+            if (!userId.equals(renewed.userId()) || renewed.refreshToken().isBlank())
+                throw new SessionExpiredException();
+            credentials = renewed.credentials;
+        }
+
+        @Override public String toString() { return "Sessão Supabase"; }
+        private record Credentials(String accessToken, String refreshToken, java.time.Instant expiresAt) {
+            @Override public String toString() { return "Credenciais Supabase"; }
         }
     }
 }

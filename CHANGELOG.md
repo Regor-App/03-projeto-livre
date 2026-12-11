@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.1 — sessão persistente
+
+- Opção Manter conectado, independente de lembrar o e-mail. Restauração de sessão verificada pelo Supabase ao iniciar e renovação durante o uso.
+- Tokens de renovação protegidos pelo cofre do sistema: Windows DPAPI, macOS Keychain e Linux Secret Service (secret-tool). Sem fallback em texto puro ou senha salva.
+- Saída explícita remove a credencial local e tenta revogar somente a sessão atual. Falhas transitórias de rede não invalidam deliberadamente a credencial salva.
+- Testes unitários de rotação de tokens e escopo do cofre. Validar manualmente persistência, logout e expiração nas plataformas suportadas.
+
 ## 1.11.0 — notificações
 
 - Central de notificações de solicitações recebidas e amizades aceitas, com marcação individual ou coletiva de leitura e atalho para Amigos.

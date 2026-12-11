@@ -2,7 +2,7 @@ package app.regor.desktop;
 
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.prefs.Preferences;
 
 import javafx.animation.KeyFrame;
@@ -35,7 +35,7 @@ import javafx.util.Duration;
 
 final class AuthView extends BorderPane {
     private final ApiClient api;
-    private final Consumer<SupabaseAuth.Session> onLogin;
+    private final BiConsumer<SupabaseAuth.Session, Boolean> onLogin;
     private final Label title = label("", "auth-title");
     private final Label lead = label("", "auth-lead");
     private final Label status = label("", "auth-status");
@@ -46,6 +46,7 @@ final class AuthView extends BorderPane {
     private final TextField visiblePassword = new TextField();
     private final ToggleButton reveal = new ToggleButton();
     private final CheckBox remember = new CheckBox("Lembrar meu e-mail");
+    private final CheckBox keepSession = new CheckBox("Manter conectado neste dispositivo");
     private final Hyperlink forgot = new Hyperlink("Esqueceu a senha?");
     private final HBox loginOptions = new HBox(12, remember, new Region(), forgot);
     private final ToggleButton loginTab = new ToggleButton("Entrar");
@@ -65,7 +66,7 @@ final class AuthView extends BorderPane {
     private EmailCodeDialog emailConfirmation;
     private final Hyperlink confirmEmail = new Hyperlink("Confirmar meu e-mail");
 
-    AuthView(ApiClient api, Consumer<SupabaseAuth.Session> onLogin) {
+    AuthView(ApiClient api, BiConsumer<SupabaseAuth.Session, Boolean> onLogin) {
         this.api = api;
         this.onLogin = onLogin;
         getStyleClass().add("auth-root");
@@ -94,6 +95,8 @@ final class AuthView extends BorderPane {
         email.setText(savedEmail);
         remember.setSelected(!savedEmail.isEmpty());
         remember.setTooltip(new Tooltip("Guarda apenas o e-mail neste computador."));
+        keepSession.setSelected(true);
+        keepSession.setTooltip(new Tooltip("Use somente em um dispositivo pessoal. Desmarque em computadores compartilhados."));
         remember.setOnAction(event -> {
             if (!remember.isSelected()) {
                 preferences.remove("remembered-email");
@@ -142,7 +145,7 @@ final class AuthView extends BorderPane {
         var confirmation = label("Você receberá um código para confirmar seu e-mail.", "auth-hint");
         confirmation.visibleProperty().bind(loginOptions.visibleProperty().not());
         confirmation.managedProperty().bind(confirmation.visibleProperty());
-        var signIn = new VBox(16, compactIdentity, navigation, heading, fields, loginOptions, submit, divider, google, status,
+        var signIn = new VBox(16, compactIdentity, navigation, heading, fields, loginOptions, keepSession, submit, divider, google, status,
             confirmEmail, availability, confirmation);
         signIn.setAlignment(Pos.TOP_CENTER);
         signIn.getStyleClass().add("auth-form");
@@ -395,7 +398,7 @@ final class AuthView extends BorderPane {
             }
             password.clear();
             try {
-                onLogin.accept(session);
+                onLogin.accept(session, keepSession.isSelected());
             } catch (RuntimeException errorOpeningDashboard) {
                 setBusy(false, false);
                 status.setText("Não foi possível abrir o painel. Tente entrar novamente.");
@@ -421,8 +424,11 @@ final class AuthView extends BorderPane {
         forgot.setDisable(busy);
         confirmEmail.setDisable(busy);
         remember.setDisable(busy);
+        keepSession.setDisable(busy);
         google.setDisable(busy && !canCancelGoogle);
     }
+
+    void notice(String message) { status.setText(message); }
 
     void dispose() {
         disposed = true;

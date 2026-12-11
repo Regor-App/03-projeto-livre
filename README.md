@@ -12,6 +12,10 @@ O launcher permite escolher releases anteriores com manifesto de integridade, ba
 
 A versão disponível para download depende da última release publicada. Consulte [o changelog](CHANGELOG.md) para acompanhar o código em desenvolvimento.
 
+## Sessão persistente
+
+Ao entrar, deixe **Manter conectado neste dispositivo** marcado somente em um computador pessoal. O aplicativo guarda o token de renovação no cofre do sistema (DPAPI no Windows, Keychain no macOS, Secret Service via secret-tool no Linux), nunca a senha. A sessão é restaurada e renovada pelo Supabase. Se o cofre não estiver disponível, o login continua funcionando sem persistência. Sair da conta limpa a credencial local e tenta revogar a sessão atual no Supabase, sem encerrar outras sessões. A opção de lembrar o e-mail permanece independente. Valide o cofre de cada sistema antes da distribuição ampla.
+
 ## Acessibilidade e navegação
 
 Em Configurações, é possível pular a animação de abertura na próxima execução e consultar a versão instalada. Use Ctrl (Windows/Linux) ou Command (macOS) + 1 para Início, + 2 para Perfil e + 3 para Configurações.
