@@ -107,7 +107,7 @@ Em outro terminal, execute a interface:
 mvn -f src/desktop/pom.xml javafx:run
 ```
 
-Clique em **Verificar conexão** na tela inicial. O perfil padrão `standalone` permite testar essa etapa sem um banco configurado.
+Clique em **Verificar conexão** na tela inicial. O perfil padrão `standalone` permite testar essa etapa sem um banco configurado. O launcher usa esse perfil e não precisa de chave privada do Supabase. Os serviços adicionais do backend são ativados apenas com o perfil `database`, que requer configuração de banco e credenciais do servidor. A rota de cadastro é única em cada modo.
 
 ## Gerar o JAR
 

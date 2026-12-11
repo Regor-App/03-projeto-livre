@@ -14,6 +14,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("standalone")
 class HealthControllerTest {
     @Autowired MockMvc mvc;
+    @Autowired org.springframework.context.ApplicationContext context;
+
+    @Test
+    void standaloneDoesNotRequirePrivilegedServices() {
+        org.junit.jupiter.api.Assertions.assertEquals(1, context.getBeansOfType(RegistrationController.class).size());
+        org.junit.jupiter.api.Assertions.assertTrue(context.getBeansOfType(AuthController.class).isEmpty());
+        org.junit.jupiter.api.Assertions.assertTrue(context.getBeansOfType(SupabaseConfig.class).isEmpty());
+        org.junit.jupiter.api.Assertions.assertTrue(context.getBeansOfType(org.springframework.jdbc.core.JdbcTemplate.class).isEmpty());
+    }
 
     @Test
     void healthReturnsUp() throws Exception {
