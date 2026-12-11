@@ -12,6 +12,7 @@ class SupabaseFriendsTest {
         assertEquals(List.of(SupabaseFriends.Action.CANCEL), SupabaseFriends.State.OUTGOING.actions());
         assertEquals(List.of(SupabaseFriends.Action.REMOVE), SupabaseFriends.State.FRIEND.actions());
         assertTrue(SupabaseFriends.State.UNAVAILABLE.actions().isEmpty());
+        assertTrue(SupabaseFriends.State.BLOCKED.actions().isEmpty());
     }
 
     @Test void readsProfilesWithExplicitRelationship() {
@@ -22,6 +23,14 @@ class SupabaseFriendsTest {
         assertEquals(UUID.fromString("00000000-0000-0000-0000-000000000001"), result.getFirst().id());
         assertEquals(SupabaseFriends.State.INCOMING, result.getFirst().state());
         assertTrue(SupabaseFriends.parsePeople("[]").isEmpty());
+    }
+
+    @Test void readsBlockedProfile() {
+        var result = SupabaseFriends.parsePeople("""
+            [{"id":"00000000-0000-0000-0000-000000000001","display_name":"Teste","bio":"","relationship":"blocked"}]
+            """);
+        assertEquals(SupabaseFriends.State.BLOCKED, result.getFirst().state());
+        assertEquals(5, SupabaseFriends.Reason.values().length);
     }
 
     @Test void rejectsMalformedAndUnknownState() {

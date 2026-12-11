@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 — segurança e privacidade
+
+- Bloquear, desbloquear e denunciar perfis nas áreas Amigos e Descobrir, com confirmação e feedback. Lista privada de bloqueios.
+- Bloqueios interrompem amizades e solicitações, impedem novas interações e ocultam perfis de ambas as partes, incluindo a descoberta legada. Desbloquear não restaura vínculos.
+- Denúncias por categoria com limite de 20 em 24 horas e uma pendente por par, sem acesso por outros usuários nem penalidade automática. Revisão administrativa pelo Supabase; painel de moderação pendente.
+- RPCs autenticadas com checagem do ator, bloqueio concorrente por par, tabelas restritas com RLS e funções privilegiadas no schema privado. Atualiza descoberta legada para SECURITY INVOKER.
+- Aplicar migração, validar com contas de teste e conferir interface JavaFX.
+
 ## 1.9.1 — identidade visual e visibilidade inicial
 
 - Opção de aparecer em Descobrir inicialmente marcada ao preencher o primeiro perfil; escolha revisável antes de salvar. Perfis existentes preservam a preferência registrada, e o padrão restritivo do banco permanece como proteção para clientes que não enviam uma escolha explícita.

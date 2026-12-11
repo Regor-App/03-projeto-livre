@@ -31,7 +31,7 @@ final class FriendsView extends VBox {
         refreshButton.setOnAction(event -> refresh());
         var heading = new HBox(8, title, space, refreshButton);
         heading.setAlignment(Pos.CENTER_LEFT);
-        var subtitle = new Label("Gerencie suas amizades e solicitações. Para adicionar alguém, abra Descobrir.");
+        var subtitle = new Label("Gerencie amizades, solicitações e bloqueios. Para adicionar alguém, abra Descobrir.");
         subtitle.getStyleClass().add("page-lead");
         subtitle.setWrapText(true);
         var scroll = new ScrollPane(results);
@@ -48,7 +48,11 @@ final class FriendsView extends VBox {
         refreshButton.setDisable(true);
         results.getChildren().clear();
         status.loading("Carregando amizades…");
-        friends.connections().whenComplete((people, error) -> Platform.runLater(() -> {
+        friends.connections().thenCombine(friends.blocked(), (connections, blocked) -> {
+            var all = new java.util.ArrayList<>(connections);
+            all.addAll(blocked);
+            return all;
+        }).whenComplete((people, error) -> Platform.runLater(() -> {
             if (load != generation) return;
             refreshButton.setDisable(false);
             if (error != null) {
@@ -59,6 +63,7 @@ final class FriendsView extends VBox {
             section("Recebidas", SupabaseFriends.State.INCOMING, people);
             section("Enviadas", SupabaseFriends.State.OUTGOING, people);
             section("Meus amigos", SupabaseFriends.State.FRIEND, people);
+            section("Usuários bloqueados", SupabaseFriends.State.BLOCKED, people);
         }));
     }
 

@@ -32,6 +32,34 @@ final class SupabaseFriends {
         return get("friend_connections");
     }
 
+    CompletableFuture<List<Person>> blocked() {
+        return get("friend_blocked");
+    }
+
+    CompletableFuture<Void> block(UUID target, boolean block) {
+        return mutation("friend_block", Map.of("target_id", target.toString(),
+            "action_name", block ? "block" : "unblock"), "Não foi possível alterar o bloqueio. Atualize a lista.");
+    }
+
+    CompletableFuture<Void> report(UUID target, Reason reason) {
+        return mutation("friend_report", Map.of("target_id", target.toString(),
+            "reason_name", reason.name().toLowerCase(Locale.ROOT)),
+            "Denúncia indisponível. Pode já existir uma denúncia pendente ou o limite diário ter sido atingido.");
+    }
+
+    private CompletableFuture<Void> mutation(String path, Map<String, String> values, String failure) {
+        try {
+            var body = JSON.writeValueAsString(values);
+            return SupabaseAuth.sendAsync(request(path).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build()).thenAccept(response -> {
+                    check(response);
+                    if (!"true".equals(response.body().strip())) throw new IllegalStateException(failure);
+                });
+        } catch (JsonProcessingException error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
     private CompletableFuture<List<Person>> get(String path) {
         return SupabaseAuth.sendAsync(request(path).GET().build()).thenApply(response -> {
             check(response);
@@ -94,7 +122,7 @@ final class SupabaseFriends {
 
     enum Action { REQUEST, ACCEPT, DECLINE, CANCEL, REMOVE }
     enum State {
-        NONE, INCOMING, OUTGOING, FRIEND, UNAVAILABLE;
+        NONE, INCOMING, OUTGOING, FRIEND, UNAVAILABLE, BLOCKED;
 
         List<Action> actions() {
             return switch (this) {
@@ -102,9 +130,20 @@ final class SupabaseFriends {
                 case INCOMING -> List.of(Action.ACCEPT, Action.DECLINE);
                 case OUTGOING -> List.of(Action.CANCEL);
                 case FRIEND -> List.of(Action.REMOVE);
-                case UNAVAILABLE -> List.of();
+                case UNAVAILABLE, BLOCKED -> List.of();
             };
         }
+    }
+
+    enum Reason {
+        HARASSMENT("Assédio ou intimidação"),
+        SPAM("Spam ou fraude"),
+        IMPERSONATION("Falsidade de identidade"),
+        INAPPROPRIATE("Conteúdo inadequado"),
+        OTHER("Outro");
+        private final String label;
+        Reason(String label) { this.label = label; }
+        @Override public String toString() { return label; }
     }
 
     record Person(UUID id, String displayName, String bio, State state) {}
