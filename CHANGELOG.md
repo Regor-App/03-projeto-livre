@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0 — notificações
+
+- Central de notificações de solicitações recebidas e amizades aceitas, com marcação individual ou coletiva de leitura e atalho para Amigos.
+- Contagem de não lidas no cabeçalho, atualizada a cada 30 segundos enquanto o painel está ativo. Atualização manual da lista; sem push externo.
+- Geração por trigger confiável no banco, incluindo solicitações pendentes existentes. Avisos associados a vínculos cancelados, recusados, removidos ou bloqueados são excluídos.
+- RPCs autenticadas e restritas ao destinatário; sem acesso direto à tabela. Testes de leitura e validação de respostas. Aplicar migração antes da distribuição.
+
 ## 1.10.0 — segurança e privacidade
 
 - Bloquear, desbloquear e denunciar perfis nas áreas Amigos e Descobrir, com confirmação e feedback. Lista privada de bloqueios.
