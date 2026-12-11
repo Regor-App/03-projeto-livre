@@ -153,3 +153,7 @@
 .dark-dashboard .sidebar-toggle { -fx-background-color: #493039; }
 .dark-dashboard .sidebar-toggle:hover { -fx-background-color: #5e3945; }
 .dark-dashboard .sidebar-toggle:focused { -fx-border-color: #f4aebd; }
+
+.swipe-photo { -fx-background-color: #e8dfe0; -fx-background-radius: 12; -fx-cursor: hand; }
+.swipe-decision { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #741823; -fx-padding: 12; -fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 8; }
+.dark-dashboard .swipe-photo { -fx-background-color: #31272b; }

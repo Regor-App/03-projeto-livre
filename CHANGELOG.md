@@ -1,5 +1,65 @@
 # Changelog
 
+## 1.13.2 — redesign do onboarding
+
+- Tema escuro próprio, progresso e voltar no topo, conteúdo rolável e navegação fixa no rodapé. Opções em chips selecionáveis, interesses agrupados e contadores.
+- Etapas opcionais podem ser puladas; fotos em grade com cinco posições, prévias, adição, substituição e remoção. Mantém as categorias de amizade e os campos privados existentes.
+- Sem alterações no banco, sem localização ou novas categorias de dados. Validação visual em JavaFX pendente.
+
+## 1.13.1 — tela de verificação de sessão
+
+- Remove o indicador circular das telas de espera da sessão, aumenta a marca de 76 para 156 pixels e elimina o fundo branco da logo JPEG por transparência, mantendo o fundo original da interface e o texto de status.
+- Sem alteração na lógica de autenticação, restauração de sessão ou onboarding. Validação visual manual pendente.
+
+## 1.13.0 — criação inicial do perfil
+
+- Assistente de oito etapas após autenticação de contas sem perfil, com progresso, voltar, validação e revisão. Nome, aniversário, gênero opcional, objetivos de amizade/estudo/comunidades, hábitos, interesses e até cinco fotos opcionais.
+- Perfil inicialmente oculto; aniversário e preferências privados, idade calculada exibida apenas ao próprio titular. Não coleta localização nem filtra pessoas por distância. Fotos passam por recodificação e não são divulgadas automaticamente.
+- Conclusão atômica no banco, preservando perfis existentes. Recuperação de erro na verificação inicial e testes de idade. Migração necessária; validação manual da interface pendente.
+
+## 1.12.0 — descoberta por cartões
+
+- Um perfil por vez, carrossel de até cinco fotos, botões Like e Ignorar e gestos de arrastar horizontalmente. Like usa o fluxo de solicitação de amizade; ignorados são privados e podem ser revisitados.
+- Gerenciamento de fotos em Minhas fotos, com confirmação de compartilhamento, recodificação JPEG e limite de tamanho. Fotos não são públicas e respeitam visibilidade e bloqueios.
+- Mantém denúncia e bloqueio no cartão; perfis com vínculo existente são gerenciados em Amigos. Novas RPCs com acesso restrito ao usuário autenticado.
+- Aplicar migração e validar a interface, os formatos de imagem e o fluxo de compartilhamento. Moderação de conteúdo ainda depende de revisão administrativa. Mensagens privadas ficam para versão posterior.
+
+## 1.11.1 — sessão persistente
+
+- Opção Manter conectado, independente de lembrar o e-mail. Restauração de sessão verificada pelo Supabase ao iniciar e renovação durante o uso.
+- Tokens de renovação protegidos pelo cofre do sistema: Windows DPAPI, macOS Keychain e Linux Secret Service (secret-tool). Sem fallback em texto puro ou senha salva.
+- Saída explícita remove a credencial local e tenta revogar somente a sessão atual. Falhas transitórias de rede não invalidam deliberadamente a credencial salva.
+- Testes unitários de rotação de tokens e escopo do cofre. Validar manualmente persistência, logout e expiração nas plataformas suportadas.
+
+## 1.11.0 — notificações
+
+- Central de notificações de solicitações recebidas e amizades aceitas, com marcação individual ou coletiva de leitura e atalho para Amigos.
+- Contagem de não lidas no cabeçalho, atualizada a cada 30 segundos enquanto o painel está ativo. Atualização manual da lista; sem push externo.
+- Geração por trigger confiável no banco, incluindo solicitações pendentes existentes. Avisos associados a vínculos cancelados, recusados, removidos ou bloqueados são excluídos.
+- RPCs autenticadas e restritas ao destinatário; sem acesso direto à tabela. Testes de leitura e validação de respostas. Aplicar migração antes da distribuição.
+
+## 1.10.0 — segurança e privacidade
+
+- Bloquear, desbloquear e denunciar perfis nas áreas Amigos e Descobrir, com confirmação e feedback. Lista privada de bloqueios.
+- Bloqueios interrompem amizades e solicitações, impedem novas interações e ocultam perfis de ambas as partes, incluindo a descoberta legada. Desbloquear não restaura vínculos.
+- Denúncias por categoria com limite de 20 em 24 horas e uma pendente por par, sem acesso por outros usuários nem penalidade automática. Revisão administrativa pelo Supabase; painel de moderação pendente.
+- RPCs autenticadas com checagem do ator, bloqueio concorrente por par, tabelas restritas com RLS e funções privilegiadas no schema privado. Atualiza descoberta legada para SECURITY INVOKER.
+- Aplicar migração, validar com contas de teste e conferir interface JavaFX.
+
+## 1.9.1 — identidade visual e visibilidade inicial
+
+- Opção de aparecer em Descobrir inicialmente marcada ao preencher o primeiro perfil; escolha revisável antes de salvar. Perfis existentes preservam a preferência registrada, e o padrão restritivo do banco permanece como proteção para clientes que não enviam uma escolha explícita.
+- Marca maior no menu lateral expandido e compacto, abertura sem textos abaixo da marca, título Regor refinado e centralização geométrica da janela de abertura e login inicial na área útil da tela principal.
+- Remove o slogan do painel de login. Validação visual manual permanece necessária.
+
+## 1.9.0 — amizades
+
+- Solicitações em Descobrir e página Amigos com recebidas, enviadas e aceitas; aceitar, recusar, cancelar e remover.
+- Visibilidade opt-in para ambos os perfis ao enviar; pares únicos, limite de 30 solicitações pendentes enviadas e recusa persistente contra novos envios para o mesmo par.
+- RPCs autenticadas com verificação do participante; tabela com RLS e sem acesso direto para clientes. Nenhum e-mail é retornado.
+- Testes unitários para estados, ações disponíveis e respostas inválidas. Aplicar a migração de amizades e validar com contas de teste antes da distribuição.
+- Bloqueio e denúncia ainda serão implementados; esta versão não inclui mensagens.
+
 ## 1.8.1 — correção da transição após confirmação
 
 - Diálogo OTP entrega uma sessão explícita somente após fechar, evitando a corrida entre a janela modal e a troca de cena.

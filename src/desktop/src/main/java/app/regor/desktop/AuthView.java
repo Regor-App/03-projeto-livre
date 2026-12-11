@@ -2,7 +2,7 @@ package app.regor.desktop;
 
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.prefs.Preferences;
 
 import javafx.animation.KeyFrame;
@@ -35,24 +35,23 @@ import javafx.util.Duration;
 
 final class AuthView extends BorderPane {
     private final ApiClient api;
-    private final Consumer<SupabaseAuth.Session> onLogin;
+    private final BiConsumer<SupabaseAuth.Session, Boolean> onLogin;
     private final Label title = label("", "auth-title");
     private final Label lead = label("", "auth-lead");
     private final Label status = label("", "auth-status");
     private final Label passwordHint = label("Use pelo menos 8 caracteres.", "auth-hint");
-    private final TextField name = new TextField();
     private final TextField email = new TextField();
     private final PasswordField password = new PasswordField();
     private final TextField visiblePassword = new TextField();
     private final ToggleButton reveal = new ToggleButton();
     private final CheckBox remember = new CheckBox("Lembrar meu e-mail");
+    private final CheckBox keepSession = new CheckBox("Manter conectado neste dispositivo");
     private final Hyperlink forgot = new Hyperlink("Esqueceu a senha?");
     private final HBox loginOptions = new HBox(12, remember, new Region(), forgot);
     private final ToggleButton loginTab = new ToggleButton("Entrar");
     private final ToggleButton registerTab = new ToggleButton("Criar conta");
     private final Button submit = new Button();
     private final Button google = new Button("Entrar com Google");
-    private final VBox nameField = field("Nome de exibição", name, "M3 15 Q3 9 9 9 Q15 9 15 15 Z M12 4 A3 3 0 1 1 6 4 A3 3 0 1 1 12 4");
     private final VBox fields = new VBox(12);
     private final Preferences preferences = Preferences.userNodeForPackage(AuthView.class);
 
@@ -65,7 +64,7 @@ final class AuthView extends BorderPane {
     private EmailCodeDialog emailConfirmation;
     private final Hyperlink confirmEmail = new Hyperlink("Confirmar meu e-mail");
 
-    AuthView(ApiClient api, Consumer<SupabaseAuth.Session> onLogin) {
+    AuthView(ApiClient api, BiConsumer<SupabaseAuth.Session, Boolean> onLogin) {
         this.api = api;
         this.onLogin = onLogin;
         getStyleClass().add("auth-root");
@@ -85,15 +84,15 @@ final class AuthView extends BorderPane {
         loginTab.setOnAction(event -> selectMode(false));
         registerTab.setOnAction(event -> selectMode(true));
 
-        name.setPromptText("Como podemos chamar você?");
         email.setPromptText("nome@exemplo.com");
-        fields.getChildren().addAll(nameField,
-            field("E-mail", email, "M1 3 H17 V15 H1 Z M1 4 L9 10 L17 4"),
+        fields.getChildren().addAll(field("E-mail", email, "M1 3 H17 V15 H1 Z M1 4 L9 10 L17 4"),
             passwordField(), passwordHint);
         String savedEmail = preferences.get("remembered-email", "");
         email.setText(savedEmail);
         remember.setSelected(!savedEmail.isEmpty());
         remember.setTooltip(new Tooltip("Guarda apenas o e-mail neste computador."));
+        keepSession.setSelected(true);
+        keepSession.setTooltip(new Tooltip("Use somente em um dispositivo pessoal. Desmarque em computadores compartilhados."));
         remember.setOnAction(event -> {
             if (!remember.isSelected()) {
                 preferences.remove("remembered-email");
@@ -142,7 +141,7 @@ final class AuthView extends BorderPane {
         var confirmation = label("Você receberá um código para confirmar seu e-mail.", "auth-hint");
         confirmation.visibleProperty().bind(loginOptions.visibleProperty().not());
         confirmation.managedProperty().bind(confirmation.visibleProperty());
-        var signIn = new VBox(16, compactIdentity, navigation, heading, fields, loginOptions, submit, divider, google, status,
+        var signIn = new VBox(16, compactIdentity, navigation, heading, fields, loginOptions, keepSession, submit, divider, google, status,
             confirmEmail, availability, confirmation);
         signIn.setAlignment(Pos.TOP_CENTER);
         signIn.getStyleClass().add("auth-form");
@@ -155,7 +154,6 @@ final class AuthView extends BorderPane {
         status.setMaxWidth(Double.MAX_VALUE);
         status.managedProperty().bind(status.visibleProperty());
         status.visibleProperty().bind(status.textProperty().isNotEmpty());
-        nameField.managedProperty().bind(nameField.visibleProperty());
         passwordHint.managedProperty().bind(passwordHint.visibleProperty());
 
         var canvas = new StackPane(signIn);
@@ -175,9 +173,7 @@ final class AuthView extends BorderPane {
     }
 
     private StackPane brandPanel() {
-        var tagline = label("Seu espaço para conexões.", "auth-brand-tagline");
-        tagline.setWrapText(true);
-        var identity = new VBox(12, RegorLogo.light(150), label("Regor", "auth-brand-name"), tagline);
+        var identity = new VBox(12, RegorLogo.light(150), label("Regor", "auth-brand-name"));
         identity.setAlignment(Pos.CENTER);
         identity.getStyleClass().add("auth-identity");
 
@@ -219,7 +215,6 @@ final class AuthView extends BorderPane {
         (registration ? registerTab : loginTab).setSelected(true);
         title.setText(registration ? "Crie sua conta" : "Bem-vindo de volta");
         lead.setText(registration ? "Preencha seus dados para começar." : "Acesse sua conta para continuar no Regor.");
-        nameField.setVisible(registration);
         passwordHint.setVisible(registration);
         loginOptions.setVisible(!registration);
         submit.setText(registration ? "Criar minha conta" : "Entrar");
@@ -236,7 +231,6 @@ final class AuthView extends BorderPane {
         if (busy || disposed) return;
         String address = email.getText().strip();
         String secret = password.getText();
-        String displayName = name.getText().strip();
         if (!AuthValidation.isEmail(address)) {
             status.setText("Informe um e-mail válido.");
             email.requestFocus();
@@ -245,11 +239,6 @@ final class AuthView extends BorderPane {
         if (secret.isEmpty()) {
             status.setText("Informe sua senha.");
             (reveal.isSelected() ? visiblePassword : password).requestFocus();
-            return;
-        }
-        if (registering && (!AuthValidation.isDisplayName(displayName))) {
-            status.setText("Informe um nome de exibição de 1 a 60 caracteres.");
-            name.requestFocus();
             return;
         }
         if (registering && !AuthValidation.isNewPassword(secret)) {
@@ -261,7 +250,7 @@ final class AuthView extends BorderPane {
         reveal.setSelected(false);
         password.clear();
         if (registering) {
-            submitRegistration(displayName, address, secret);
+            submitRegistration("Novo usuário", address, secret);
         } else {
             status.setText("Entrando…");
             SupabaseAuth.signInWithPassword(address, secret)
@@ -397,7 +386,7 @@ final class AuthView extends BorderPane {
             }
             password.clear();
             try {
-                onLogin.accept(session);
+                onLogin.accept(session, keepSession.isSelected());
             } catch (RuntimeException errorOpeningDashboard) {
                 setBusy(false, false);
                 status.setText("Não foi possível abrir o painel. Tente entrar novamente.");
@@ -423,8 +412,11 @@ final class AuthView extends BorderPane {
         forgot.setDisable(busy);
         confirmEmail.setDisable(busy);
         remember.setDisable(busy);
+        keepSession.setDisable(busy);
         google.setDisable(busy && !canCancelGoogle);
     }
+
+    void notice(String message) { status.setText(message); }
 
     void dispose() {
         disposed = true;

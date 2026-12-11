@@ -15,6 +15,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
@@ -57,25 +58,23 @@ final class OpeningAnimation {
         StackPane.setAlignment(version, Pos.TOP_RIGHT);
         StackPane.setMargin(version, new Insets(29, 30, 0, 0));
 
-        var mark = RegorLogo.light(88);
+        var mark = RegorLogo.light(98);
         mark.setOpacity(1);
         mark.setScaleX(0.88);
         mark.setScaleY(0.88);
 
         var name = new Label("Regor");
         name.getStyleClass().addAll("auth-brand-name", "startup-name");
-        name.setStyle("-fx-font-size: 60px; -fx-text-fill: #fffefc;");
-        var subtitle = new Label("Conexões começam aqui");
-        subtitle.setStyle("-fx-font-size: 15px; -fx-text-fill: #f4cfca;");
-        var wordmark = new VBox(-3, name, subtitle);
-        wordmark.setAlignment(Pos.CENTER_LEFT);
+        name.setStyle("-fx-font-family: 'Georgia'; -fx-font-size: 78px; -fx-font-weight: bold; -fx-text-fill: #fffefc;");
+        var wordmark = new VBox(name);
+        wordmark.setAlignment(Pos.CENTER);
         wordmark.setOpacity(1);
         wordmark.setTranslateY(9);
 
-        var identity = new HBox(20, mark, wordmark);
+        var identity = new HBox(16, mark, wordmark);
         identity.setAlignment(Pos.CENTER);
         identity.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        identity.setTranslateY(-19);
+        identity.setTranslateY(-14);
 
         // This is an activity indicator, not a percentage of backend readiness.
         var pulse = new Rectangle(PULSE_WIDTH, 3, Color.web("#f5b4ab"));
@@ -93,8 +92,7 @@ final class OpeningAnimation {
         trackClip.setArcHeight(3);
         track.setClip(trackClip);
 
-        var status = caption("Iniciando Regor", "#f7ded8");
-        var activity = new VBox(12, track, status);
+        var activity = new VBox(track);
         activity.setAlignment(Pos.CENTER);
         activity.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         activity.setOpacity(1);
@@ -146,8 +144,8 @@ final class OpeningAnimation {
 
     void show() {
         window.sizeToScene();
-        window.centerOnScreen();
         window.show();
+        center(window);
         window.toFront();
 
         // Wait for JavaFX pulses after the native window is shown before timing the splash.
@@ -167,6 +165,12 @@ final class OpeningAnimation {
             }
         };
         firstPaint.start();
+    }
+
+    static void center(Stage stage) {
+        var bounds = Screen.getPrimary().getVisualBounds();
+        stage.setX(bounds.getMinX() + (bounds.getWidth() - stage.getWidth()) / 2);
+        stage.setY(bounds.getMinY() + (bounds.getHeight() - stage.getHeight()) / 2);
     }
 
     void stop() {

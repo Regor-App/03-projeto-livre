@@ -25,6 +25,13 @@ public final class DashboardView {
     private final ToggleGroup navigation = new ToggleGroup();
     private final Label pageName = label("Início", "header-page");
     private SupabaseProfiles profiles;
+    private SupabaseOnboarding onboarding;
+    private SupabaseFriends friends;
+    private SupabaseDiscovery discovery;
+    private SupabaseNotifications notifications;
+    private ToggleButton friendsPage, notificationsPage;
+    private Button notificationButton;
+    private long notificationGeneration;
     private ToggleButton home, profile, settings, help, activePage;
     private ProfileView currentProfile;
     private final Preferences preferences = Preferences.userNodeForPackage(DashboardView.class);
@@ -36,8 +43,13 @@ public final class DashboardView {
     void show(Stage stage, SupabaseAuth.Session session, Runnable onLogout) {
         this.session = session;
         this.onLogout = onLogout;
-        profiles = new SupabaseProfiles(SupabaseAuth.fromEnvironment(), session);
-        var brandMark = RegorLogo.dark(40);
+        var auth = SupabaseAuth.fromEnvironment();
+        profiles = new SupabaseProfiles(auth, session);
+        onboarding = new SupabaseOnboarding(auth, session);
+        friends = new SupabaseFriends(auth, session);
+        discovery = new SupabaseDiscovery(auth, session);
+        notifications = new SupabaseNotifications(auth, session);
+        var brandMark = RegorLogo.dark(76);
         var brand = new HBox(brandMark);
         brand.setAccessibleText("Regor");
         brand.setAlignment(Pos.CENTER);
@@ -62,15 +74,20 @@ public final class DashboardView {
         logout.setTooltip(new Tooltip("Sair da conta"));
         logout.setOnAction(event -> confirmLogout());
 
+        friendsPage = nav("Amigos", "M8 9 A3 3 0 1 0 8 3 A3 3 0 1 0 8 9 M1 18 Q1 11 8 11 Q15 11 15 18 M14 3 Q20 6 14 9 M16 12 Q20 14 20 18",
+            () -> showContent(new FriendsView(friends)));
+        notificationsPage = nav("Notificações", "M3 15 H17 L15 12 V7 A5 5 0 0 0 5 7 V12 Z M8 18 H12",
+            () -> showContent(new NotificationsView(notifications, this::refreshNotificationCount, () -> select(friendsPage))));
         sidebar.getChildren().addAll(brand, label("NAVEGAÇÃO", "sidebar-section"), home,
             nav("Descobrir", "M8 2 A6 6 0 1 0 8 14 A6 6 0 1 0 8 2 M12 12 L18 18",
-                () -> showContent(new DiscoverView(profiles))),
-            nav("Amigos", "M8 9 A3 3 0 1 0 8 3 A3 3 0 1 0 8 9 M1 18 Q1 11 8 11 Q15 11 15 18 M14 3 Q20 6 14 9 M16 12 Q20 14 20 18",
-                () -> showUnavailable("Amigos")),
+                () -> showContent(new DiscoverView(friends, discovery))),
+            friendsPage, notificationsPage,
             nav("Mensagens", "M2 3 H18 V14 H9 L4 18 V14 H2 Z", () -> showUnavailable("Mensagens")),
             nav("Comunidades", "M2 3 H8 V9 H2 Z M12 3 H18 V9 H12 Z M2 13 H8 V19 H2 Z M12 13 H18 V19 H12 Z",
                 () -> showUnavailable("Comunidades")),
             label("CONTA", "sidebar-section"), profile,
+            nav("Minhas fotos", "M2 3 H18 V17 H2 Z M5 14 L9 9 L12 12 L14 10 L18 15 M7 7 H7.2",
+                () -> showScrollable(new PhotosView(discovery))),
             settings, help,
             spacer, logout, label("Versão " + AppVersion.current(), "sidebar-version"));
 
@@ -84,7 +101,10 @@ public final class DashboardView {
         var sidebarToggle = new Button();
         sidebarToggle.getStyleClass().add("sidebar-toggle");
         sidebarToggle.setGraphic(icon("M2 3 H18 V17 H2 Z M7 3 V17 M10 7 H15 M10 10 H15 M10 13 H15"));
-        var header = new HBox(12, sidebarToggle, pageName, headerSpace, account);
+        notificationButton = new Button("Notificações");
+        notificationButton.getStyleClass().add("secondary-button");
+        notificationButton.setOnAction(event -> select(notificationsPage));
+        var header = new HBox(12, sidebarToggle, pageName, headerSpace, notificationButton, account);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("dashboard-header");
 
@@ -126,8 +146,8 @@ public final class DashboardView {
             } else {
                 sidebar.getStyleClass().remove("compact-sidebar");
             }
-            brandMark.setFitWidth(compact ? 32 : 40);
-            brandMark.setFitHeight(compact ? 32 : 40);
+            brandMark.setFitWidth(compact ? 42 : 76);
+            brandMark.setFitHeight(compact ? 42 : 76);
             for (var child : sidebar.getChildren()) {
                 if (child instanceof ButtonBase button) {
                     button.setContentDisplay(compact ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT);
@@ -159,6 +179,37 @@ public final class DashboardView {
             if (!canLeavePage()) event.consume();
         });
         stage.centerOnScreen();
+        var poll = new javafx.animation.Timeline(new javafx.animation.KeyFrame(
+            javafx.util.Duration.seconds(30), event -> refreshNotificationCount()));
+        poll.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        stage.sceneProperty().addListener(new javafx.beans.value.ChangeListener<Scene>() {
+            @Override public void changed(javafx.beans.value.ObservableValue<? extends Scene> observable,
+                                          Scene previous, Scene next) {
+                if (next != scene) {
+                    poll.stop();
+                    notificationGeneration++;
+                    stage.sceneProperty().removeListener(this);
+                }
+            }
+        });
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, event -> {
+            poll.stop();
+            notificationGeneration++;
+        });
+        refreshNotificationCount();
+        poll.play();
+    }
+
+    private void refreshNotificationCount() {
+        long generation = ++notificationGeneration;
+        notifications.unread().whenComplete((count, error) -> javafx.application.Platform.runLater(() -> {
+            if (generation != notificationGeneration) return;
+            String value = error != null ? "Notificações · —" : count == 0 ? "Notificações"
+                : "Notificações · " + (count > 99 ? "99+" : count);
+            notificationButton.setText(value);
+            notificationButton.setAccessibleText(error != null ? "Notificações: contagem indisponível"
+                : "Notificações: " + count + " não lidas");
+        }));
     }
 
     private void registerShortcut(Scene scene, KeyCode key, ToggleButton button) {
@@ -220,7 +271,7 @@ public final class DashboardView {
             label("Atualize seu nome, sua bio e as preferências de visibilidade.", "page-lead"), edit);
         accountCard.getStyleClass().add("profile-form");
         var note = new VBox(8, label("Em desenvolvimento", "section-title"),
-            label("Amigos, mensagens e comunidades ainda estão em desenvolvimento.", "page-lead"));
+            label("Encontre perfis visíveis em Descobrir e gerencie solicitações em Amigos. Mensagens e comunidades ainda estão em desenvolvimento.", "page-lead"));
         note.getStyleClass().add("profile-form");
         var configure = new Button("Abrir configurações");
         configure.getStyleClass().add("secondary-button");
@@ -312,7 +363,7 @@ public final class DashboardView {
     }
 
     private void showProfile() {
-        currentProfile = new ProfileView(profiles);
+        currentProfile = new ProfileView(profiles, onboarding);
         showScrollable(currentProfile);
     }
 
