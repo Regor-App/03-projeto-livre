@@ -21,6 +21,11 @@ final class FriendCard {
     }
 
     static VBox create(SupabaseFriends friends, SupabaseFriends.Person person, Runnable refresh, boolean friendshipActions) {
+        return create(friends, person, refresh, friendshipActions, null);
+    }
+
+    static VBox create(SupabaseFriends friends, SupabaseFriends.Person person, Runnable refresh,
+            boolean friendshipActions, Runnable openMessages) {
         var name = new Label(person.displayName());
         name.getStyleClass().add("discover-name");
         name.setWrapText(true);
@@ -64,6 +69,13 @@ final class FriendCard {
 
         var actions = new FlowPane(8, 8);
         var status = new InlineStatus();
+        if (person.state() == SupabaseFriends.State.FRIEND && openMessages != null) {
+            var message = new Button("Enviar mensagem");
+            message.getStyleClass().add("profile-save");
+            message.setAccessibleText("Enviar mensagem para " + person.displayName());
+            message.setOnAction(event -> openMessages.run());
+            actions.getChildren().add(message);
+        }
         for (var action : friendshipActions ? person.state().actions() : java.util.List.<SupabaseFriends.Action>of()) {
             var button = new Button(switch (action) {
                 case REQUEST -> "Adicionar amigo";
