@@ -39,6 +39,7 @@ public final class DashboardView {
     private SupabaseProfiles profiles;
     private SupabaseOnboarding onboarding;
     private SupabaseFriends friends;
+    private java.util.UUID pendingMessageContact;
     private SupabaseDiscovery discovery;
     private SupabaseNotifications notifications;
     private ToggleButton discoverPage, friendsPage, notificationsPage, messagesPage;
@@ -84,11 +85,11 @@ public final class DashboardView {
         discoverPage = nav("Descobrir", "M8 2 A6 6 0 1 0 8 14 A6 6 0 1 0 8 2 M12.5 12.5 L18 18",
             () -> showContent(new DiscoverView(friends, discovery)));
         friendsPage = nav("Amigos", "M8 9 A3 3 0 1 0 8 3 A3 3 0 1 0 8 9 M1 18 Q1 11 8 11 Q15 11 15 18 M14 3 Q20 6 14 9 M16 12 Q20 14 20 18",
-            () -> showContent(new FriendsView(friends)));
+            () -> showContent(new FriendsView(friends, this::openFriendMessages)));
         notificationsPage = nav("Notificações", "M3 15 H17 L15 12 V7 A5 5 0 0 0 5 7 V12 Z M8 18 H12",
             () -> showContent(new NotificationsView(notifications, this::refreshNotificationCount, () -> select(friendsPage))));
         messagesPage = nav("Mensagens", "M2 3 H18 V14 H9 L4 18 V14 H2 Z",
-            () -> showContent(new MessagesView(new SupabaseMessages(auth, session), friends)));
+            () -> showContent(new MessagesView(new SupabaseMessages(auth, session), friends, pendingMessageContact)));
         profile = nav("Meu perfil", "M10 10 A4 4 0 1 0 10 2 A4 4 0 1 0 10 10 M2 18 Q2 12 10 12 Q18 12 18 18", this::showProfile);
         settings = nav("Configurações", "M10 2 V5 M10 15 V18 M2 10 H5 M15 10 H18 M4 4 L6 6 M14 14 L16 16 M4 16 L6 14 M14 6 L16 4 M14 10 A4 4 0 1 0 6 10 A4 4 0 1 0 14 10", this::showSettings);
         help = nav("Ajuda", "M18 10 A8 8 0 1 1 2 10 A8 8 0 1 1 18 10 M7 7 Q7 4 10 4 Q15 4 13 8 L10 11 V12 M10 15 V16", this::showHelp);
@@ -292,6 +293,15 @@ public final class DashboardView {
 
     private static SVGPath icon(String path) {
         return RegorUi.icon(path);
+    }
+
+    private void openFriendMessages(java.util.UUID contactId) {
+        pendingMessageContact = contactId;
+        try {
+            select(messagesPage);
+        } finally {
+            pendingMessageContact = null;
+        }
     }
 
     private void select(ToggleButton button) {
