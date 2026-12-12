@@ -63,7 +63,7 @@ final class MessagesView extends VBox {
 
         var title = new Label("Mensagens");
         title.getStyleClass().add("page-title");
-        var lead = new Label("Conversas de texto com contatos conhecidos e autorizados. A descoberta de perfis não libera mensagens.");
+        var lead = new Label("Conversas de texto entre amigos adultos. Menores de 18 anos precisam de autorização. A descoberta de perfis não libera mensagens.");
         lead.setWrapText(true);
         lead.getStyleClass().add("page-lead");
         refresh.getStyleClass().add("secondary-button");
@@ -75,7 +75,7 @@ final class MessagesView extends VBox {
 
         contacts.getStyleClass().add("chat-contacts");
         VBox.setVgrow(contacts, Priority.ALWAYS);
-        var emptyContacts = new Label("Nenhum contato autorizado");
+        var emptyContacts = new Label("Nenhum contato disponível");
         emptyContacts.getStyleClass().add("page-lead");
         emptyContacts.setWrapText(true);
         emptyContacts.setStyle("-fx-text-alignment: center;");
@@ -218,7 +218,7 @@ final class MessagesView extends VBox {
         conversationAvatar.getChildren().setAll(RegorUi.iconBox(CHAT_ICON, 38));
         thread.getChildren().add(RegorUi.emptyState(CHAT_ICON,
             "Nenhuma conversa selecionada",
-            "Escolha um contato autorizado na coluna ao lado para visualizar o histórico e enviar mensagens."));
+            "Escolha um contato na coluna ao lado para visualizar o histórico e enviar mensagens."));
     }
 
     private void reload() {
@@ -251,7 +251,7 @@ final class MessagesView extends VBox {
                     replacing = false;
                     busy = false;
                     updateButtons();
-                    status.error("Este amigo ainda não é um contato autorizado para mensagens.");
+                    status.error("As mensagens com este amigo ainda não estão disponíveis.");
                     return;
                 }
                 active = requestedContact;

@@ -742,7 +742,7 @@ revoke all on function regor_moderation.resolve_report(uuid,text) from public, a
 revoke all on public.user_reports from service_role;
 
 
--- Closed, reviewed contact messaging. No automatic approval from discovery or friendship.
+-- Contact messaging. Adult friends may chat directly; anyone under 18 still requires review.
 create schema if not exists regor_chat;
 revoke all on schema regor_chat from public,anon,authenticated,service_role;
 create table if not exists regor_chat.approved_contacts (
@@ -763,9 +763,13 @@ create table if not exists regor_chat.messages (
  body text not null check(char_length(btrim(body)) between 1 and 1000),
  created_at timestamptz not null default clock_timestamp(),
  read_at timestamptz,
- foreign key(requester_id,recipient_id) references regor_chat.approved_contacts(requester_id,recipient_id) on delete cascade,
+ foreign key(requester_id,recipient_id) references public.friendships(requester_id,recipient_id) on delete cascade,
  check(sender_id in (requester_id,recipient_id))
 );
+-- Existing installs: messages now belong to the friendship, not to the approval.
+alter table regor_chat.messages drop constraint if exists messages_requester_id_recipient_id_fkey;
+alter table regor_chat.messages add constraint messages_requester_id_recipient_id_fkey
+ foreign key(requester_id,recipient_id) references public.friendships(requester_id,recipient_id) on delete cascade;
 create index if not exists chat_messages_pair_time on regor_chat.messages(requester_id,recipient_id,created_at desc,id);
 create index if not exists chat_messages_sender_time on regor_chat.messages(sender_id,created_at desc);
 alter table regor_chat.approved_contacts enable row level security;
@@ -783,16 +787,21 @@ create or replace function regor_chat.allowed(actor uuid,other_user uuid)
 returns table(requester_id uuid,recipient_id uuid)
 language sql stable security invoker set search_path=''
 as $$
- select a.requester_id,a.recipient_id from regor_chat.approved_contacts a
- join public.friendships f using(requester_id,recipient_id)
- join public.profile_onboarding x on x.owner_id=a.requester_id
- join public.profile_onboarding y on y.owner_id=a.recipient_id
+ select f.requester_id,f.recipient_id from public.friendships f
+ join public.profile_onboarding x on x.owner_id=f.requester_id
+ join public.profile_onboarding y on y.owner_id=f.recipient_id
  where actor is not null and other_user is not null and actor<>other_user
- and least(a.requester_id,a.recipient_id)=least(actor,other_user)
- and greatest(a.requester_id,a.recipient_id)=greatest(actor,other_user)
- and a.approved_at<=now() and a.expires_at>now() and f.status='accepted'
- and a.age_group=regor_chat.age_group(x.birth_date) and a.age_group=regor_chat.age_group(y.birth_date)
+ and least(f.requester_id,f.recipient_id)=least(actor,other_user)
+ and greatest(f.requester_id,f.recipient_id)=greatest(actor,other_user)
+ and f.status='accepted'
  and not regor_friends_private.is_blocked(actor,other_user)
+ and (
+  (regor_chat.age_group(x.birth_date)='adult' and regor_chat.age_group(y.birth_date)='adult')
+  or exists(select 1 from regor_chat.approved_contacts a
+   where a.requester_id=f.requester_id and a.recipient_id=f.recipient_id
+   and a.approved_at<=now() and a.expires_at>now()
+   and a.age_group=regor_chat.age_group(x.birth_date) and a.age_group=regor_chat.age_group(y.birth_date))
+ )
 $$;
 create or replace function regor_friends_private.chat_contacts()
 returns table(id uuid,display_name text,unread bigint)
@@ -800,7 +809,7 @@ language sql stable security definer set search_path=''
 as $$
  select p.id,p.display_name::text,
  (select count(*) from regor_chat.messages m where m.requester_id=a.requester_id and m.recipient_id=a.recipient_id and m.sender_id<>auth.uid() and m.read_at is null)
- from regor_chat.approved_contacts a
+ from public.friendships a
  join public.profiles p on p.id=case when a.requester_id=auth.uid() then a.recipient_id else a.requester_id end
  where auth.uid() in (a.requester_id,a.recipient_id)
  and exists(select 1 from regor_chat.allowed(auth.uid(),p.id))

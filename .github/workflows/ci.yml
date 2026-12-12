@@ -42,3 +42,4 @@ jobs:
           psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f db/schema.sql
           psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f db/schema.sql
           psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f scripts/schema-test-assertions.sql
+          psql -h localhost -U postgres -d regor_ci -v ON_ERROR_STOP=1 -f scripts/schema-test-chat.sql

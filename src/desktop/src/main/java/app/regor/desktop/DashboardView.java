@@ -323,7 +323,7 @@ public final class DashboardView {
 
         var identity = new VBox(12, kicker,
             label("Um espaço para suas conexões.", "hero-title"),
-            label("Escolha o que compartilhar, converse com contatos autorizados e gerencie sua privacidade.", "hero-copy"),
+            label("Escolha o que compartilhar, converse com amigos e gerencie sua privacidade.", "hero-copy"),
             heroButtons);
         var emblemRing = new StackPane(RegorLogo.transparentMark(96, true));
         emblemRing.getStyleClass().add("hero-emblem-ring");
@@ -347,7 +347,7 @@ public final class DashboardView {
             "M8 2 A6 6 0 1 0 8 14 A6 6 0 1 0 8 2 M12.5 12.5 L18 18", () -> select(discoverPage)), 0, 0);
         grid.add(homeCard("Amigos", "Acompanhe suas conexões ativas, convites recebidos e bloqueios.",
             "M8 9 A3 3 0 1 0 8 3 A3 3 0 1 0 8 9 M1 18 Q1 11 8 11 Q15 11 15 18", () -> select(friendsPage)), 1, 0);
-        grid.add(homeCard("Mensagens", "Converse por texto com contatos conhecidos e aprovados.",
+        grid.add(homeCard("Mensagens", "Converse por texto com seus amigos.",
             "M2 3 H18 V14 H9 L4 18 V14 H2 Z", () -> select(messagesPage)), 0, 1);
         grid.add(homeCard("Configurações", "Personalize o tema claro ou escuro, atalhos e opções de conta.",
             "M2 5 H18 M2 10 H18 M2 15 H18 M6 3 V7 M14 8 V12 M8 13 V17", () -> select(settings)), 1, 1);
