@@ -373,9 +373,11 @@ public final class DashboardView {
     }
 
     private void showSettings() {
-        showScrollable(new SettingsView(session.email(), preferences,
+        var view = new SettingsView(session.email(), preferences,
             this::applyTheme, hidden -> accountChip.setVisible(!hidden),
-            () -> select(profile), this::changePassword, this::confirmLogout, () -> select(help)));
+            () -> select(profile), this::changePassword, this::confirmLogout, () -> select(help));
+        showScrollable(view);
+        AdminAccounts.attach(view, session);
     }
 
     private void showHelp() {

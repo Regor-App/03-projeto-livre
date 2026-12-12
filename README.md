@@ -202,3 +202,9 @@ Veja [o guia de releases](docs/releases.md) para gerar e publicar os dois JARs i
 ## Confirmação por código
 
 Configure os dois modelos em [docs/auth-email](docs/auth-email/README.md) antes de usar a versão 1.7.0. O login Google continua usando o navegador.
+
+## Administração de contas
+
+Em Configurações, o botão Administração aparece após a confirmação da permissão pelo Supabase. Permite consultar nome, usuário, ID, data de cadastro e confirmação de e-mail. A consulta não altera contas.
+
+O responsável pelo banco deve revisar e aplicar uma vez [db/admin_accounts.sql](db/admin_accounts.sql) após o schema inicial. A tabela privada regor_account_private.readers começa vazia. Somente o responsável pelo banco deve incluir ou remover UUIDs autorizados nessa tabela. Não exponha esse schema na Data API. A permissão é consultada a cada busca. Após mudanças, reabra Configurações.

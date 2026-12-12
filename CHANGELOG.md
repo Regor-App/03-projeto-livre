@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.3 — administração no desktop
+
+- Configurações mostra Administração para leitores autorizados pelo banco.
+- Requer a instalação da função de consulta descrita no README.
+
 ## 1.19.2 — painel administrativo local
 
 - Consulta de confirmação de e-mail com busca, filtros e paginação.
