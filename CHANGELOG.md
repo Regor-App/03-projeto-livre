@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.2 — painel administrativo local
+
+- Consulta de confirmação de e-mail com busca, filtros e paginação.
+- O painel está no código-fonte em `tools/admin/Contas.java`. Requer JDK 21, driver JDBC PostgreSQL e acesso de leitura ao banco. As instruções estão no início do arquivo.
+- A distribuição mantém os dois JARs independentes.
+
 ## 1.19.0 — distribuição independente e schema inicial
 
 - Builds independentes para Spring Boot e JavaFX; um JAR por programa.
