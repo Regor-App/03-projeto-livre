@@ -45,11 +45,17 @@ final class MessagesView extends VBox {
         report = new Button("Denunciar");
     private List<SupabaseMessages.Message> messages = List.of();
     private UUID active;
+    private UUID requestedContact;
     private long generation;
     private boolean busy, replacing;
 
     MessagesView(SupabaseMessages api, SupabaseFriends friends) {
+        this(api, friends, null);
+    }
+
+    MessagesView(SupabaseMessages api, SupabaseFriends friends, UUID requestedContact) {
         super(14);
+        this.requestedContact = requestedContact;
         this.api = api;
         this.friends = friends;
         setMaxWidth(1120);
@@ -100,6 +106,7 @@ final class MessagesView extends VBox {
         });
         contacts.getSelectionModel().selectedItemProperty().addListener((obs, old, item) -> {
             if (!replacing) {
+                requestedContact = null;
                 active = item == null ? null : item.id();
                 draft.clear();
                 loadThread();
@@ -234,7 +241,22 @@ final class MessagesView extends VBox {
                 return;
             }
             contacts.getItems().setAll(items);
-            var selected = items.stream().filter(c -> c.id().equals(active)).findFirst();
+            UUID target = requestedContact != null ? requestedContact : active;
+            var selected = items.stream().filter(c -> c.id().equals(target)).findFirst();
+            if (requestedContact != null) {
+                if (selected.isEmpty()) {
+                    active = null;
+                    draft.clear();
+                    contacts.getSelectionModel().clearSelection();
+                    replacing = false;
+                    busy = false;
+                    updateButtons();
+                    status.error("Este amigo ainda não é um contato autorizado para mensagens.");
+                    return;
+                }
+                active = requestedContact;
+                requestedContact = null;
+            }
             if (selected.isEmpty() && !items.isEmpty()) {
                 selected = java.util.Optional.of(items.getFirst());
                 draft.clear(); // Never transfer a draft to a different recipient.
