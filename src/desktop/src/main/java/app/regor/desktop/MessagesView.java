@@ -106,7 +106,7 @@ final class MessagesView extends VBox {
         });
         contacts.getSelectionModel().selectedItemProperty().addListener((obs, old, item) -> {
             if (!replacing) {
-                requestedContact = null;
+                this.requestedContact = null;
                 active = item == null ? null : item.id();
                 draft.clear();
                 loadThread();
