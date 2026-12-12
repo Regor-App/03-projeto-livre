@@ -8,14 +8,34 @@ public final class ApiExceptions {
 
     public static class ApiException extends RuntimeException {
         private final HttpStatus status;
+        private final String code;
 
         public ApiException(HttpStatus status, String message) {
+            this(status, message, null);
+        }
+
+        public ApiException(HttpStatus status, String message, String code) {
             super(message);
             this.status = status;
+            this.code = code;
         }
 
         public HttpStatus getStatus() {
             return status;
+        }
+
+        public String getCode() {
+            return code;
+        }
+    }
+
+    public static class UnauthorizedException extends ApiException {
+        public UnauthorizedException(String message) {
+            super(HttpStatus.UNAUTHORIZED, message);
+        }
+
+        public UnauthorizedException(String message, String code) {
+            super(HttpStatus.UNAUTHORIZED, message, code);
         }
     }
 
@@ -23,11 +43,9 @@ public final class ApiExceptions {
         public BadRequestException(String message) {
             super(HttpStatus.BAD_REQUEST, message);
         }
-    }
 
-    public static class UnauthorizedException extends ApiException {
-        public UnauthorizedException(String message) {
-            super(HttpStatus.UNAUTHORIZED, message);
+        public BadRequestException(String message, String code) {
+            super(HttpStatus.BAD_REQUEST, message, code);
         }
     }
 

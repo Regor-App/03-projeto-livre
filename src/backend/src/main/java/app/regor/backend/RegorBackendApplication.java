@@ -18,21 +18,17 @@ public class RegorBackendApplication {
         SpringApplication.run(RegorBackendApplication.class, args);
     }
 
-    // Standalone mode runs without database credentials
-    // or any privileged Supabase key.
     @Configuration(proxyBeanMethods = false)
     @Profile("!database")
-    @Import({HealthController.class, RegistrationController.class})
+    @Import({HealthController.class, SupabaseAuthClient.class, AuthController.class, ApiExceptionHandler.class})
     static class StandaloneConfiguration {}
 
-    // Full server-side services are activated only with the database profile.
-    // AuthController replaces the standalone registration route in this mode.
     @Configuration(proxyBeanMethods = false)
     @Profile("database")
     @EnableScheduling
     @ComponentScan(basePackageClasses = RegorBackendApplication.class,
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
             classes = {RegorBackendApplication.class, StandaloneConfiguration.class,
-                       DatabaseConfiguration.class, RegistrationController.class}))
+                       DatabaseConfiguration.class}))
     static class DatabaseConfiguration {}
 }

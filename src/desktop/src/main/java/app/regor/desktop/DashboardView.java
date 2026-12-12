@@ -56,12 +56,14 @@ public final class DashboardView {
     private StudyWorkspace studyWorkspace;
     private Runnable onLogout;
     private boolean darkTheme;
+    private ApiClient api;
 
-    void show(Stage stage, SupabaseAuth.Session session, Runnable onLogout) {
+    void show(Stage stage, SupabaseAuth.Session session, Runnable onLogout, ApiClient api) {
         this.session = session;
+        this.api = api;
         this.studyWorkspace = new StudyWorkspace();
         this.onLogout = onLogout;
-        var auth = SupabaseAuth.fromEnvironment();
+        var auth = SupabaseAuth.fromSession(session);
         profiles = new SupabaseProfiles(auth, session);
         onboarding = new SupabaseOnboarding(auth, session);
         friends = new SupabaseFriends(auth, session);
@@ -367,7 +369,7 @@ public final class DashboardView {
     }
 
     private void showHelp() {
-        showScrollable(new SupportView(ApiClient.fromEnvironment()));
+        showScrollable(new SupportView(api));
     }
 
     private void changePassword() {
@@ -380,7 +382,7 @@ public final class DashboardView {
             notice.setTitle("Senha atualizada");
             notice.setHeaderText("Entre novamente com sua nova senha.");
             notice.showAndWait();
-        });
+        }, api);
         dialog.show();
     }
 

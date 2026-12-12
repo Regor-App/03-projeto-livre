@@ -123,4 +123,10 @@ public class AuthService {
         }
         cache.put(token, new CachedUser(user, now.plusSeconds(CACHE_SECONDS)));
     }
+    
+    public void evict(String token) {
+        if (token != null) {
+            cache.remove(token);
+        }
+    }
 }

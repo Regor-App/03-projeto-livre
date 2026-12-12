@@ -54,6 +54,13 @@ final class AuthView extends BorderPane {
     private final Button google = new Button("Entrar com Google");
     private final VBox fields = new VBox(12);
     private final Preferences preferences = Preferences.userNodeForPackage(AuthView.class);
+    private static final String NETWORK_ICON =
+            "M10 2 A8 8 0 1 0 10 18 A8 8 0 1 0 10 2 M2 10 H18 "
+            + "M10 2 C12.8 4.5 12.8 15.5 10 18 C7.2 15.5 7.2 4.5 10 2";
+
+    private final Button serverConfigButton = new Button();
+    private Runnable verifyConnection = () -> {};
+    private ServerAddressDialog serverDialog;
 
     private boolean registering;
     private boolean busy;
@@ -139,12 +146,16 @@ final class AuthView extends BorderPane {
         passwordHint.managedProperty().bind(passwordHint.visibleProperty());
 
         var logo = label("regor.", "auth-original-logo");
+        var topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+        configureServerButton();
+        var topBar = new HBox(12, logo, topSpacer, serverConfigButton);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        
         var canvas = new StackPane(signIn);
         canvas.setAlignment(Pos.CENTER);
         VBox.setVgrow(canvas, Priority.ALWAYS);
-        var column = new VBox(16, logo, canvas);
-        column.getStyleClass().add("auth-original-column");
-        column.setMinWidth(0);
+        var column = new VBox(16, topBar, canvas);
 
         var scroll = new ScrollPane(column);
         scroll.getStyleClass().add("auth-scroll");
@@ -199,6 +210,7 @@ final class AuthView extends BorderPane {
             }));
         };
         check.setOnAction(event -> verify.run());
+        verifyConnection = verify;
         verify.run();
         var footer = new HBox(12, check);
         footer.setAlignment(Pos.CENTER);
@@ -251,15 +263,15 @@ final class AuthView extends BorderPane {
             submitRegistration("Novo usuário", address, secret);
         } else {
             status.setText("Entrando…");
-            SupabaseAuth.signInWithPassword(address, secret)
-                .whenComplete((session, error) -> Platform.runLater(() -> finishLogin(session, error)));
+            api.login(address, secret)
+            .whenComplete((session, error) -> Platform.runLater(() -> finishLogin(session, error)));
         }
     }
 
     private void openRecovery() {
         if (busy || disposed) return;
         recovery = new PasswordRecoveryDialog(getScene().getWindow(), email.getText().strip(), () ->
-            status.setText("Senha atualizada. Entre novamente com seu e-mail."));
+        	status.setText("Senha atualizada. Entre novamente com seu e-mail."), api);       
         recovery.show();
     }
 
@@ -275,12 +287,9 @@ final class AuthView extends BorderPane {
                 return;
             }
             if (code == 202) {
-                // Supabase intentionally returns an indistinguishable signup response
-                // for existing confirmed accounts. Only successful authentication
-                // with the supplied password establishes ownership.
                 setBusy(true, false);
                 status.setText("Verificando o próximo passo…");
-                SupabaseAuth.signInWithPassword(address, secret)
+                api.login(address, secret)
                     .whenComplete((session, loginError) -> Platform.runLater(() -> {
                         if (disposed) return;
                         setBusy(false, false);
@@ -322,15 +331,11 @@ final class AuthView extends BorderPane {
             email.requestFocus();
             return;
         }
-        emailConfirmation = new EmailCodeDialog(getScene().getWindow(), address, alreadySent, false, session -> {
-            if (disposed) return;
-            emailConfirmation = null;
-            finishLogin(session, null);
-        });
+        emailConfirmation = new EmailCodeDialog(getScene().getWindow(), address, alreadySent, false, session -> {}, api);
         if (registrationPassword != null) {
             emailConfirmation.useVerifier(value -> RegistrationSession.complete(
-                () -> SupabaseAuth.verifyEmailCode(address, value, false),
-                () -> SupabaseAuth.signInWithPassword(address, registrationPassword)));
+                () -> api.verifyEmailCode(address, value, false),
+                () -> api.login(address, registrationPassword)));
         }
         emailConfirmation.onClosed(() -> {
             emailConfirmation = null;
@@ -347,7 +352,7 @@ final class AuthView extends BorderPane {
             return;
         }
         if (busy || disposed) return;
-        var attempt = new GoogleSignIn();
+        var attempt = new GoogleSignIn(api);
         googleAttempt = attempt;
         setBusy(true, true);
         google.setText("Cancelar login com Google");
@@ -411,6 +416,7 @@ final class AuthView extends BorderPane {
         remember.setDisable(busy);
         keepSession.setDisable(busy);
         google.setDisable(busy && !canCancelGoogle);
+        serverConfigButton.setDisable(busy);
     }
 
     void notice(String message) { status.setText(message); }
@@ -428,6 +434,9 @@ final class AuthView extends BorderPane {
         if (emailConfirmation != null) emailConfirmation.close();
         if (recovery != null) {
             recovery.close();
+        }
+        if (serverDialog != null) {
+        	serverDialog.close();
         }
         password.clear();
     }
@@ -472,5 +481,37 @@ final class AuthView extends BorderPane {
         var label = new Label(text);
         label.getStyleClass().add(styleClass);
         return label;
+    }
+    
+    private void configureServerButton() {
+        var glyph = new SVGPath();
+        glyph.setContent(NETWORK_ICON);
+        glyph.setFill(Color.TRANSPARENT);
+        glyph.setStroke(Color.web("#9c796f"));
+        glyph.setStrokeWidth(1.6);
+        glyph.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+        glyph.setStrokeLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND);
+        glyph.setMouseTransparent(true);
+
+        serverConfigButton.setGraphic(glyph);
+        serverConfigButton.getStyleClass().add("auth-check");
+        serverConfigButton.setAccessibleText("Configurar endereço do servidor");
+        updateServerTooltip();
+        serverConfigButton.setOnAction(event -> openServerDialog());
+    }
+
+    private void updateServerTooltip() {
+        serverConfigButton.setTooltip(new Tooltip("Servidor: " + api.baseUrl() + " (clique para alterar)"));
+    }
+
+    private void openServerDialog() {
+        if (busy || disposed) return;
+        serverDialog = new ServerAddressDialog(getScene().getWindow(), api, savedUrl -> {
+            serverDialog = null;
+            updateServerTooltip();
+            status.setText("");
+            verifyConnection.run();
+        });
+        serverDialog.show();
     }
 }

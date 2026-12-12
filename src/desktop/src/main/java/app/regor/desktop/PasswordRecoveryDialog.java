@@ -27,13 +27,15 @@ final class PasswordRecoveryDialog {
     private SupabaseAuth.Session session;
     private boolean saving;
     private final boolean fixedEmail;
+    private final ApiClient api;
 
-    PasswordRecoveryDialog(Window owner, String address, Runnable onPasswordChanged) {
-        this(owner, address, false, onPasswordChanged);
+    PasswordRecoveryDialog(Window owner, String address, Runnable onPasswordChanged, ApiClient api) {
+        this(owner, address, false, onPasswordChanged, api);
     }
 
-    PasswordRecoveryDialog(Window owner, String address, boolean fixedEmail, Runnable onPasswordChanged) {
+    PasswordRecoveryDialog(Window owner, String address, boolean fixedEmail, Runnable onPasswordChanged, ApiClient api) {
         this.onPasswordChanged = onPasswordChanged;
+        this.api = api;
         this.fixedEmail = fixedEmail;
         dialog.initOwner(owner);
         RegorDialogs.style(dialog, owner);
@@ -94,7 +96,7 @@ final class PasswordRecoveryDialog {
             fields.getChildren().setAll(label("Nova senha", password), password,
                 label("Repita a nova senha", confirmation), confirmation, status);
             password.requestFocus();
-        });
+        }, api);
         attempt.onClosed(() -> {
             attempt = null;
             if (session == null && dialog.isShowing()) {
@@ -117,7 +119,7 @@ final class PasswordRecoveryDialog {
         password.clear();
         confirmation.clear();
         status.setText("Salvando nova senha…");
-        SupabaseAuth.updatePassword(session, value).whenComplete((unused, error) -> Platform.runLater(() -> {
+        api.updatePassword(session.accessToken(), value).whenComplete((unused, error) -> Platform.runLater(() -> {
             saving = false;
             if (!dialog.isShowing()) return;
             if (error == null) {

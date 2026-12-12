@@ -30,13 +30,15 @@ final class EmailCodeDialog {
     private boolean busy;
     private boolean cooling;
     private Runnable closed = () -> {};
+    private final ApiClient api;
 
     EmailCodeDialog(Window owner, String email, boolean alreadySent, boolean recovery,
-                    Consumer<SupabaseAuth.Session> success) {
+                    Consumer<SupabaseAuth.Session> success, ApiClient api) {
+    	this.api = api;
         this.email = email;
         this.recovery = recovery;
         this.success = success;
-        this.verifier = value -> SupabaseAuth.verifyEmailCode(email, value, recovery);
+        this.verifier = value -> api.verifyEmailCode(email, value, recovery);
         dialog.initOwner(owner);
         dialog.initModality(Modality.WINDOW_MODAL);
         RegorDialogs.style(dialog, owner);
@@ -115,7 +117,7 @@ final class EmailCodeDialog {
         busy = true;
         controls();
         status.setText("Solicitando código…");
-        SupabaseAuth.sendEmailCode(email, recovery).whenComplete((unused, error) -> Platform.runLater(() -> {
+        api.sendEmailCode(email, recovery).whenComplete((unused, error) -> Platform.runLater(() -> {
             if (!dialog.isShowing()) return;
             busy = false;
             startCooldown();

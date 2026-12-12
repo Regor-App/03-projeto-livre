@@ -26,6 +26,7 @@ public final class RegorApplication extends Application {
     private boolean persist;
     private boolean stopped;
     private long generation;
+    private final ApiClient api = ApiClient.fromSettings();
 
     @Override public void start(Stage stage) {
         RegorFonts.load();
@@ -52,12 +53,12 @@ public final class RegorApplication extends Application {
             String message = "";
             try {
                 var client = SupabaseAuth.fromEnvironment();
-                var vault = new SessionVault(client.project());
+                var vault = new SessionVault(api.baseUri());
                 if (vault.hasSaved()) {
                     var token = vault.load();
                     if (token.isPresent()) {
                         try {
-                            restored = client.refresh(token.get());
+                            restored = api.refreshBlocking(token.get());
                             saved = vault.save(restored.refreshToken());
                             if (!saved) message = "Sessão iniciada, mas o armazenamento seguro não pôde ser atualizado.";
                         } catch (SupabaseAuth.SessionExpiredException expired) {
@@ -106,6 +107,7 @@ public final class RegorApplication extends Application {
         stage.setScene(authScene(auth));
         stage.show();
         OpeningAnimation.center(stage);
+        auth = new AuthView(api, (session, keep) -> authenticated(stage, session, keep));
     }
 
     private void authenticated(Stage stage, SupabaseAuth.Session session, boolean keep) {
@@ -114,7 +116,7 @@ public final class RegorApplication extends Application {
         sessionTasks.execute(() -> {
             boolean saved = false;
             try {
-                var vault = new SessionVault(SupabaseAuth.fromEnvironment().project());
+                var vault = new SessionVault(api.baseUri());
                 if (keep) saved = vault.save(session.refreshToken());
                 else vault.clear();
             } catch (Exception ignored) {}
@@ -141,7 +143,7 @@ public final class RegorApplication extends Application {
         showLoading(stage,"Carregando seu perfil…");
         long attempt=generation;
         try {
-            var client=SupabaseAuth.fromEnvironment();
+            var client=SupabaseAuth.fromSession(session);
             new SupabaseProfiles(client,session).load().whenComplete((profile,error)->Platform.runLater(()->{
                 if(stopped||attempt!=generation||activeSession!=session)return;
                 if(error!=null){showProfileRetry(stage,session,notice);return;}
@@ -176,7 +178,7 @@ public final class RegorApplication extends Application {
 
     private void openDashboard(Stage stage,SupabaseAuth.Session session,String notice) {
         if(stopped||activeSession!=session)return;
-        new DashboardView().show(stage,session,()->logout(stage));
+        new DashboardView().show(stage, session,()->logout(stage), api);
         if (!notice.isBlank()) {
             var dialog = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
             dialog.initOwner(stage);
@@ -200,11 +202,11 @@ public final class RegorApplication extends Application {
             try {
                 var client = SupabaseAuth.fromEnvironment();
                 try {
-                    var renewed = client.refresh(session.refreshToken());
+                    var renewed = api.refreshBlocking(session.refreshToken());
                     session.replaceWith(renewed);
-                    if (keep) saved = new SessionVault(client.project()).save(session.refreshToken());
+                    if (keep) saved = new SessionVault(api.baseUri()).save(session.refreshToken());
                 } catch (SupabaseAuth.SessionExpiredException error) {
-                    new SessionVault(client.project()).clear();
+                    new SessionVault(api.baseUri()).clear();
                     expired = true;
                 }
             } catch (Exception ignored) {
@@ -236,9 +238,8 @@ public final class RegorApplication extends Application {
         long attempt = ++generation;
         sessionTasks.execute(() -> {
             try {
-                var client = SupabaseAuth.fromEnvironment();
-                new SessionVault(client.project()).clear();
-                if (session != null) client.revoke(session);
+                new SessionVault(api.baseUri()).clear();
+                if (session != null) api.logoutBlocking(session.accessToken());
             } catch (Exception ignored) {}
             Platform.runLater(() -> {
                 if (!stopped && attempt == generation) showAuth(stage, "");
