@@ -19,6 +19,7 @@ import javafx.scene.layout.VBox;
 final class FriendsView extends VBox {
     private static final String FRIENDS_ICON = "M8 9 A3 3 0 1 0 8 3 A3 3 0 1 0 8 9 M1 18 Q1 11 8 11 Q15 11 15 18 M14 3 Q20 6 14 9 M16 12 Q20 14 20 18";
     private final SupabaseFriends friends;
+    private final java.util.function.Consumer<java.util.UUID> openMessages;
     private final VBox results = new VBox(14);
     private final InlineStatus status = new InlineStatus();
     private final Button refreshButton = new Button("Atualizar");
@@ -27,9 +28,10 @@ final class FriendsView extends VBox {
     private SupabaseFriends.State active = SupabaseFriends.State.FRIEND;
     private final Map<SupabaseFriends.State, ToggleButton> tabs = new LinkedHashMap<>();
 
-    FriendsView(SupabaseFriends friends) {
+    FriendsView(SupabaseFriends friends, java.util.function.Consumer<java.util.UUID> openMessages) {
         super(16);
         this.friends = friends;
+        this.openMessages = openMessages;
         setMaxWidth(1040);
         VBox.setVgrow(this, Priority.ALWAYS);
         var title = new Label("Amigos");
@@ -131,7 +133,10 @@ final class FriendsView extends VBox {
             var label = new Label(title + " (" + group.size() + ")");
             label.getStyleClass().add("section-title");
             section.getChildren().add(label);
-            for (var person : group) section.getChildren().add(FriendCard.create(friends, person, this::refresh));
+            for (var person : group) {
+                section.getChildren().add(FriendCard.create(friends, person, this::refresh, true,
+                    () -> openMessages.accept(person.id())));
+            }
         }
         results.getChildren().add(section);
     }
